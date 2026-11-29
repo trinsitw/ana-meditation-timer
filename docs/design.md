@@ -48,9 +48,10 @@ This file records the product and design decisions for Ana. Code is written only
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time.
 5. **Complete**: minutes sat, change to streak and total, **Count** (primary) and **Don't count**.
-6. **Stats** (one long scrolling page; a list icon in the top bar opens History):
+6. **Stats** (one long scrolling page):
    1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
    2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring; a day with only Not counted sits has a thin grey ring. Tapping a day with any sit opens History at that day; other days do nothing.
+   - A full-width **History ›** row sits right under the calendar.
    3. **Last 12 weeks**: hours per week, current week highlighted.
    4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour. The dial runs clockwise with 06:00 at the 9 o'clock position, 12:00 at the top, 18:00 at 3 o'clock and 00:00 at the bottom, so the day half (06–18, warm dark gold) is on top and the night half (18–06, dark blue) is below, split by a dashed line. Hour numbers 0 · 6 · 12 · 18 sit inside the inner ring so the bars never cover them. A sun sits just outside the dial at 12 and a moon just outside at 0. The centre is left empty.
    5. **How long you sit**: number of sits for each timer value (5 … 120 min), the most used highlighted.
