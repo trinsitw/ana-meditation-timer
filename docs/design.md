@@ -38,7 +38,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Sync | ซิงค์ |
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
-| 60% of the phone's alarm volume · Alarm 80% | 60% ของเสียงนาฬิกาปลุกของเครื่อง · นาฬิกาปลุก 80% |
+| Alarm volume | เสียงนาฬิกาปลุก |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
 | Delete all history · Hold to delete · Cancel | ลบประวัติทั้งหมด · กดค้างเพื่อลบ · ยกเลิก |
 
@@ -63,7 +63,7 @@ This file records the product and design decisions for Ana. Code is written only
    Charts 4–7 use every saved sit since the first one. Hours are the local time where the sit happened. **How long you sit** groups sits by the timer value chosen, not the minutes actually sat.
    Not included on purpose: projections and ranks, moving averages, weekday averages.
 7. **History** (detail): every saved sit grouped by date, newest first. Each row shows start time and minutes (`14 / 20` when ended early). Swipe left to reveal **Hold to delete**: hold it for 2 seconds (the button fills as you hold) to delete that sit everywhere. No Undo.
-8. **Settings**: Alert card (sound set, volume and the alarm-volume line), Vibrate card (its own switch), Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
+8. **Settings**: Alert card (sound set and the alarm volume row), Vibrate card (its own switch), Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
 11. **Quick Settings tile** (outside the app): an **Ana** tile for the system's quick settings panel. Four states. A **gold fill** means the clock is running; a **gold outline** means it is not.
@@ -103,7 +103,7 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 - Three sound sets, each with `tick`, `start` and `end`: **Bell** (default), **Beep**, **Marimba**. All share one pitch plan (tick A5, start A5 + E6), so they feel like one family.
 - Tapping a sound set selects it and plays tick → start → end at once. There is no separate preview row.
 - Sounds and vibration use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and normal DND.
-- **Volume**: Ana's slider is relative to the phone's alarm volume (heard volume = alarm volume × Ana volume). Range 10–100% (no 0%: to be silent, choose **No sound**), default 60%. It never changes the phone's alarm volume, so the user's morning alarm is never affected. Under the slider a line says so in numbers, for example `⏰ 60% of the phone's alarm volume · Alarm 80% ›`; tapping it shows the system alarm volume slider for the user to adjust.
+- **Volume**: Ana has no volume slider of its own. Its sounds play at the phone's alarm volume. The Alert card shows one row, `⏰ Alarm volume 80% ›`; tapping it shows the system alarm volume slider for the user to adjust. One volume only, so a sound can never end up quietly multiplied down (for example 10% × 10% = 1%).
 - **Alarm volume at 0**: when the phone's alarm volume is 0 and a sound set (not No sound) is chosen, whether Vibrate is on or off, the Timer shows an orange banner: `Alarm volume is 0 · You will not hear the bell.` with a **Volume up** button. It cannot be dismissed. **Volume up** is the one place Ana changes a system setting, and only because the user asked: it raises the alarm volume to about 50%, shows the system volume slider, plays the start sound once, and the banner goes away. If the phone refuses (for example in total-silence mode), it opens the system sound settings instead. Starting a sit is never blocked.
 - **No sound** forces Vibrate on and locks it.
 - On a device without a vibrator, Vibrate and No sound are disabled.
