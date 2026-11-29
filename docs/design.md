@@ -85,6 +85,20 @@ Look: dark ground `#0F1115`, cards `#1A1D23`, lines `#2A2E36`, text `#E8E6E1`, m
 
 Sound files and their generator: `design/sounds/`.
 
+## 4b. Leaving the app during a session
+
+| Event | Countdown | Sitting |
+|---|---|---|
+| Screen turns off, phone locked | continues | continues |
+| Notification shade pulled down | continues | continues |
+| Home, switch to another app, answer a call | **pauses** | **pauses** |
+| User closes Ana (swipes it away from recent apps) | session discarded | **session discarded: never saved, not even in History** |
+| Android stops Ana in the background on its own | state kept, reopens paused | state kept, reopens paused |
+
+- Paused time is never counted.
+- While paused, an ongoing notification `⏸ Ana 12:34` reminds the user; tapping it returns to Ana.
+- A foreground service keeps the session alive with the screen off, and an exact alarm (`USE_EXACT_ALARM`) backs up the end bell.
+
 ## 5. Sessions and stats
 
 - Every sit is stored with: unique id, start time (UTC) with time zone, planned seconds, actual seconds, `counted` flag, last-modified time.
