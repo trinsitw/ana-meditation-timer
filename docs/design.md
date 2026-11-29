@@ -37,6 +37,8 @@ This file records the product and design decisions for Ana. Code is written only
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
 | Sync | ซิงค์ |
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
+| Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
+| 60% of the phone's alarm volume · Alarm 80% | 60% ของเสียงนาฬิกาปลุกของเครื่อง · นาฬิกาปลุก 80% |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
 | Delete all history · Hold to delete · Cancel | ลบประวัติทั้งหมด · กดค้างเพื่อลบ · ยกเลิก |
 
@@ -101,7 +103,8 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 - Three sound sets, each with `tick`, `start` and `end`: **Bell** (default), **Beep**, **Marimba**. All share one pitch plan (tick A5, start A5 + E6), so they feel like one family.
 - Tapping a sound set selects it and plays tick → start → end at once. There is no separate preview row.
 - Sounds and vibration use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and normal DND.
-- In-app volume is relative to the device alarm volume. Default 60%.
+- **Volume**: Ana's slider is relative to the phone's alarm volume (heard volume = alarm volume × Ana volume). Default 60%. It never changes the phone's alarm volume, so the user's morning alarm is never affected. Under the slider a line says so in numbers, for example `⏰ 60% of the phone's alarm volume · Alarm 80% ›`; tapping it shows the system alarm volume slider for the user to adjust.
+- **Alarm volume at 0**: when the phone's alarm volume is 0 and a sound set (not No sound) is chosen, the Timer shows an orange banner: `Alarm volume is 0 · You will not hear the bell.` with a **Volume up** button. It cannot be dismissed. **Volume up** is the one place Ana changes a system setting, and only because the user asked: it raises the alarm volume to about 50%, shows the system volume slider, plays the start sound once, and the banner goes away. If the phone refuses (for example in total-silence mode), it opens the system sound settings instead. Starting a sit is never blocked.
 - **No sound** forces Vibrate on and locks it.
 - On a device without a vibrator, Vibrate and No sound are disabled.
 - Countdown: 5 · 10 · 15 · 20 s, default 10.
@@ -160,4 +163,4 @@ Sound files and their generator: `design/sounds/`.
 
 ## 9. Still to decide
 
-1. Warning icon on the Timer when the device alarm volume is 0.
+Nothing. The design is complete; code starts only when the owner says so.
