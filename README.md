@@ -1,0 +1,32 @@
+# Ana · Meditation Timer
+
+**Just a timer. It tells you when time is up.**
+
+Ana is a quiet meditation timer for Android. Tap a number and sit.
+
+- **One tap to start**: 5 · 10 · 15 · 20 · 25 · 30 · 45 · 60 · 90 · 120 min
+- **Countdown before each sit**, with a soft tick every second
+- **Three alert sounds**: bell, beep or marimba, or vibrate only
+- **Your phone's Do Not Disturb stays as you set it**, and Ana's alert still rings
+- **Automatic stats**: day streak, total time, calendar and history
+- **Optional Google Drive sync** across your devices, stored in your own Drive
+- **English and Thai**, with room for more languages
+
+No ads. No account. No tracking. Free, forever.
+
+## Status
+
+In design. No app code yet. See [`docs/design.md`](docs/design.md) for every product decision so far.
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `docs/design.md` | Product and design decisions |
+| `design/sounds/` | Alert sound sets and the script that generates them |
+
+## License
+
+[GPL-3.0](LICENSE). Anyone may use, study, change and share Ana. Changed versions that are shared must stay open under the same license.
+
+The alert sounds in `design/sounds/` are synthesized by `design/sounds/generate.py` and are covered by the same license.

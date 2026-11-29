@@ -1,0 +1,31 @@
+# Gradle / Android Studio
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.iml
+.idea/
+.navigation/
+.kotlin/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Signing keys: never commit
+*.jks
+*.keystore
+keystore.properties
+
+# Google services config (not used, but keep out if added)
+google-services.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
