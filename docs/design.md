@@ -27,6 +27,9 @@ This file records the product and design decisions for Ana. Code is written only
 | Delete | ลบ |
 | History | ประวัติ |
 | best streak · total · per day · 28 days | ติดต่อกันสูงสุด · รวม · ต่อวัน · 28 วัน |
+| Last 12 weeks · When you sit · most often | 12 สัปดาห์ล่าสุด · ช่วงเวลาที่นั่ง · บ่อยที่สุด |
+| How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
+| Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
 | Undo | เลิกทำ |
 | Alert | การแจ้งเตือน |
 | Bell · Beep · Marimba · No sound | กริ่ง · บี๊พ · มาริมบา · ไม่มีเสียง |
@@ -44,7 +47,15 @@ This file records the product and design decisions for Ana. Code is written only
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time.
 5. **Complete**: minutes sat, change to streak and total, **Count** (primary) and **Don't count**.
-6. **Stats** (overview, fits one screen): four tiles (day streak, hours total, average minutes per day over the last 28 days with rest days included, best streak); month calendar with date numbers, ‹ › to browse months and a summary line under the month (`days sat / days so far · total time`); each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+), today has a ring; a day with only Not counted sits has a thin grey ring; tapping a day with any sit opens History at that day, and days without sits do nothing; minutes per day for the last 7 days; and a **History ›** row.
+6. **Stats** (one long scrolling page; a list icon in the top bar opens History):
+   1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
+   2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring; a day with only Not counted sits has a thin grey ring. Tapping a day with any sit opens History at that day; other days do nothing.
+   3. **Last 12 weeks**: hours per week, current week highlighted.
+   4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour; the most common start time in the centre.
+   5. **How long you sit**: number of sits for each timer value (5 … 120 min), the most used highlighted.
+   6. **Time sat, all of it**: cumulative hours since the first sit, one gold area.
+   7. **Records**: longest sit, best day, best week, best month, longest streak, each with its date.
+   Not included on purpose: projections and ranks, moving averages, weekday averages.
 7. **History** (detail): every sit grouped by date, newest first. Each row shows ● counted or ○ not counted (dimmed), start time and minutes (`14 / 20` when ended early). Swipe left on a counted sit: **Don't count**. Swipe left on a sit that is not counted: **Count** or **Delete**.
 8. **Settings**: Alert card, Countdown card, Google Drive card, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
