@@ -46,7 +46,7 @@ This file records the product and design decisions for Ana. Code is written only
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
    - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
-5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary) and **Discard**. Discard means the sit never happened: it is not stored anywhere. If the user does nothing, a sit of 1 minute or more is saved and a shorter one is discarded.
+5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary, acts on a tap) and **Discard** (acts only after a 2-second hold; the button fills from left to right while held, and letting go early does nothing). Discard means the sit never happened: it is not stored anywhere. If the user does nothing, a sit of 1 minute or more is saved and a shorter one is discarded.
 6. **Stats** (one long scrolling page):
    1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
    2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring. Tapping a day with a sit opens History at that day; other days do nothing.
@@ -104,7 +104,7 @@ Sound files and their generator: `design/sounds/`.
 - Every saved sit is stored with: unique id, start time (UTC) with time zone, planned seconds, actual seconds.
 - Stored in real seconds. Shown in whole minutes, rounded down. Totals are summed in seconds before rounding.
 - A sit is either saved or never existed. There is no "not counted" state: every saved sit counts in every stat.
-- Deleting a saved sit needs a 2-second hold in History.
+- Every destructive action uses the same 2-second hold: Discard, Delete in History, Delete all history. Saving and everything else act on a tap.
 - A day is a normal calendar day in the local time zone. A streak breaks when a day is missed.
 - **Delete all history** clears history on all devices. Settings are kept.
 
