@@ -64,6 +64,7 @@ This file records the product and design decisions for Ana. Code is written only
 8. **Settings**: Alert card, Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
+11. **Quick Settings tile** (outside the app): an **Ana** tile for the system's quick settings panel. Ready: the gold ring on a dark circle, label `Ana`, subtitle the last used duration (`20 min`); a tap opens Ana straight into the countdown for that duration. While sitting: the tile turns gold and shows the time left (`12:34`); a tap opens the Sitting screen. On a locked phone Android asks to unlock first. Ana never prompts the user to add the tile; users add it from the panel's edit mode themselves.
 
 Theme follows the system setting (dark or light). There is no theme switch in Ana.
 
