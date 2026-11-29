@@ -23,6 +23,7 @@ This file records the product and design decisions for Ana. Code is written only
 | min · sec · h total | นาที · วินาที · ชม. รวม |
 | day streak | วันติดต่อกัน |
 | Save · Discard | บันทึก · ไม่บันทึก |
+| Reset timer buttons | คืนค่าปุ่มเวลา |
 | Hold to delete | กดค้างเพื่อลบ |
 | History | ประวัติ |
 | best streak · total · per day · 28 days | ติดต่อกันสูงสุด · รวม · ต่อวัน · 28 วัน |
@@ -43,6 +44,7 @@ This file records the product and design decisions for Ana. Code is written only
 
 1. **Splash**: the logo for at least 0.5 s (Android SplashScreen API), then the Timer.
 2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, alert mode (sound and vibrate), stats, settings.
+   - **Custom timer buttons**: long-press any number to open a bottom sheet with the value in large gold digits, − and + (1 minute per tap, hold to repeat, range 1–240) and **Save**. No typing, no slider. Duplicates are allowed. After saving, the buttons re-sort in ascending order. The ten values sync through `settings.json`. **Reset timer buttons** in Settings restores 5 10 15 20 25 30 45 60 90 120 on a tap.
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
    - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
@@ -53,13 +55,13 @@ This file records the product and design decisions for Ana. Code is written only
    - A full-width **History ›** row sits right under the calendar.
    3. **Last 12 weeks**: hours per week, current week highlighted.
    4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour. The dial runs clockwise with 06:00 at the 9 o'clock position, 12:00 at the top, 18:00 at 3 o'clock and 00:00 at the bottom, so the day half (06–18, warm dark gold) is on top and the night half (18–06, dark blue) is below, split by a dashed line. Hour numbers 0 · 6 · 12 · 18 sit inside the inner ring so the bars never cover them. A sun sits just outside the dial at 12 and a moon just outside at 0. The centre is left empty.
-   5. **How long you sit**: number of sits for each timer value (5 … 120 min), the most used highlighted.
+   5. **How long you sit**: number of sits for each planned duration the user has actually used, ascending, the most used highlighted. Too many distinct values are grouped into ranges.
    6. **Time sat, all of it**: cumulative hours since the first sit, one gold area. Above the chart: a date on the left and the hours sat up to that date on the right, today by default. One point per day. Touch and drag along the chart to move a dashed marker day by day and read the total (`h min`) up to that date; let go and it returns to today. Month labels sit under their real dates.
    7. **Records**: longest sit, best day, best week, best month, longest streak, each with its date.
    Charts 4–7 use every saved sit since the first one. Hours are the local time where the sit happened. **How long you sit** groups sits by the timer value chosen, not the minutes actually sat.
    Not included on purpose: projections and ranks, moving averages, weekday averages.
 7. **History** (detail): every saved sit grouped by date, newest first. Each row shows start time and minutes (`14 / 20` when ended early). Swipe left to reveal **Hold to delete**: hold it for 2 seconds (the button fills as you hold) to delete that sit everywhere. No Undo.
-8. **Settings**: Alert card, Countdown card, Google Drive card, About, Delete all history.
+8. **Settings**: Alert card, Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
 
@@ -124,7 +126,7 @@ Sound files and their generator: `design/sounds/`.
 ## 6. Google Drive sync
 
 - No account of our own. The user connects a Google account in Settings. Data lives in that account's Drive **app data folder** (`drive.appdata` scope), hidden from the user's files.
-- Files: `logbooks/default.json` (sessions) and `settings.json` (countdown length, last used duration).
+- Files: `logbooks/default.json` (sessions) and `settings.json` (countdown length, last used duration, the ten timer button values).
 - Sync is automatic and two-way: after a sit, on app open, when the network returns, and on pull-to-refresh in Stats and History. There is no Sync now button.
 - Merge is by session id. Saved sits never change, so merging is a union. Deletions are kept as id-only markers.
 - Delete all history creates a new logbook id. Other devices see the new id and clear their local copy.
