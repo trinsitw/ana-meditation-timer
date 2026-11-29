@@ -96,6 +96,7 @@ Sound files and their generator: `design/sounds/`.
 | Android stops Ana in the background on its own | state kept, reopens paused | state kept, reopens paused |
 
 - Paused time is never counted.
+- Coming back shows the **Paused** screen: the frozen ring and time left, a large gold ▶ and a ■ (hold to end). Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
 - While paused, an ongoing notification `⏸ Ana 12:34` reminds the user; tapping it returns to Ana.
 - A foreground service keeps the session alive with the screen off, and an exact alarm (`USE_EXACT_ALARM`) backs up the end bell.
 
