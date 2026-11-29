@@ -22,15 +22,13 @@ This file records the product and design decisions for Ana. Code is written only
 |---|---|
 | min · sec · h total | นาที · วินาที · ชม. รวม |
 | day streak | วันติดต่อกัน |
-| Count · Don't count | นับ · ไม่นับ |
-| Counted · Not counted | นับแล้ว · ไม่นับ |
-| Delete | ลบ |
+| Save · Discard | บันทึก · ไม่บันทึก |
+| Hold to delete | กดค้างเพื่อลบ |
 | History | ประวัติ |
 | best streak · total · per day · 28 days | ติดต่อกันสูงสุด · รวม · ต่อวัน · 28 วัน |
 | Last 12 weeks · When you sit · most often | 12 สัปดาห์ล่าสุด · ช่วงเวลาที่นั่ง · บ่อยที่สุด |
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
 | Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
-| Undo | เลิกทำ |
 | Alert | การแจ้งเตือน |
 | Bell · Beep · Marimba · No sound | กริ่ง · บี๊พ · มาริมบา · ไม่มีเสียง |
 | Vibrate | สั่น |
@@ -46,20 +44,21 @@ This file records the product and design decisions for Ana. Code is written only
 1. **Splash**: the logo for at least 0.5 s (Android SplashScreen API), then the Timer.
 2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, alert mode (sound and vibrate), stats, settings.
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
-4. **Sitting**: dim screen, thin ring, remaining time.
-5. **Complete**: minutes sat, change to streak and total, **Count** (primary) and **Don't count**.
+4. **Sitting**: dim screen, thin ring, remaining time. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
+   - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
+5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary) and **Discard**. Discard means the sit never happened: it is not stored anywhere. If the user does nothing, a sit of 1 minute or more is saved and a shorter one is discarded.
 6. **Stats** (one long scrolling page):
    1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
-   2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring; a day with only Not counted sits has a thin grey ring. Tapping a day with any sit opens History at that day; other days do nothing.
+   2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring. Tapping a day with a sit opens History at that day; other days do nothing.
    - A full-width **History ›** row sits right under the calendar.
    3. **Last 12 weeks**: hours per week, current week highlighted.
    4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour. The dial runs clockwise with 06:00 at the 9 o'clock position, 12:00 at the top, 18:00 at 3 o'clock and 00:00 at the bottom, so the day half (06–18, warm dark gold) is on top and the night half (18–06, dark blue) is below, split by a dashed line. Hour numbers 0 · 6 · 12 · 18 sit inside the inner ring so the bars never cover them. A sun sits just outside the dial at 12 and a moon just outside at 0. The centre is left empty.
    5. **How long you sit**: number of sits for each timer value (5 … 120 min), the most used highlighted.
    6. **Time sat, all of it**: cumulative hours since the first sit, one gold area. Above the chart: a date on the left and the hours sat up to that date on the right, today by default. One point per day. Touch and drag along the chart to move a dashed marker day by day and read the total (`h min`) up to that date; let go and it returns to today. Month labels sit under their real dates.
    7. **Records**: longest sit, best day, best week, best month, longest streak, each with its date.
-   Charts 4–7 use every counted sit since the first one. Hours are the local time where the sit happened. **How long you sit** groups sits by the timer value chosen, not the minutes actually sat.
+   Charts 4–7 use every saved sit since the first one. Hours are the local time where the sit happened. **How long you sit** groups sits by the timer value chosen, not the minutes actually sat.
    Not included on purpose: projections and ranks, moving averages, weekday averages.
-7. **History** (detail): every sit grouped by date, newest first. Each row shows ● counted or ○ not counted (dimmed), start time and minutes (`14 / 20` when ended early). Swipe left on a counted sit: **Don't count**. Swipe left on a sit that is not counted: **Count** or **Delete**.
+7. **History** (detail): every saved sit grouped by date, newest first. Each row shows start time and minutes (`14 / 20` when ended early). Swipe left to reveal **Hold to delete**: hold it for 2 seconds (the button fills as you hold) to delete that sit everywhere. No Undo.
 8. **Settings**: Alert card, Countdown card, Google Drive card, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
@@ -96,17 +95,16 @@ Sound files and their generator: `design/sounds/`.
 | Android stops Ana in the background on its own | state kept, reopens paused | state kept, reopens paused |
 
 - Paused time is never counted.
-- Coming back shows the **Paused** screen: the frozen ring and time left, a large gold ▶ and a ■ (hold to end). Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
+- Coming back shows the **Paused** screen: the frozen ring and time left, a gold ▶ in the same place as ⏸, and the same ■ (hold to end). The user can also pause on purpose with ⏸. Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
 - While paused, an ongoing notification `⏸ Ana 12:34` reminds the user; tapping it returns to Ana.
 - A foreground service keeps the session alive with the screen off, and an exact alarm (`USE_EXACT_ALARM`) backs up the end bell.
 
 ## 5. Sessions and stats
 
-- Every sit is stored with: unique id, start time (UTC) with time zone, planned seconds, actual seconds, `counted` flag, last-modified time.
+- Every saved sit is stored with: unique id, start time (UTC) with time zone, planned seconds, actual seconds.
 - Stored in real seconds. Shown in whole minutes, rounded down. Totals are summed in seconds before rounding.
-- Ending early shows `14 / 20`. Sits shorter than 1 minute default to **Not counted**.
-- All sits stay in history. **Count / Don't count** can be switched at any time. Stats use counted sits only.
-- **Delete** is offered only for sits that are not counted, with a 5-second Undo.
+- A sit is either saved or never existed. There is no "not counted" state: every saved sit counts in every stat.
+- Deleting a saved sit needs a 2-second hold in History.
 - A day is a normal calendar day in the local time zone. A streak breaks when a day is missed.
 - **Delete all history** clears history on all devices. Settings are kept.
 
@@ -115,7 +113,7 @@ Sound files and their generator: `design/sounds/`.
 - No account of our own. The user connects a Google account in Settings. Data lives in that account's Drive **app data folder** (`drive.appdata` scope), hidden from the user's files.
 - Files: `logbooks/default.json` (sessions) and `settings.json` (countdown length, last used duration).
 - Sync is automatic and two-way: after a sit, on app open, when the network returns, and on pull-to-refresh in Stats and History. There is no Sync now button.
-- Merge is by session id. Each field resolves last-writer-wins. Deletions are kept as id-only markers.
+- Merge is by session id. Saved sits never change, so merging is a union. Deletions are kept as id-only markers.
 - Delete all history creates a new logbook id. Other devices see the new id and clear their local copy.
 - The first connect adds sits already on the device to the account, without asking.
 - Disconnect stops syncing immediately and keeps data on both sides. To change accounts: Disconnect, then Connect with another account. Data of one account is never merged into another.
@@ -136,6 +134,5 @@ Sound files and their generator: `design/sounds/`.
 
 ## 9. Still to decide
 
-1. Sitting screen: hold ■ for 1 s to end, and drop ⏸.
-2. Warning icon on the Timer when the device alarm volume is 0.
-3. Light theme following the system, or dark only.
+1. Warning icon on the Timer when the device alarm volume is 0.
+2. Light theme following the system, or dark only.
