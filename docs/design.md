@@ -25,6 +25,8 @@ This file records the product and design decisions for Ana. Code is written only
 | Count · Don't count | นับ · ไม่นับ |
 | Counted · Not counted | นับแล้ว · ไม่นับ |
 | Delete | ลบ |
+| History | ประวัติ |
+| best streak · sessions | ติดต่อกันสูงสุด · รอบ |
 | Undo | เลิกทำ |
 | Alert | การแจ้งเตือน |
 | Bell · Beep · Marimba · No sound | กริ่ง · บี๊พ · มาริมบา · ไม่มีเสียง |
@@ -42,9 +44,10 @@ This file records the product and design decisions for Ana. Code is written only
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time.
 5. **Complete**: minutes sat, change to streak and total, **Count** (primary) and **Don't count**.
-6. **Stats**: streak and total tiles, month calendar with date numbers (gold filled = sat, ring = today), history list.
-7. **Settings**: Alert card, Countdown card, Google Drive card, Delete all history.
-8. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
+6. **Stats** (overview only): four tiles (day streak, best streak, hours total, sessions), minutes per day for the last 7 days, month calendar with date numbers and ‹ › to browse months (gold filled = sat, ring = today), and a **History ›** row.
+7. **History** (detail): every sit grouped by date, newest first. Each row shows ● counted or ○ not counted (dimmed), start time and minutes (`14 / 20` when ended early). Swipe left on a counted sit: **Don't count**. Swipe left on a sit that is not counted: **Count** or **Delete**.
+8. **Settings**: Alert card, Countdown card, Google Drive card, Delete all history.
+9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
 
 Look: dark ground `#0F1115`, cards `#1A1D23`, lines `#2A2E36`, text `#E8E6E1`, muted `#9AA0A6`, one gold accent `#E0B872`. Font: IBM Plex Sans + IBM Plex Sans Thai. Switches, not checkboxes, for on/off settings.
 
@@ -103,7 +106,6 @@ Sound files and their generator: `design/sounds/`.
 
 ## 9. Still to decide
 
-1. Stats screen content (candidate: streak, longest streak, total time, sessions; 7-day bars, month calendar, 24-hour dial; history).
-2. Sitting screen: hold ■ for 1 s to end, and drop ⏸.
-3. Warning icon on the Timer when the device alarm volume is 0.
-4. Light theme following the system, or dark only.
+1. Sitting screen: hold ■ for 1 s to end, and drop ⏸.
+2. Warning icon on the Timer when the device alarm volume is 0.
+3. Light theme following the system, or dark only.
