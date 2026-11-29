@@ -116,7 +116,7 @@ Sound files and their generator: `design/sounds/`.
 
 - Google Play, free. Privacy policy page (no data collected) and Data safety form: no data collected or shared.
 - Google OAuth app verification for `drive.appdata` before launch.
-- Ask for a store review after a 7-day streak.
+- The app never asks the user for anything: no review prompts, no donations, no sign-ups.
 
 ## 9. Still to decide
 
