@@ -30,7 +30,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Last 12 weeks · When you sit · most often | 12 สัปดาห์ล่าสุด · ช่วงเวลาที่นั่ง · บ่อยที่สุด |
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
 | Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
-| Alert | การแจ้งเตือน |
+| Alert | เสียงเตือน |
 | Bell · Beep · Marimba · No sound | กริ่ง · บี๊พ · มาริมบา · ไม่มีเสียง |
 | Vibrate | สั่น |
 | Countdown | นับถอยหลัง |
