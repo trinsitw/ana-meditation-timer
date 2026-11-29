@@ -9,7 +9,7 @@ This file records the product and design decisions for Ana. Code is written only
 - Free, with no ads, no in-app purchases, no account and no analytics.
 - Built for the 95% case: one person, one Google account, a phone and maybe a tablet.
 
-**Never in scope:** group mode, background sounds, breathing guides, post-sit self-rating, interval bells, automatic Do Not Disturb.
+**Never in scope:** group mode, background sounds, breathing guides, post-sit self-rating, interval bells, automatic Do Not Disturb, Health Connect.
 
 ## 2. Language and words
 
