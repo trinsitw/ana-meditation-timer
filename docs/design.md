@@ -63,7 +63,20 @@ This file records the product and design decisions for Ana. Code is written only
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
 
-Look: dark ground `#0F1115`, cards `#1A1D23`, lines `#2A2E36`, text `#E8E6E1`, muted `#9AA0A6`, one gold accent `#E0B872`. Font: IBM Plex Sans + IBM Plex Sans Thai. Switches, not checkboxes, for on/off settings.
+Theme follows the system setting (dark or light). There is no theme switch in Ana.
+
+| Token | Dark | Light |
+|---|---|---|
+| ground | `#0F1115` | `#F5F2EA` |
+| card | `#1A1D23` | `#FFFFFF` |
+| line | `#2A2E36` | `#E2DCCD` |
+| text | `#E8E6E1` | `#1F1D18` |
+| muted | `#9AA0A6` | `#6B665B` |
+| gold (icons, fills) | `#E0B872` | `#A67C2E` |
+| gold text on selected | `#E0B872` | `#8F6A22` |
+| selected fill | `#1E1A12` | `#FBF3E0` |
+
+**Countdown, Sitting and Paused stay dark in both themes**: a bright screen in a dim room during a sit is unwelcome. Font: IBM Plex Sans + IBM Plex Sans Thai. Switches, not checkboxes, for on/off settings.
 
 ## 4. Alerts
 
@@ -135,4 +148,3 @@ Sound files and their generator: `design/sounds/`.
 ## 9. Still to decide
 
 1. Warning icon on the Timer when the device alarm volume is 0.
-2. Light theme following the system, or dark only.
