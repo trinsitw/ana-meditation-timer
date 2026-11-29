@@ -51,7 +51,7 @@ This file records the product and design decisions for Ana. Code is written only
    1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
    2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring; a day with only Not counted sits has a thin grey ring. Tapping a day with any sit opens History at that day; other days do nothing.
    3. **Last 12 weeks**: hours per week, current week highlighted.
-   4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour; the most common start time in the centre.
+   4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour; the most common start time in the centre. The dial is split at 06:00 and 18:00: night half (18–06, top) in dark blue with a moon, day half (06–18, bottom) in warm dark gold with a sun.
    5. **How long you sit**: number of sits for each timer value (5 … 120 min), the most used highlighted.
    6. **Time sat, all of it**: cumulative hours since the first sit, one gold area.
    7. **Records**: longest sit, best day, best week, best month, longest streak, each with its date.
