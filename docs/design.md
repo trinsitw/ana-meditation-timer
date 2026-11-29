@@ -38,6 +38,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
 | Sync | ซิงค์ |
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
+| About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
 | Delete all history · Hold to delete · Cancel | ลบประวัติทั้งหมด · กดค้างเพื่อลบ · ยกเลิก |
 
 ## 3. Screens
@@ -58,8 +59,9 @@ This file records the product and design decisions for Ana. Code is written only
    Charts 4–7 use every counted sit since the first one. Hours are the local time where the sit happened. **How long you sit** groups sits by the timer value chosen, not the minutes actually sat.
    Not included on purpose: projections and ranks, moving averages, weekday averages.
 7. **History** (detail): every sit grouped by date, newest first. Each row shows ● counted or ○ not counted (dimmed), start time and minutes (`14 / 20` when ended early). Swipe left on a counted sit: **Don't count**. Swipe left on a sit that is not counted: **Count** or **Delete**.
-8. **Settings**: Alert card, Countdown card, Google Drive card, Delete all history.
+8. **Settings**: Alert card, Countdown card, Google Drive card, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
+10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (IBM Plex fonts, AndroidX). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
 
 Look: dark ground `#0F1115`, cards `#1A1D23`, lines `#2A2E36`, text `#E8E6E1`, muted `#9AA0A6`, one gold accent `#E0B872`. Font: IBM Plex Sans + IBM Plex Sans Thai. Switches, not checkboxes, for on/off settings.
 
