@@ -138,6 +138,8 @@ Sound files and their generator: `design/sounds/`.
 - Name: **Ana**. Store title: **Ana · Meditation Timer**. Launcher label: **Ana**.
 - Logo: a gold ring (`#E0B872`), cut cleanly between 11 and 12 o'clock, with **ana** in lowercase gold, centered in the ring.
 - The logo is also the app icon and the splash icon.
+- The splash screen and the logo inside Ana follow the system theme: gold `#E0B872` on `#0F1115` in dark, gold `#A67C2E` on `#F5F2EA` in light.
+- The launcher icon is one fixed design (Android cannot switch it by theme). On Android 13+ a one-colour themed icon is also provided, so the launcher can tint it to match the user's wallpaper.
 
 ## 8. Release
 
