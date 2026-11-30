@@ -297,7 +297,7 @@ fun HistoryScreen(onBack: () -> Unit, onlyDay: LocalDate?) {
         if (sits.isEmpty()) T(tr("No sits yet", "ยังไม่มีรอบนั่ง"), 15.sp, C.muted, modifier = Modifier.padding(top = 40.dp).fillMaxWidth())
         groups.forEach { (day, list) ->
             T(dateText(day), 13.sp, C.muted, modifier = Modifier.padding(start = 4.dp, top = 10.dp))
-            list.forEach { s ->
+            list.sortedBy { it.startMillis }.forEach { s -> // days newest first, sits within a day in the order they happened
                 val t = java.time.Instant.ofEpochMilli(s.startMillis).atZone(java.time.ZoneId.of(s.zone))
                 Row(Modifier.fillMaxWidth().height(60.dp).cardBox(16.dp).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     T("%02d:%02d".format(t.hour, t.minute), 15.sp, modifier = Modifier.weight(1f))
@@ -374,7 +374,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             T(tr("Delete all history", "ลบประวัติทั้งหมด"), 15.sp, Color(0xFFF0A49A), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { confirmAll = true }.padding(12.dp))
         }
-        T("Ana prototype 0.3", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
+        T("Ana prototype 0.4", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {

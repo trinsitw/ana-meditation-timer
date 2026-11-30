@@ -63,6 +63,7 @@ class Store(context: Context) {
         val zone = ZoneId.systemDefault()
         val rnd = java.util.Random(7)
         val list = sits().toMutableList()
+        val taken = list.map { it.startMillis }.toHashSet() // pressing the button twice adds nothing new
         val today = LocalDate.now(zone)
         for (back in 70 downTo 1) {
             val day = today.minusDays(back.toLong())
@@ -70,10 +71,10 @@ class Store(context: Context) {
             val morning = day.atTime(5 + rnd.nextInt(2), rnd.nextInt(60)).atZone(zone).toInstant().toEpochMilli()
             val planned = listOf(10, 15, 20, 20, 20, 30, 30, 45)[rnd.nextInt(8)]
             val actual = if (rnd.nextInt(8) == 0) planned * 60 - 60 * (1 + rnd.nextInt(5)) else planned * 60
-            list += Sit(UUID.randomUUID().toString(), morning, zone.id, planned * 60, actual)
+            if (taken.add(morning)) list += Sit(UUID.randomUUID().toString(), morning, zone.id, planned * 60, actual)
             if (rnd.nextInt(3) == 0) {
                 val evening = day.atTime(20 + rnd.nextInt(2), rnd.nextInt(60)).atZone(zone).toInstant().toEpochMilli()
-                list += Sit(UUID.randomUUID().toString(), evening, zone.id, 15 * 60, 15 * 60)
+                if (taken.add(evening)) list += Sit(UUID.randomUUID().toString(), evening, zone.id, 15 * 60, 15 * 60)
             }
         }
         write(list)
