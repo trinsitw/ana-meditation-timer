@@ -41,6 +41,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Sync | ซิงค์ |
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
+| Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
 | Delete all history · Hold to delete · Cancel | ลบประวัติทั้งหมด · กดค้างเพื่อลบ · ยกเลิก |
@@ -51,7 +52,7 @@ This file records the product and design decisions for Ana. Code is written only
 2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, stats, settings. No alert indicator: sound is always on, and the sound set is chosen in Settings.
    - **Custom timer buttons**: long-press any number to open a bottom sheet with the value in large gold digits, − and + (1 minute per tap, hold to repeat, range 1–240) and **Save**. No typing, no slider. Duplicates are allowed. After saving, the buttons re-sort in ascending order. The ten values sync through Drive. **Reset timer buttons** in Settings restores 5 10 15 20 25 30 45 60 90 120 on a tap.
 3. **Countdown**: only the planned minutes at the top (`20 min`, no icons), a large number in a ring that pulses once a second, and ✕ to cancel with a single tap. Cancelling here is the guard against a wrong tap. ✕ (cancel, nothing has started) is kept apart from ■ (end a sit that is running, hold 1 s) on purpose. From a new sit, ✕ goes back to the Timer and saves nothing; from the countdown after ▶ on Paused, ✕ goes back to Paused and the sit stays as it was.
-4. **Sitting**: dim screen, thin ring, remaining time. **The screen stays on** for the whole sit: the countdown runs at normal brightness, and 10 seconds after the sit begins the screen dims to a very low level. A tap brings normal brightness back for 10 seconds, then it dims again. The power button still turns the screen off and the sit carries on. To avoid burn-in on OLED screens during long sits, the ring and time drift by a few pixels every minute. The Paused screen does not keep the screen on. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
+4. **Sitting**: dim screen, thin ring, remaining time. **The screen stays on** for the whole sit: the countdown runs at normal brightness, and 10 seconds after the sit begins the screen dims to a very low level. A tap brings normal brightness back for 10 seconds, then it dims again. The power button still turns the screen off and the sit carries on. To avoid burn-in on OLED screens during long sits, the ring and time drift by a few pixels every minute. The Paused screen does not keep the screen on. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only flashes its ring.
    - Ending early with ■: the timer stops, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`.
 5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary, acts on a tap) and **Discard** (a round 72 px button with only a bin icon, left of Save; acts only after a 2-second hold, with a red ring filling around it the same way as the bin in History; letting go early does nothing). Discard means the sit never happened: it is not stored anywhere. There is no automatic choice:
    - A sit shorter than 1 minute is discarded silently, with no Complete screen.
@@ -59,7 +60,7 @@ This file records the product and design decisions for Ana. Code is written only
    - While pending: the Quick Settings tile shows a gold outline, a ✓ icon and `20 min`, and opens Complete instead of starting a sit; the sit is not in stats and not synced; swiping Ana away keeps it pending (unlike a swipe during a sit, which discards).
    - Saved days later, the sit still counts on the day it started, and the streak is recomputed.
 6. **Stats** (one long scrolling page):
-   1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
+   1. Four tiles: day streak, total hours, average minutes per day over the last 28 days (rest days included), best streak.
    2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring. Tapping a day with a sit opens History at that day; other days do nothing.
    - A full-width **History ›** row sits right under the calendar.
    3. **Last 12 weeks**: hours per week, all bars one bright gold (`#D2AA64`); nothing is highlighted (the current week is still in progress, so singling it out would read as a drop).
@@ -96,7 +97,7 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 | gold text on selected | `#E0B872` | `#8F6A22` |
 | selected fill | `#1E1A12` | `#FBF3E0` |
 
-**Countdown, Sitting and Paused stay dark in both themes**: a bright screen in a dim room during a sit is unwelcome. Font: IBM Plex Sans + IBM Plex Sans Thai. Switches, not checkboxes, for on/off settings.
+**Countdown, Sitting and Paused stay dark in both themes**: a bright screen in a dim room during a sit is unwelcome. Font: IBM Plex Sans + IBM Plex Sans Thai.
 
 ## 4. Alerts
 

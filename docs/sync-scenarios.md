@@ -13,7 +13,7 @@ What the user sees, step by step, under the rule in `design.md` section 6:
    - 6b. Disconnect while offline with unsynced sits: the button is disabled until the network returns.
 7. **One person moves to a new account for good.** Disconnect the old account (app empty), connect the new one: it starts empty, streak 0. The old history stays in the old account's Drive.
 8. **A shared tablet.** Each person disconnects before handing over; the next person connects their own account and sees only their own history.
-9. **Delete one sit.** Swipe left in History, hold 2 s. It disappears on the other devices after they sync.
+9. **Delete one sit.** Hold the bin icon on its row in History for 2 s. It disappears on the other devices after they sync.
 10. **Delete all history while another device is offline.** Sits that started before the delete are removed everywhere; sits the offline device saved after the delete are kept and uploaded.
 11. **Delete all history while not connected.** Only the phone's history goes (it is the only copy). An old account's Drive history is untouched, and connecting that account later brings it down as expected.
 12. **A sit waiting for Save or Discard.** The Complete screen blocks the rest of Ana, so a Disconnect cannot happen until it is decided.
