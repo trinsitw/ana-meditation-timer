@@ -24,6 +24,7 @@ In design. No app code yet. See [`docs/design.md`](docs/design.md) for every pro
 |---|---|
 | `docs/design.md` | Product and design decisions |
 | `docs/sync-scenarios.md` | Google Drive sync, step by step from the user's side |
+| `docs/privacy.md` | Privacy policy (English and Thai) |
 | `design/sounds/` | Alert sound sets and the script that generates them |
 
 ## License

@@ -239,7 +239,7 @@ Sound files and their generator: `design/sounds/`.
   - The end bell's exact alarm uses `SCHEDULE_EXACT_ALARM` on Android 12 (granted by default; if the user turned it off, the foreground service alone keeps time) and needs no permission on Android 10–11.
   - Splash uses the AndroidX SplashScreen library. The one-colour themed icon simply does not appear.
 - Application ID: **`com.cannygrind.ana`** (permanent once published).
-- Google Play, free. Privacy policy page (no data collected) and Data safety form: no data collected or shared.
+- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. No crash reporting either, so the policy can say Ana collects nothing. Privacy policy (no data collected) and Data safety form: no data collected or shared.
 - Google OAuth app verification for `drive.appdata` before launch.
 - The app never asks the user for anything: no review prompts, no donations, no sign-ups.
 
@@ -247,4 +247,4 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
+1. **Release**: turn Android Auto Backup off so it cannot fight Drive sync.
