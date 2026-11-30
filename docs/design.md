@@ -139,7 +139,8 @@ Sound files and their generator: `design/sounds/`.
 - A sit is either saved or never existed. There is no "not counted" state: every saved sit counts in every stat.
 - Every destructive action uses the same 2-second hold: Discard, Delete in History, Delete all history. Saving and everything else act on a tap.
 - A day is a normal calendar day in the local time zone. A streak breaks when a day is missed.
-- **A sit belongs to the day it actually began**: the local date at second 0, when the countdown ends and the start sound plays. Not the moment the number was tapped, and not when the sit ended. A sit from 23:50 to 00:20 counts on the first day; a tap at 23:59:55 with a 10-second countdown starts at 00:00:05 and counts on the next day. Pauses do not change it. The stored start time is this moment.
+- **A sit belongs to the day its countdown started**: the local date at the moment the user tapped a number (or the Quick Settings tile) and the first countdown began. A sit tapped at 23:59:55 with a 10-second countdown counts on that day, even though sitting begins at 00:00:05. A sit from 23:50 to 00:20 counts on the first day. Pauses and the countdown after a resume do not change it.
+- The stored start time is this same moment, so the calendar, the streak, History and the **When you sit** dial all use one time. The minutes sat are still measured only from second 0 and exclude the countdown and pauses.
 - **Delete all history** clears history on all devices. Settings are kept.
 
 ## 6. Google Drive sync
