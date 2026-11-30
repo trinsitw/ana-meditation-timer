@@ -65,19 +65,35 @@ object Engine {
         store.paused()?.let { (start, planned, elapsed) -> _phase.value = Phase.Paused(planned, start, elapsed) }
     }
 
-    fun play(kind: String, set: String = store.soundSet) {
-        ids["${set}_$kind"]?.let { sounds.play(it, 1f, 1f, 1, 0, 1f) }
+    fun play(kind: String, set: String = store.soundSet): Int =
+        ids["${set}_$kind"]?.let { sounds.play(it, 1f, 1f, 1, 0, 1f) } ?: 0
+
+    // A preview in progress: its sound streams and its delayed steps, so a new tap can stop it at once.
+    private val previewStreams = mutableListOf<Int>()
+    private val previewSteps = mutableListOf<Runnable>()
+
+    fun stopPreview() {
+        previewSteps.forEach { handler.removeCallbacks(it) }
+        previewSteps.clear()
+        previewStreams.forEach { sounds.stop(it) }
+        previewStreams.clear()
     }
 
+    /** tick, start, end of one set. Tapping another set stops this one first, so two previews never overlap. */
     fun preview(set: String) {
-        play("tick", set)
-        handler.postDelayed({ play("start", set) }, 900)
-        handler.postDelayed({ play("end", set) }, 2600)
+        stopPreview()
+        previewStreams += play("tick", set)
+        listOf(900L to "start", 2600L to "end").forEach { (at, kind) ->
+            val step = Runnable { previewStreams += play(kind, set) }
+            previewSteps += step
+            handler.postDelayed(step, at)
+        }
     }
 
     // ---- actions ----
 
     fun start(minutes: Int) {
+        stopPreview()
         store.lastMinutes = minutes
         val cd = store.countdownSec
         _phase.value = Phase.Countdown(minutes * 60, System.currentTimeMillis(), SystemClock.elapsedRealtime() + cd * 1000L, cd, null)

@@ -321,6 +321,7 @@ fun SettingsScreen(go: (String) -> Unit) {
     var cd by remember { mutableIntStateOf(Engine.store.countdownSec) }
     var vol by remember { mutableStateOf(Alerts.alarmVolume(ctx)) }
     var confirmAll by remember { mutableStateOf(false) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Engine.stopPreview() } } // leaving Settings stops a preview
     LaunchedEffect(Unit) { while (true) { vol = Alerts.alarmVolume(ctx); delay(1000) } }
     Column(Modifier.fillMaxSize().background(C.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -373,7 +374,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             T(tr("Delete all history", "ลบประวัติทั้งหมด"), 15.sp, Color(0xFFF0A49A), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { confirmAll = true }.padding(12.dp))
         }
-        T("Ana prototype 0.2", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
+        T("Ana prototype 0.3", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {
