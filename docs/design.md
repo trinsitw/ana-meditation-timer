@@ -109,7 +109,7 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 
 ## 3b. Large text (up to 200%)
 
-Ana follows the phone's font size up to **200%** and must never break: no text cut off, no "…", no overlap, nothing pushed off the screen. Design boards at 200% (Thai, the taller script): Timer, Complete, Stats top, Settings.
+Ana follows the phone's font size up to **200%** and must never break: no text cut off, no "…", no overlap, nothing pushed off the screen. Design boards at 200% (Thai, the taller script): Timer, Complete, Stats (whole page), Settings.
 
 General rules
 - **Change only what no longer fits, only when it no longer fits.** A layout switches (tiles stack, a button moves under its row, a value drops under its label) when its content does not fit at the current size, not at a fixed percentage. At 100–130% everyone sees the normal layout. Known switches around 150%: Complete tiles, the Drive account row, Last 12 weeks labels, the Alarm volume row.
@@ -123,7 +123,7 @@ Per screen
 - **Timer**: buttons keep 112 dp height and two columns; the page scrolls when buttons, banner and `min` no longer fit. Banners stack: title, line, then a full-width button.
 - **Countdown, Sitting, Paused**: one centred group; nothing else on screen, so 200% fits.
 - **Complete**: the two tiles stack one above the other; the check circle and spacing shrink a little so Save stays on screen.
-- **Stats**: the four tiles become one column. The calendar keeps seven columns (date circles 30 → 42 dp, numbers up to 24 sp). Chart labels grow and are thinned out so they never collide (Last 12 weeks shows 3 dates instead of every week; How long you sit shows every other value when crowded); the dial's hour numbers keep their size limit; when the in-between numbers (2, 4, 8 …) would collide, only 0 · 6 · 12 · 18 stay. Records rows wrap.
+- **Stats**: the four tiles become one column. The calendar keeps seven columns (date circles 30 → 42 dp, numbers up to 24 sp). Chart drawings keep their size; their labels grow and are thinned out so they never collide: Last 12 weeks shows 3 dates instead of every week; How long you sit shows every other duration under the bars and drops the counts above them (TalkBack still reads them); the dial's hour numbers grow to at most 16 sp, and from the size where the in-between numbers (2, 4, 8 …) would collide only 0 · 6 · 12 · 18 stay. Time sat puts the date above the total. Records rows stack: name, date, then the value on its own line at the right. Board: 5 · Stats, text 200% (whole page).
 - **History**: date headers and rows grow; the time and minutes wrap above the bin when the row is too narrow; the bin stays at the end.
 - **Settings**: the Drive account and its email wrap (an email may break anywhere); Disconnect moves under the account as a full-width button. All cards grow and the page scrolls.
 - **Delete all history, Edit timer button (sheets)**: the sheet grows up to the full screen and scrolls inside; the hold button stays visible at the bottom.
