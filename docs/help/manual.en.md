@@ -17,7 +17,7 @@ Going to the home screen, opening another app or answering a call pauses the sit
 Closing Ana from the recent apps list during a sit discards that sit.
 
 ## After a sit
-Tap **Save** to keep the sit, or press and hold the bin for 2 seconds to discard it. If the phone was locked, it then asks you to unlock as usual. A sit shorter than one minute is not kept.
+Tap **Save** to keep the sit, or press and hold the bin for 2 seconds to discard it. A sit shorter than one minute is not kept.
 
 ## Sounds and volume
 Choose Bell, Beep or Marimba in Settings; tapping one plays it. Ana plays at your phone's **alarm volume**. Settings → Alarm volume opens the phone's own slider.
