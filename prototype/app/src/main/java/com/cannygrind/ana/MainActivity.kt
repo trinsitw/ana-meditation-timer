@@ -35,8 +35,19 @@ class MainActivity : ComponentActivity() {
             // Countdown, Sitting and Complete may show over the lock screen and turn the screen on (the end-of-sit experiment).
             LaunchedEffect(phase::class) {
                 val overLock = phase is Phase.Countdown || phase is Phase.Sitting || phase is Phase.Complete
-                setShowWhenLocked(overLock)
-                setTurnScreenOn(overLock)
+                val km = getSystemService(android.app.KeyguardManager::class.java)
+                if (!overLock && km.isKeyguardLocked) {
+                    // Save or Discard on the lock screen: ask for the usual unlock (PIN, fingerprint, face) and land in Ana.
+                    // Only after the user unlocks or cancels does Ana stop showing over the lock screen.
+                    km.requestDismissKeyguard(this@MainActivity, object : android.app.KeyguardManager.KeyguardDismissCallback() {
+                        override fun onDismissSucceeded() { setShowWhenLocked(false); setTurnScreenOn(false) }
+                        override fun onDismissCancelled() { setShowWhenLocked(false); setTurnScreenOn(false) }
+                        override fun onDismissError() { setShowWhenLocked(false); setTurnScreenOn(false) }
+                    })
+                } else {
+                    setShowWhenLocked(overLock)
+                    setTurnScreenOn(overLock)
+                }
                 if (phase is Phase.Countdown || phase is Phase.Sitting) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 if (phase !is Phase.Sitting) setDim(false)
