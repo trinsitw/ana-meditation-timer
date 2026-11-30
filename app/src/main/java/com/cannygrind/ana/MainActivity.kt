@@ -27,19 +27,11 @@ import com.cannygrind.ana.core.SitState
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
-    companion object { const val FROM_ALARM = "fromAlarm" }
-
-    override fun onNewIntent(intent: android.content.Intent) {
-        super.onNewIntent(intent)
-        if (intent.getBooleanExtra(FROM_ALARM, false)) Diag.log(this, "screen opened by the alarm clock")
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         val shownAt = SystemClock.uptimeMillis()
         installSplashScreen().setKeepOnScreenCondition { SystemClock.uptimeMillis() - shownAt < 500 }   // design 3.1
         super.onCreate(savedInstanceState)
         Engine.init(this)
-        if (intent?.getBooleanExtra(FROM_ALARM, false) == true) Diag.log(this, "screen opened by the alarm clock")
         enableEdgeToEdge()
         setContent {
             val state by Engine.state.collectAsState()

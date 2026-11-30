@@ -166,31 +166,20 @@ object Engine {
     private fun backupIntent() = PendingIntent.getBroadcast(app, 1, Intent(app, BackupAlarm::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    /** Trial (owner, 1 Dec 2026): an alarm-clock alarm opens Ana's screen at the end even after Android closed Ana. */
-    private fun alarmClockIntent() = PendingIntent.getActivity(app, 2,
-        Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.FROM_ALARM, true),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun scheduleBackup(s: SitState) {
         val am = app.getSystemService(AlarmManager::class.java)
         val endsAt = when (s) {
             is SitState.Countdown -> s.endsAtMono + s.plannedSec * 1000L - (s.resumeElapsedMs ?: 0L)
             is SitState.Sitting -> s.runningSinceMono + s.plannedSec * 1000L - s.elapsedBeforeMs
-            else -> { am.cancel(backupIntent()); am.cancel(alarmClockIntent()); return }
+            else -> { am.cancel(backupIntent()); return }
         }
         try {
-            // 1. Alarm clock: may open Ana's screen at the end. Its time is wall-clock, so it is worked out from the uptime clock.
-            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
-                val wallAt = System.currentTimeMillis() + (endsAt + 300 - SystemClock.elapsedRealtime())
-                am.setAlarmClock(AlarmManager.AlarmClockInfo(wallAt, alarmClockIntent()), alarmClockIntent())
-            }
-        } catch (e: Exception) { Diag.log(app, "alarm clock refused: ${e.javaClass.simpleName}") }
-        try {
-            // 2. Exact alarm to a receiver, a moment later: rings the bell even if the screen could not be opened.
+            // Exact alarm to a receiver at the planned end: brings Ana back to ring the bell if Android closed it (L-07).
             val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 1_500, backupIntent())
-            else am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 1_500, backupIntent())
-            if (s is SitState.Sitting) Diag.log(app, "alarm clock + backup alarm set in ${(endsAt - SystemClock.elapsedRealtime()) / 1000}s, exact $exact")
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
+            else am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
+            if (s is SitState.Sitting) Diag.log(app, "backup alarm set in ${(endsAt - SystemClock.elapsedRealtime()) / 1000}s, exact $exact")
         } catch (e: Exception) { Diag.log(app, "backup alarm refused: ${e.javaClass.simpleName}") }
     }
 
