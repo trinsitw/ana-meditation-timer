@@ -44,13 +44,16 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - `core`: the sit state machine (Idle, Countdown, Sitting, Paused, Complete) driven by an injected clock.
 - Foreground service, CPU wake lock, exact alarm backup for the end bell, `USAGE_ALARM` sounds.
 - Countdown, Sitting, Paused, Complete screens; dimming; OLED drift; over the lock screen at the end.
+- Room storage for saved sits, so Save keeps them for good (moved here from Stage 2); the day of a sit and the streak
+  for Complete's tiles. A minimal Timer (ten default buttons) and Settings (alert sound, countdown) to drive the sit.
+- Test builds only: *Simulate Android closing Ana* (kills the process the way Android does) for L-07.
 - Leaving the app pauses; swipe-away discards; restart restores Paused or Complete.
 - Banners: alarm volume 0, DND blocks alarms; the DND line on Complete.
 - Done when: groups S, L, A pass; L-10, L-13, A-08 to A-10 pass on the phones.
 
 ## Stage 2 · Saving and History (groups E, D, H, T)
 
-- Room storage; pending sit; Save and Discard; under-a-minute rule; the day of a sit.
+- (Room storage, the pending sit, Save and Discard and the under-a-minute rule moved to Stage 1, owner 30 Nov 2026.)
 - Timer screen with custom buttons; History with hold-to-delete, Go to a date, the one-day view.
 - Done when: E, D, H, T pass.
 

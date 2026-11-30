@@ -196,7 +196,7 @@ Sound files and their generator: `design/sounds/`.
 | Notification shade pulled down | continues | continues |
 | Home, switch to another app, answer a call | new sit: **cancelled**, nothing saved, Timer on return (the user has given up the sit); countdown after ▶: back to Paused | **pauses** |
 | User closes Ana (swipes it away from recent apps) | session discarded | **session discarded: never saved, not even in History** |
-| Android stops Ana in the background on its own | new sit: discarded, Ana opens on the Timer; countdown after ▶: back to Paused | state kept, reopens paused |
+| Android stops Ana in the background on its own (the phone keeps running) | new sit: discarded, Ana opens on the Timer; countdown after ▶: back to Paused | **the sit goes on**: the exact alarm left with Android brings Ana back at the end, the bell rings on time and Complete shows (the phone's uptime clock kept counting). Test builds have a *Simulate Android closing Ana* button to try this |
 | Phone shuts down or restarts (battery empty, crash) | new sit: discarded, Ana opens on the Timer; countdown after ▶: back to Paused | state kept, **Paused** the next time the user opens Ana |
 
 - Paused time is never counted.

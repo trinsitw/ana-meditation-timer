@@ -95,7 +95,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | L-04 | Same during a new sit's countdown | Cancelled: Timer on return, nothing saved or pending. During the countdown after ▶: back to Paused, time left unchanged |
 | L-05 | Swipe Ana away during the sit | Discarded: not saved, not in History |
 | L-06 | Swipe Ana away while Complete is pending | Still pending at the next open |
-| L-07 | Android stops Ana in the background | Sitting: Paused at the next open; new countdown: Timer |
+| L-07 | Android stops Ana in the background (test builds: *Simulate Android closing Ana* during a 3-min sit) | Sitting: the bell rings at the planned end, the screen wakes, Complete shows the full minutes. New countdown: Timer at the next open **[Device]** for the bell part |
 | L-08 | Phone restarts during the sit | Paused at the next open, time left as when it went off; Ana does not open by itself |
 | L-09 | Phone restarts while Complete is pending | Complete at the next open |
 | L-10 | Time up with the screen off | **[Device]** screen wakes, Complete over the lock screen, end sound plays |
