@@ -6,7 +6,7 @@ Ana is a quiet meditation timer for Android. Tap a number and sit.
 
 - **One tap to start**: 5 · 10 · 15 · 20 · 25 · 30 · 45 · 60 · 90 · 120 min
 - **Countdown before each sit**, with a soft tick every second
-- **Three alert sounds**: bell, beep or marimba, or vibrate only
+- **Three alert sounds**: bell, beep or marimba. Sound only, so you always know it will ring
 - **Your phone's Do Not Disturb stays as you set it**, and Ana's alert still rings
 - **Automatic stats**: day streak, total time, calendar and history
 - **Optional Google Drive sync** across your devices, stored in your own Drive

@@ -32,8 +32,7 @@ This file records the product and design decisions for Ana. Code is written only
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
 | Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
 | Alert | เสียงเตือน |
-| Bell · Beep · Marimba · No sound | กริ่ง · บี๊พ · มาริมบา · ไม่มีเสียง |
-| Vibrate | สั่น |
+| Bell · Beep · Marimba | กริ่ง · บี๊พ · มาริมบา |
 | Countdown | นับถอยหลัง |
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
 | History moves to your Drive · Connect again to bring it back | ประวัติจะย้ายไปอยู่ใน Drive · เชื่อมต่ออีกครั้งเพื่อดึงกลับ |
@@ -48,11 +47,11 @@ This file records the product and design decisions for Ana. Code is written only
 ## 3. Screens
 
 1. **Splash**: the logo for at least 0.5 s (Android SplashScreen API), then the Timer.
-2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, alert mode (sound and vibrate), stats, settings.
+2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, the chosen alert sound, stats, settings.
    - **Custom timer buttons**: long-press any number to open a bottom sheet with the value in large gold digits, − and + (1 minute per tap, hold to repeat, range 1–240) and **Save**. No typing, no slider. Duplicates are allowed. After saving, the buttons re-sort in ascending order. The ten values sync through Drive. **Reset timer buttons** in Settings restores 5 10 15 20 25 30 45 60 90 120 on a tap.
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time. **The screen stays on** for the whole sit: the countdown runs at normal brightness, and 10 seconds after the sit begins the screen dims to a very low level. A tap brings normal brightness back for 10 seconds, then it dims again. The power button still turns the screen off and the sit carries on. To avoid burn-in on OLED screens during long sits, the ring and time drift by a few pixels every minute. The Paused screen does not keep the screen on. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
-   - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
+   - Ending early with ■: the timer stops, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
 5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary, acts on a tap) and **Discard** (a round 72 px button with only a bin icon, left of Save; acts only after a 2-second hold, with a red ring filling around it the same way as the bin in History; letting go early does nothing). Discard means the sit never happened: it is not stored anywhere. There is no automatic choice:
    - A sit shorter than 1 minute is discarded silently, with no Complete screen.
    - Otherwise the sit stays **pending** until the user taps Save or holds Discard. The Complete screen cannot be dismissed (Back does nothing) and comes back on every way into Ana: opening the app or the Quick Settings tile. Only one sit can be pending, since a new sit cannot start until it is decided.
@@ -69,8 +68,8 @@ This file records the product and design decisions for Ana. Code is written only
    7. **Records**: longest sit, best day, best week, best month, longest streak, each with its date.
    Charts 4–7 use every saved sit since the first one. Hours are the local time where the sit happened. **How long you sit** groups sits by the timer value chosen, not the minutes actually sat.
    Not included on purpose: projections and ranks, moving averages, weekday averages.
-7. **History** (detail): every saved sit grouped by date, newest first. Each row shows start time and minutes (`14 / 20` when ended early). Each row ends with a small grey bin icon (18 px glyph in a 44 px touch area), always visible, so nobody has to discover a swipe. **Hold the bin for 2 seconds** to delete that sit everywhere: a red ring fills around the icon while held; letting go early does nothing; a short tap only gives a light buzz and flashes the ring. No swipe gesture, no Undo.
-8. **Settings**: Alert card (sound set and the alarm volume row), Vibrate card (its own switch), Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
+7. **History** (detail): every saved sit grouped by date, newest first. Each row shows start time and minutes (`14 / 20` when ended early). Each row ends with a small grey bin icon (18 px glyph in a 44 px touch area), always visible, so nobody has to discover a swipe. **Hold the bin for 2 seconds** to delete that sit everywhere: a red ring fills around the icon while held; letting go early does nothing; a short tap only flashes the ring. No swipe gesture, no Undo.
+8. **Settings**: Alert card (three sound sets and the alarm volume row), Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak), **where it will be deleted** (📱 this phone, plus ☁ and the account when connected) and a 2-second **Hold to delete** button. One button only: when not connected the app holds nothing that is also in Drive, so deleting the app's history is deleting all of it. To delete an old account's Drive history, connect it first (its history comes down), then Delete all history.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
 11. **Quick Settings tile** (outside the app): an **Ana** tile for the system's quick settings panel. Four states. A **gold fill** means the clock is running; a **gold outline** means it is not.
@@ -100,20 +99,22 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 
 ## 4. Alerts
 
-| Moment | Sound | Vibration (if on) |
-|---|---|---|
-| Countdown, each second | tick | short pulse |
-| Second 0, sit begins | start | one longer pulse |
-| While sitting | silent | none |
-| Time is up | end, about 5 s | pattern with the sound |
+| Moment | Sound |
+|---|---|
+| Countdown, each second | tick |
+| Second 0, sit begins | start |
+| While sitting | silent |
+| Time is up | end, about 5 s |
+
+**Sound only, always on.** Ana has no vibration anywhere (alerts, taps or holds) and no silent mode. Android gives an app no way to check that vibration will really happen (the system's alarm vibration setting cannot be read, and a vibration request reports nothing back), so a vibrate mode could fail silently: the sit ends and the user feels nothing. Sound is the one channel Ana can check before every sit, so it is the only one. The cost, accepted on purpose: Ana does not suit places where no sound is allowed (alarm-stream sound also plays through the speaker when headphones are connected).
 
 - Three sound sets, each with `tick`, `start` and `end`: **Bell** (default), **Beep**, **Marimba**. All share one pitch plan (tick A5, start A5 + E6), so they feel like one family.
 - Tapping a sound set selects it and plays tick → start → end at once. There is no separate preview row.
-- Sounds and vibration use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and normal DND.
+- Sounds use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and normal DND.
 - **Volume**: Ana has no volume slider of its own. Its sounds play at the phone's alarm volume. The Alert card shows one row, `⏰ Alarm volume 80% ›`; tapping it shows the system alarm volume slider for the user to adjust. One volume only, so a sound can never end up quietly multiplied down (for example 10% × 10% = 1%).
-- **Alarm volume at 0**: when the phone's alarm volume is 0 and a sound set (not No sound) is chosen, whether Vibrate is on or off, the Timer shows an orange banner: `Alarm volume is 0 · You will not hear the bell.` with a **Volume up** button. It cannot be dismissed. **Volume up** is the one place Ana changes a system setting, and only because the user asked: it raises the alarm volume to about 50%, shows the system volume slider, plays the start sound once, and the banner goes away. If the phone refuses (for example in total-silence mode), it opens the system sound settings instead. Starting a sit is never blocked.
-- **No sound** forces Vibrate on and locks it.
-- On a device without a vibrator, Vibrate and No sound are disabled.
+- **Alarm volume at 0**: when the phone's alarm volume is 0 the Timer shows an orange banner: `Alarm volume is 0 · You will not hear the bell.` with a **Volume up** button. It cannot be dismissed. **Volume up** is the one place Ana changes a system setting, and only because the user asked: it raises the alarm volume to about 50%, shows the system volume slider, plays the start sound once, and the banner goes away. If the phone refuses (for example in total-silence mode), it opens the system sound settings instead. Starting a sit is never blocked.
+- **Do Not Disturb that blocks alarms**: when the phone is in total-silence DND, or the user's DND rule does not allow alarms, the Timer shows the same kind of orange banner, `Do Not Disturb blocks alarms · You will not hear the bell.`, with an **Open settings** button that opens the system DND settings. Ana does not change DND itself. The banner cannot be dismissed and goes away once alarms can sound. Starting a sit is never blocked.
+- **Guarantee**: a user never reaches the end of a sit without sound unless they were warned on the Timer before starting. Anything that would silence the end bell and that Android lets an app read must show a banner. Reading the DND alarm policy without extra permissions must be confirmed on real devices first; if it cannot be read, this is reopened, not quietly dropped.
 - Countdown: 5 · 10 · 15 · 20 s, default 10.
 
 Sound files and their generator: `design/sounds/`.
@@ -130,7 +131,7 @@ Sound files and their generator: `design/sounds/`.
 
 - Paused time is never counted.
 - Coming back shows the **Paused** screen: the frozen ring and time left, a gold ▶ in the same place as ⏸, and the same ■ (hold to end). The user can also pause on purpose with ⏸. Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
-- **No notifications.** Ana never asks for the notification permission and posts no reminders (not while sitting, paused, or waiting for Save or Discard). Ana is used in one go: open, sit, save, close; whatever is left is decided the next time it opens. Bells and vibration do not depend on notifications. On Android 12 and below the system itself still shows a small ongoing notification while the foreground service runs; Ana cannot hide it.
+- **No notifications.** Ana never asks for the notification permission and posts no reminders (not while sitting, paused, or waiting for Save or Discard). Ana is used in one go: open, sit, save, close; whatever is left is decided the next time it opens. Bells do not depend on notifications. On Android 12 and below the system itself still shows a small ongoing notification while the foreground service runs; Ana cannot hide it.
 - A foreground service keeps the session alive with the screen off, and an exact alarm (`USE_EXACT_ALARM`) backs up the end bell.
 
 ## 5. Sessions and stats
@@ -165,7 +166,7 @@ Sound files and their generator: `design/sounds/`.
 - A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
 - Pending sits are not synced until saved.
 - Settings card shows the account and `✓ Sync · time`. The only other state shown is `⚠ Tap to reconnect`.
-- **Alert settings (sound set, volume, vibrate) are local to each device** and never synced.
+- **Alert settings (sound set, volume) are local to each device** and never synced.
 
 ## 7. Brand
 
