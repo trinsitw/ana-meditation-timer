@@ -50,7 +50,7 @@ This file records the product and design decisions for Ana. Code is written only
 2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, alert mode (sound and vibrate), stats, settings.
    - **Custom timer buttons**: long-press any number to open a bottom sheet with the value in large gold digits, − and + (1 minute per tap, hold to repeat, range 1–240) and **Save**. No typing, no slider. Duplicates are allowed. After saving, the buttons re-sort in ascending order. The ten values sync through Drive. **Reset timer buttons** in Settings restores 5 10 15 20 25 30 45 60 90 120 on a tap.
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
-4. **Sitting**: dim screen, thin ring, remaining time. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
+4. **Sitting**: dim screen, thin ring, remaining time. **The screen stays on** for the whole sit: the countdown runs at normal brightness, and 10 seconds after the sit begins the screen dims to a very low level. A tap brings normal brightness back for 10 seconds, then it dims again. The power button still turns the screen off and the sit carries on. To avoid burn-in on OLED screens during long sits, the ring and time drift by a few pixels every minute. The Paused screen does not keep the screen on. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
    - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
 5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary, acts on a tap) and **Discard** (acts only after a 2-second hold; the button fills from left to right while held, and letting go early does nothing). Discard means the sit never happened: it is not stored anywhere. There is no automatic choice:
    - A sit shorter than 1 minute is discarded silently, with no Complete screen.
@@ -182,11 +182,10 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **Sitting screen**: let the screen turn off on the system timeout (proposed), or keep it on and dim.
-2. **A sit across midnight** counts on the day it started (proposed).
-3. **Notification permission** (Android 13+): ask once at the first sit; if refused, Ana still works without notifications (proposed).
-4. **First launch**: empty Stats and History, streak 0 (to draw).
-5. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
-6. **Tablet and landscape** layouts (to define).
-7. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
-8. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
+1. **A sit across midnight** counts on the day it started (proposed).
+2. **Notification permission** (Android 13+): ask once at the first sit; if refused, Ana still works without notifications (proposed).
+3. **First launch**: empty Stats and History, streak 0 (to draw).
+4. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
+5. **Tablet and landscape** layouts (to define).
+6. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
+7. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
