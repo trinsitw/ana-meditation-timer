@@ -30,8 +30,9 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 ## Stage 0 · Project and the riskiest check (about 1 session)
 
 - Project, modules, CI build of a test APK, theme tokens (dark and light), strings EN/TH, help assets, app icon.
-- **Battery spike first:** a bare foreground-service timer that rings after 120 min with the screen off, on the
-  owner's phones and at least one Xiaomi/Oppo/Vivo. This answers **O-1** before anything is built on it.
+- **Battery spike first** (`spikes/battery-test`): a bare foreground-service timer that rings after 120 min with the
+  screen off, on the owner's Samsung and Nothing Phone (the only phones available; other makers wait for closed testing
+  in Stage 7). This answers **O-1** before anything is built on it.
 - Done when: the empty app installs; the spike result is written into `design.md`.
 
 ## Stage 1 · The sit (groups S, L, A, E-01 to E-06)
@@ -76,6 +77,7 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 ## Stage 7 · Release
 
 - Play listing (EN/TH) and screenshots from the real app; Data safety form (nothing collected); privacy policy link.
+- Closed testing is also the chance to try Ana on phones the owner does not have (Xiaomi, Oppo, Vivo, Realme): ask testers to run `spikes/battery-test` and send its report.
 - Auto Backup off check; open-source licenses screen; version and signing; internal testing, then closed testing as
   Google currently requires for new personal accounts; the whole manual checklist on every phone.
 - Done when: the owner approves the production release.
