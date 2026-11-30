@@ -28,7 +28,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Your first sit will show here. · No sits yet | รอบนั่งแรกของคุณจะแสดงที่นี่ · ยังไม่มีรอบนั่ง |
 | Hold to delete | กดค้างเพื่อลบ |
 | History | ประวัติ |
-| best streak · total · per day · 28 days | ติดต่อกันสูงสุด · รวม · ต่อวัน · 28 วัน |
+| best streak · per day · 28 days | ติดต่อกันสูงสุด · ต่อวัน · 28 วัน |
 | Last 12 weeks · When you sit · most often | 12 สัปดาห์ล่าสุด · ช่วงเวลาที่นั่ง · บ่อยที่สุด |
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
 | Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
@@ -62,7 +62,7 @@ This file records the product and design decisions for Ana. Code is written only
    - While pending: the Quick Settings tile shows a gold outline, a ✓ icon and `20 min`, and opens Complete instead of starting a sit; the sit is not in stats and not synced; swiping Ana away keeps it pending (unlike a swipe during a sit, which discards).
    - Saved days later, the sit still counts on the day it started, and the streak is recomputed.
 6. **Stats** (one long scrolling page):
-   1. Four tiles: day streak, total hours, average minutes per day over the last 28 days (rest days included), best streak.
+   1. Four tiles: day streak, total hours (no unit after the number, same words as Complete), average minutes per day over the last 28 days (rest days included), best streak.
    2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring. Tapping a day with a sit opens History at that day; other days do nothing.
    - A full-width **History ›** row sits right under the calendar.
    3. **Last 12 weeks**: hours per week, all bars one bright gold (`#D2AA64`); nothing is highlighted (the current week is still in progress, so singling it out would read as a drop).
@@ -100,6 +100,28 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 | selected fill | `#1E1A12` | `#FBF3E0` |
 
 **Countdown, Sitting and Paused stay dark in both themes**: a bright screen in a dim room during a sit is unwelcome. Font: IBM Plex Sans + IBM Plex Sans Thai.
+
+## 3b. Large text (up to 200%)
+
+Ana follows the phone's font size up to **200%** and must never break: no text cut off, no "…", no overlap, nothing pushed off the screen. Design boards at 200% (Thai, the taller script): Timer, Complete, Stats top, Settings.
+
+General rules
+- All text is in `sp` and scales fully. Icons, rings, charts' drawing and touch targets are in `dp` and stay the same size. Every touch target is at least 48 dp, and grows with its text.
+- Text never sits in a fixed-height box. Rows grow; long text wraps onto the next line. Thai is never truncated.
+- A row with a label and a value (`Alarm volume 80% ›`, Countdown title and `sec`) lets the value drop under the label when they no longer fit side by side.
+- Every screen that can grow scrolls. Only Countdown, Sitting, Paused and Complete must fit on one screen without scrolling.
+- **Big numbers grow, with a ceiling** that keeps them inside their shape: Timer buttons 54 → at most 64 sp; Countdown digit 112 and Complete minutes 120 do not grow (already the largest text); time left on Sitting and Paused 64 → at most 80 sp; the streak on the Timer grows fully.
+
+Per screen
+- **Timer**: buttons keep 112 dp height and two columns; the page scrolls when buttons, banner and `min` no longer fit. Banners stack: title, line, then a full-width button.
+- **Countdown, Sitting, Paused**: one centred group; nothing else on screen, so 200% fits.
+- **Complete**: the two tiles stack one above the other; the check circle and spacing shrink a little so Save stays on screen.
+- **Stats**: the four tiles become one column. The calendar keeps seven columns (date circles 30 → 42 dp, numbers up to 24 sp). Chart labels grow and are thinned out so they never collide (Last 12 weeks shows 3 dates instead of every week; How long you sit shows every other value when crowded); the dial keeps its four hour numbers. Records rows wrap.
+- **History**: date headers and rows grow; the time and minutes wrap above the bin when the row is too narrow; the bin stays at the end.
+- **Settings**: the Drive account and its email wrap (an email may break anywhere); Disconnect moves under the account as a full-width button. All cards grow and the page scrolls.
+- **Delete all history, Edit timer button (sheets)**: the sheet grows up to the full screen and scrolls inside; the hold button stays visible at the bottom.
+- **About**: scrolls.
+- **Quick Settings tile**: drawn by Android, which handles its own text size.
 
 ## 4. Alerts
 
