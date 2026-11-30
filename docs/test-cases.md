@@ -137,7 +137,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | A-11 | Banners | Cannot be dismissed; never block starting a sit |
 | A-12 | No vibration | No vibration anywhere, including taps and holds |
 | A-13 | Settings → Alarm volume row | Shows the alarm % and opens the system slider |
-| A-14 | **[Device]** lowest Samsung alarm step | The end bell is still heard (or see O-2) |
+| A-14 | Alarm volume above 0, however low | No banner (O-2) |
 
 ## 8. Days and streaks, pure logic (group D) [Spec]
 
@@ -244,16 +244,14 @@ killing background apps) and one **Android 10** phone.
 
 1. L-10 and L-13 on every phone: 120-min sit, screen off, on battery, battery saver on and off.
 2. A-08 to A-10 on every phone's own Do Not Disturb screen.
-3. A-14: the end bell at the lowest alarm step.
-4. X-02, X-03: font 200 % and the largest display size.
-5. TalkBack: a whole sit, Save, Discard, delete in History.
-6. Drive end to end (`docs/google-drive-setup.md` section 5): test build and Play build, two accounts, revoke access.
-7. Uninstall and reinstall: nothing restored by Android backup; Connect brings history back.
-8. Thai and English, dark and light.
+3. X-02, X-03: font 200 % and the largest display size.
+4. TalkBack: a whole sit, Save, Discard, delete in History.
+5. Drive end to end (`docs/google-drive-setup.md` section 5): test build and Play build, two accounts, revoke access.
+6. Uninstall and reinstall: nothing restored by Android backup; Connect brings history back.
+7. Thai and English, dark and light.
 
 ## 16. Open items (answer before writing these tests)
 
 - **O-1** Battery-killing phones: if a maker stops Ana during a long sit despite the foreground service, what does Ana do
   (exact alarm wake-up, a one-time hint to allow Ana in battery settings, or accept)? **[Open]**
-- **O-2** Very low alarm volume (Samsung's lowest step is not 0): warn below some level or not? Waiting for the owner's
-  listening test. **[Open]**
+- **O-2** Very low alarm volume: **decided, no extra warning** (owner, 30 Nov 2026). Only alarm volume 0 shows a banner.
