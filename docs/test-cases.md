@@ -252,6 +252,8 @@ killing background apps) and one **Android 10** phone.
 
 ## 16. Open items (answer before writing these tests)
 
-- **O-1** Battery-killing phones: if a maker stops Ana during a long sit despite the foreground service, what does Ana do
-  (exact alarm wake-up, a one-time hint to allow Ana in battery settings, or accept)? **[Open]**
+- **O-1** Battery-killing phones: **decided for now** (owner, 30 Nov 2026). A 120-minute sit on the owner's Samsung with the
+  prototype rang on time, the dimmed screen staying on throughout, with no screen timeout and no interruption. Ana keeps the
+  foreground service plus the exact-alarm backup and adds no battery hint. Other makers are tried in closed testing
+  (Stage 7) with `spikes/battery-test`; reopen if one fails.
 - **O-2** Very low alarm volume: **decided, no extra warning** (owner, 30 Nov 2026). Only alarm volume 0 shows a banner.

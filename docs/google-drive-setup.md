@@ -32,7 +32,7 @@ Package name for all of them: `com.cannygrind.ana` (and `com.cannygrind.ana.prot
 
 | Build | Signed by | SHA-1 |
 |---|---|---|
-| Test builds of the real app | a shared test key kept in the repository, like Canny Grind's `keystore/debug.keystore` | to be created at stage start |
+| Test builds of the real app | the shared test key `keystore/test.keystore` (alias `test`) | `40:A3:1F:E4:A8:45:B4:F3:E0:94:28:F8:F2:DC:E5:DE:00:81:9D:26` |
 | Every install from Google Play | **Play's deployment certificate** | read it after the first upload (below) |
 | Prototype (only if it gets Drive) | `prototype/keystore/prototype.keystore` | `35:B2:2D:E9:8C:79:A1:F0:B7:4F:6A:BE:E5:4E:3E:6B:79:26:78:69` |
 

@@ -22,6 +22,10 @@ Design done; a throwaway prototype is on the `prototype` branch for trying Ana o
 
 | Path | What |
 |---|---|
+| `core/` | Pure Kotlin rules (days, streaks, stats, sync merge), tested against the golden fixture |
+| `app/` | The Android app |
+| `tools/make_icon.py` | Builds the logo icons from the font |
+| `spikes/battery-test/` | Stage 0 test app for long sits with the screen off |
 | `docs/design.md` | Product and design decisions |
 | `docs/test-cases.md` | Test cases for the real app, by group, with the golden fixture |
 | `docs/test_fixtures/` | Golden fixture (sits) and its expected values, made outside the app |

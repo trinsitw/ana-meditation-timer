@@ -34,6 +34,10 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
   screen off, on the owner's Samsung and Nothing Phone (the only phones available; other makers wait for closed testing
   in Stage 7). This answers **O-1** before anything is built on it.
 - Done when: the empty app installs; the spike result is written into `design.md`.
+- **Status (30 Nov 2026):** done. Project with `core` and `app`, CI (`.github/workflows/build.yml`), dark and light tokens,
+  IBM Plex Sans Thai (its Latin letters serve English too), the logo icon from `tools/make_icon.py`, splash, EN/TH,
+  help texts copied from `docs/help` at build time, Android backup off, test key `keystore/test.keystore`.
+  O-1: the owner's 120-minute sit on Samsung (prototype) rang on time; the owner chose to go on without more Stage 0 runs.
 
 ## Stage 1 · The sit (groups S, L, A, E-01 to E-06)
 

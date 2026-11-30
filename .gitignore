@@ -29,3 +29,9 @@ google-services.json
 .DS_Store
 Thumbs.db
 *.swp
+
+# Android / Gradle
+local.properties
+.gradle/
+build/
+.kotlin/

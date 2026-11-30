@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release build's resource shrinker must never drop the alert sounds or the font licence
+     (the prototype crashed at launch when it did). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/*" />
