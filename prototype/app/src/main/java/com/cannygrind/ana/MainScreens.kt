@@ -99,7 +99,7 @@ fun TimerScreen(go: (String) -> Unit) {
                 }
             }
         }
-        T(tr("min", "นาที"), 18.sp, C.muted, modifier = Modifier.fillMaxWidth().padding(top = 2.dp), weight = FontWeight.Normal)
+        Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) { T(tr("min", "นาที"), 18.sp, C.muted) }
     }
     editing?.let { i ->
         EditSheet(buttons[i], onDismiss = { editing = null }) { nv ->
@@ -375,7 +375,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             T(tr("Delete all history", "ลบประวัติทั้งหมด"), 15.sp, Color(0xFFF0A49A), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { confirmAll = true }.padding(12.dp))
         }
-        T("Ana prototype 0.6", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
+        T("Ana prototype 0.7", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {
