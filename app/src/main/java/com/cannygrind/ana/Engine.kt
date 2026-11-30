@@ -57,6 +57,7 @@ object Engine {
         sounds.load(app)
         val (saved, sameBoot, savedElapsed) = store.loadState()
         set(machine().restore(saved, sameBoot, savedElapsed))
+        Diag.log(app, "start: saved ${saved::class.simpleName}, same boot $sameBoot -> ${_state.value::class.simpleName}")
         if (_state.value is SitState.Sitting) beginRunning()   // Android closed Ana mid-sit: carry on (L-07)
     }
 
@@ -104,7 +105,9 @@ object Engine {
     }
 
     private fun beginRunning() {
-        app.startForegroundService(Intent(app, TimerService::class.java))
+        // Never let a refused service start stop the timer itself: the loop and the end bell must still run.
+        try { app.startForegroundService(Intent(app, TimerService::class.java)) }
+        catch (e: Exception) { Diag.log(app, "service refused: ${e.javaClass.simpleName}") }
         handler.removeCallbacks(loop)
         handler.post(loop)
     }
@@ -123,7 +126,7 @@ object Engine {
                 when (it) {
                     Effect.Tick -> sounds.play(store.soundSet, "tick")
                     Effect.StartSound -> sounds.play(store.soundSet, "start")
-                    Effect.EndSound -> sounds.play(store.soundSet, "end")
+                    Effect.EndSound -> { sounds.playEnd(app, store.soundSet); Diag.log(app, "end bell") }
                 }
             }
             if (after != before) {
@@ -132,7 +135,7 @@ object Engine {
             } else if (after is SitState.Sitting && now() - lastSaved > 5_000) {
                 store.saveState(after, after.elapsedMs(now())); lastSaved = now()   // for a phone restart (L-08)
             }
-            if (after is SitState.Complete) { stopRunning(); wakeAndShow(); return }
+            if (after is SitState.Complete) { stopRunning(); wakeAndShow(); Diag.log(app, "complete ${after.sit.actualSec}s"); return }
             handler.postDelayed(this, 100)
         }
     }
@@ -156,10 +159,11 @@ object Engine {
             else -> { am.cancel(backupIntent()); return }
         }
         try {
-            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
-                am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
+            val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
             else am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
-        } catch (_: Exception) {}
+            if (s is SitState.Sitting) Diag.log(app, "backup alarm set in ${(endsAt + 500 - SystemClock.elapsedRealtime()) / 1000}s, exact $exact")
+        } catch (e: Exception) { Diag.log(app, "backup alarm refused: ${e.javaClass.simpleName}") }
     }
 
     /** Time up: turn the screen on and show Complete, over the lock screen if locked (design 3.4). */
@@ -172,18 +176,39 @@ object Engine {
         } catch (_: Exception) {}
         try {
             app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Diag.log(app, "show refused: ${e.javaClass.simpleName}") }
     }
 
     /** Test builds only: closes Ana the way Android does when it needs memory (not Force stop). */
     fun simulateAndroidClosingAna() {
+        Diag.log(app, "simulate: Android closes Ana")
         android.os.Process.killProcess(android.os.Process.myPid())
     }
+}
+
+/**
+ * Test builds only: a short log of what the engine did, readable in Settings, so a test on the phone shows where a
+ * sit went wrong (for example whether the backup alarm fired after Android closed Ana).
+ */
+object Diag {
+    private const val FILE = "diag.txt"
+    fun log(c: Context, msg: String) {
+        if (!BuildConfig.TEST_TOOLS) return
+        try {
+            val f = java.io.File(c.filesDir, FILE)
+            val line = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + "  " + msg + "\n"
+            val old = if (f.exists()) f.readText().takeLast(4000) else ""
+            f.writeText(old + line)
+        } catch (_: Exception) {}
+    }
+    fun read(c: Context): String = try { java.io.File(c.filesDir, FILE).readText() } catch (_: Exception) { "" }
+    fun clear(c: Context) { try { java.io.File(c.filesDir, FILE).delete() } catch (_: Exception) {} }
 }
 
 class BackupAlarm : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val done = goAsync()
+        Diag.log(context, "backup alarm fired")
         Engine.init(context)
         Engine.onBackupAlarm()
         // Keep the process for the end sound and the screen to come up.
@@ -199,10 +224,16 @@ class Sounds {
     private val previewStreams = mutableListOf<Int>()
     private val previewSteps = mutableListOf<Runnable>()
 
+    private val loaded = HashSet<Int>()
+    private val waiting = HashMap<Int, Int>()   // sample id -> plays asked before it finished loading
+
     fun load(c: Context) {
         pool = SoundPool.Builder().setMaxStreams(3).setAudioAttributes(
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         ).build()
+        pool.setOnLoadCompleteListener { p, sample, status ->
+            if (status == 0) { loaded += sample; repeat(waiting.remove(sample) ?: 0) { p.play(sample, 1f, 1f, 1, 0, 1f) } }
+        }
         val raw = mapOf(
             "bell_tick" to R.raw.bell_tick, "bell_start" to R.raw.bell_start, "bell_end" to R.raw.bell_end,
             "beep_tick" to R.raw.beep_tick, "beep_start" to R.raw.beep_start, "beep_end" to R.raw.beep_end,
@@ -211,7 +242,26 @@ class Sounds {
         for ((k, res) in raw) try { ids[k] = pool.load(c, res, 1) } catch (_: Exception) {}
     }
 
-    fun play(set: String, kind: String): Int = ids["${set}_$kind"]?.let { pool.play(it, 1f, 1f, 1, 0, 1f) } ?: 0
+    /** Plays now, or as soon as the sound has loaded (Ana may have just been started by the backup alarm). */
+    fun play(set: String, kind: String): Int {
+        val id = ids["${set}_$kind"] ?: return 0
+        if (id !in loaded) { waiting[id] = (waiting[id] ?: 0) + 1; return 0 }
+        return pool.play(id, 1f, 1f, 1, 0, 1f)
+    }
+
+    /** The end bell through MediaPlayer, loaded and played on the spot, so it never depends on SoundPool being ready. */
+    fun playEnd(c: Context, set: String) {
+        val res = when (set) { "beep" -> R.raw.beep_end; "marimba" -> R.raw.marimba_end; else -> R.raw.bell_end }
+        try {
+            android.media.MediaPlayer().apply {
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                val afd = c.resources.openRawResourceFd(res)
+                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
+                setOnCompletionListener { it.release() }
+                prepare(); start()
+            }
+        } catch (e: Exception) { Diag.log(c, "end bell failed: ${e.javaClass.simpleName}") }
+    }
 
     fun stopPreview() {
         previewSteps.forEach { handler.removeCallbacks(it) }; previewSteps.clear()

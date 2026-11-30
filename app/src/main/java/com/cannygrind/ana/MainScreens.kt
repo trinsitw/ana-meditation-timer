@@ -145,6 +145,16 @@ fun SettingsScreen(onBack: () -> Unit) {
             Column(Modifier.cardBox(c.ground, Orange, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 T(stringResource(R.string.test_tools), 14.sp, Orange)
                 T(stringResource(R.string.simulate_close_note), 13.sp, c.muted)
+                var log by remember { mutableStateOf(Diag.read(ctx)) }
+                T(log.ifEmpty { "–" }, 11.sp, c.text)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(12.dp)).background(c.card).clickable {
+                        ctx.getSystemService(android.content.ClipboardManager::class.java)
+                            .setPrimaryClip(android.content.ClipData.newPlainText("Ana log", "Ana ${BuildConfig.VERSION_NAME}, ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}\n" + log))
+                    }, contentAlignment = Alignment.Center) { T("Copy log", 14.sp, Orange) }
+                    Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(12.dp)).background(c.card).clickable { Diag.clear(ctx); log = "" },
+                        contentAlignment = Alignment.Center) { T("Clear log", 14.sp, Orange) }
+                }
             }
         }
         T("Ana ${BuildConfig.VERSION_NAME}", 12.sp, c.muted)
