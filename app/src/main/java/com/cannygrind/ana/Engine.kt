@@ -73,7 +73,7 @@ object Engine {
     fun cancelCountdown() { set(machine().cancel(_state.value)); stopRunning() }
     fun pause() { set(machine().pause(_state.value, now())); stopRunning() }
     fun resume() { set(machine().resume(_state.value, now())); beginRunning() }
-    fun endEarly() { stopRunning(); set(machine().endEarly(_state.value, now(), UUID.randomUUID().toString())) }
+    fun endEarly() { set(machine().endEarly(_state.value, now(), UUID.randomUUID().toString())); stopRunning() }
 
     /** Home, another app or a call (not the screen turning off). */
     fun onLeftApp() {
@@ -114,6 +114,11 @@ object Engine {
 
     private fun stopRunning() {
         handler.removeCallbacks(loop)
+        stopService()
+    }
+
+    private fun stopService() {
+        if (_state.value is SitState.Countdown || _state.value is SitState.Sitting) return
         app.stopService(Intent(app, TimerService::class.java))
     }
 
@@ -126,7 +131,7 @@ object Engine {
                 when (it) {
                     Effect.Tick -> sounds.play(store.soundSet, "tick")
                     Effect.StartSound -> sounds.play(store.soundSet, "start")
-                    Effect.EndSound -> { sounds.playEnd(app, store.soundSet); Diag.log(app, "end bell") }
+                    Effect.EndSound -> sounds.playEnd(app, store.soundSet) { stopService() }
                 }
             }
             if (after != before) {
@@ -135,7 +140,12 @@ object Engine {
             } else if (after is SitState.Sitting && now() - lastSaved > 5_000) {
                 store.saveState(after, after.elapsedMs(now())); lastSaved = now()   // for a phone restart (L-08)
             }
-            if (after is SitState.Complete) { stopRunning(); wakeAndShow(); Diag.log(app, "complete ${after.sit.actualSec}s"); return }
+            if (after is SitState.Complete) {
+                // Keep the foreground service (and so the process) until the end bell has finished; at most 15 s.
+                handler.removeCallbacks(this)
+                handler.postDelayed({ stopService() }, 15_000)
+                wakeAndShow(); Diag.log(app, "complete ${after.sit.actualSec}s"); return
+            }
             handler.postDelayed(this, 100)
         }
     }
@@ -268,17 +278,22 @@ class Sounds {
     }
 
     /** The end bell through MediaPlayer, loaded and played on the spot, so it never depends on SoundPool being ready. */
-    fun playEnd(c: Context, set: String) {
+    /** Held until the bell has finished: a MediaPlayer nobody refers to can be collected and fall silent mid-bell. */
+    private var endPlayer: android.media.MediaPlayer? = null
+
+    fun playEnd(c: Context, set: String, onDone: () -> Unit) {
         val res = when (set) { "beep" -> R.raw.beep_end; "marimba" -> R.raw.marimba_end; else -> R.raw.bell_end }
         try {
-            android.media.MediaPlayer().apply {
+            endPlayer?.release()
+            endPlayer = android.media.MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 val afd = c.resources.openRawResourceFd(res)
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
-                setOnCompletionListener { it.release() }
+                setOnCompletionListener { mp -> Diag.log(c, "end bell finished"); mp.release(); if (endPlayer === mp) endPlayer = null; onDone() }
                 prepare(); start()
             }
-        } catch (e: Exception) { Diag.log(c, "end bell failed: ${e.javaClass.simpleName}") }
+            Diag.log(c, "end bell playing, alarm volume ${Alerts.alarmVolume(c).first}/${Alerts.alarmVolume(c).second}")
+        } catch (e: Exception) { Diag.log(c, "end bell failed: ${e.javaClass.simpleName}"); onDone() }
     }
 
     fun stopPreview() {
