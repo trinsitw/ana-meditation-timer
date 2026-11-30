@@ -44,7 +44,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
 | Do Not Disturb silenced the end bell | โหมดห้ามรบกวนปิดเสียงจบไว้ |
 | Sits are kept on this phone only | รอบนั่งเก็บไว้ในเครื่องนี้เท่านั้น |
-| Offline · 2 sits not synced · Disconnect works again once online | ออฟไลน์ · 2 รอบยังไม่ซิงค์ · ตัดการเชื่อมต่อได้เมื่อกลับมาออนไลน์ |
+| Offline · 2 sits not synced | ออฟไลน์ · 2 รอบยังไม่ซิงค์ |
 | Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
@@ -224,7 +224,7 @@ Sound files and their generator: `design/sounds/`.
 - **Core rule: the history in Ana belongs to the connected account. When the user disconnects, the history leaves the app and stays in that account's Drive.** No questions are ever asked.
   - **Connect** with history in the app (never connected before, or sat after a Disconnect): it is uploaded and merged into Drive.
   - **Connect** with an empty app: the account's history is downloaded.
-  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `History moves to your Drive · Connect again to bring it back`. If there are unsynced sits and no network, Disconnect is disabled (with a crossed-out cloud) until the network returns, so nothing can be lost.
+  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `History moves to your Drive · Connect again to bring it back`. If there are unsynced sits and no network, Disconnect is hidden until the network returns and the sits have synced, so nothing can be lost.
   - Because a Disconnect always empties the app, one account's history can never end up in another account. A shared tablet keeps each person's history apart. A person who moves to a new account starts it empty; the old history stays in the old account's Drive.
   - `resetAt` applies only to sits that were synced with that logbook. Ana remembers the `logbookId` it last synced; sits that never belonged to it are uploaded whole.
 - A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
@@ -233,7 +233,7 @@ Sound files and their generator: `design/sounds/`.
   - Not connected: 📱 `Sits are kept on this phone only` and a gold **Connect** button.
   - Connected: avatar, email, `✓ Sync · time`, **Disconnect** beside it, and the note under it.
   - Access expired or revoked: the status line becomes an orange `⚠ Tap to reconnect`; tapping the account row reconnects. Disconnect still works.
-  - Offline with unsynced sits: the status line says what is true, `☁̸ Offline · 2 sits not synced` (soft orange) in place of `✓ Sync · time`; Disconnect is shown dashed and greyed with a crossed-out cloud and cannot be pressed; the note under it says why, `Disconnect works again once online`. (Offline with everything synced shows the normal `✓ Sync · time` and Disconnect works.)
+  - Offline with unsynced sits: the status line says what is true, `☁̸ Offline · 2 sits not synced` (soft orange) in place of `✓ Sync · time`; **Disconnect and the note under it are hidden**; the status line alone explains the state, and both come back once the sits have synced. (Offline with everything synced shows the normal `✓ Sync · time` and Disconnect works.)
   - Long emails wrap; they are never cut with `…`.
 - **Alert settings (sound set, volume) are local to each device** and never synced.
 

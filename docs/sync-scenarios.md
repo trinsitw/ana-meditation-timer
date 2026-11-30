@@ -10,7 +10,7 @@ What the user sees, step by step, under the rule in `design.md` section 6:
 4. **Two devices, one account.** A sit saved on the phone appears on the tablet the next time Ana opens there, and the other way round.
 5. **Offline.** Sits are saved on the phone and sync on their own when the network returns.
 6. **Disconnect, then connect the same account again.** Ana syncs, then the app is empty (the note under Disconnect says the history moved to Drive). Connecting again brings it all back.
-   - 6b. Disconnect while offline with unsynced sits: the button is disabled until the network returns.
+   - 6b. Disconnect while offline with unsynced sits: the button is hidden (the card says `Offline · 2 sits not synced`) until the network returns and the sits have synced.
 7. **One person moves to a new account for good.** Disconnect the old account (app empty), connect the new one: it starts empty, streak 0. The old history stays in the old account's Drive.
 8. **A shared tablet.** Each person disconnects before handing over; the next person connects their own account and sees only their own history.
 9. **Delete one sit.** Hold the bin icon on its row in History for 2 s. It disappears on the other devices after they sync.
