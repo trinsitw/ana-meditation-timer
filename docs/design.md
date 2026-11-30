@@ -24,6 +24,7 @@ This file records the product and design decisions for Ana. Code is written only
 | day streak | วันติดต่อกัน |
 | Save · Discard | บันทึก · ไม่บันทึก |
 | Reset timer buttons | คืนค่าปุ่มเวลา |
+| Your first sit will show here. · No sits yet | รอบนั่งแรกของคุณจะแสดงที่นี่ · ยังไม่มีรอบนั่ง |
 | Hold to delete | กดค้างเพื่อลบ |
 | History | ประวัติ |
 | best streak · total · per day · 28 days | ติดต่อกันสูงสุด · รวม · ต่อวัน · 28 วัน |
@@ -184,8 +185,7 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **First launch**: empty Stats and History, streak 0 (to draw).
-2. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
-3. **Tablet and landscape** layouts (to define).
-4. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
-5. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
+1. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
+2. **Tablet and landscape** layouts (to define).
+3. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
+4. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
