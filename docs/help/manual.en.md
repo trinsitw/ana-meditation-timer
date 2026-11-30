@@ -1,4 +1,4 @@
-# How to use Ana
+# Manual
 
 ## Start a sit
 Tap a number. A short countdown with a soft tick each second gives you time to settle, then a start sound begins the sit. To cancel during the countdown, tap ✕.
