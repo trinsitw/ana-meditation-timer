@@ -16,7 +16,7 @@ This file records the product and design decisions for Ana. Code is written only
 - Icons, images and numbers first. Words only where unavoidable, one or two at a time.
 - English (default and fallback) and Thai. Other languages are added with one `values-xx/strings.xml` file.
 - Per-app language uses Android 13+ `locales_config`. The app has no language menu of its own.
-- Every icon-only control has a `contentDescription` for TalkBack.
+- Every icon-only control has a `contentDescription` for TalkBack (see 3c).
 
 | English | Thai |
 |---|---|
@@ -124,6 +124,29 @@ Per screen
 - **About**: scrolls.
 - **Quick Settings tile**: drawn by Android, which handles its own text size.
 
+## 3c. TalkBack and Switch Access
+
+With TalkBack on, touching the screen only reads what is under the finger; a double tap presses the item that was read. A finger held on a button never reaches Ana, and a blind user cannot see a ring fill, so the hold buttons need another way in. The aim: everything a sighted user can do, a TalkBack or Switch Access user can do the same way in spirit, and **nothing changes for anyone using touch**.
+
+- **Hold buttons become a two-step confirm, for accessibility clicks only.** ■ (end early), Discard, the History bin and Delete all history:
+  1. First activation: the red ring fills to half and TalkBack says, for example, `Double tap again to delete` / `แตะสองครั้งอีกครั้งเพื่อลบ` (`… to end` / `… เพื่อจบ` for ■, `… to discard` / `… เพื่อไม่บันทึก` for Discard).
+  2. A second activation within 5 s does the action. After 5 s, or if focus moves elsewhere, the button returns to normal and nothing happens; TalkBack says `Cancelled` / `ยกเลิก`.
+  - This is tied to the click that an accessibility service sends (`performAccessibilityAction`), never to finger touches. A touch on the screen always follows the hold rule, so touch users are not affected, and Ana never guesses from which services are switched on (password managers also run accessibility services).
+- **Long-press on a timer button** (edit its value) is offered as the custom action `Edit` / `แก้ไข` in TalkBack's actions menu. In the sheet, − and + work with single activations.
+- **What TalkBack says, and only that:**
+  - Timer buttons: `20 minutes, start` / `20 นาที เริ่ม`. Banners are read in full with their button.
+  - Countdown: `Countdown, 10 seconds` once on arrival; the numbers are not read every second (the ticks are heard).
+  - Sitting: nothing is announced (silence is the point). Touching the time reads `10 minutes 42 seconds left of 20`.
+  - Paused: `Paused, 10 minutes left` / `หยุดชั่วคราว เหลือ 10 นาที` on arrival.
+  - Complete: `20 minutes. Save or Discard` / `20 นาที บันทึก หรือ ไม่บันทึก` on arrival; tiles read as `12 day streak, plus 1`.
+- **Charts are read as one short summary each**, since the pictures cannot be heard:
+  - Calendar: the month line, then each day `27 November, 30 minutes` (days without a sit: `27 November, no sit`).
+  - Last 12 weeks: `Last 12 weeks: from 2 to 9 hours a week, this week 6 hours`.
+  - When you sit: `Most often between 5 and 6 in the morning; also around 9 at night`.
+  - How long you sit: `Most often 20 minutes, 48 sits; then 30 minutes, 21 sits`.
+  - Time sat, all of it: `186 hours since 3 March 2025`. Dragging is not needed: the same totals are in Records.
+- Ana is tested with a real TalkBack user before release where possible.
+
 ## 4. Alerts
 
 | Moment | Sound |
@@ -221,6 +244,5 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
-2. **Tablet and landscape** layouts (to define).
-3. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
+1. **Tablet and landscape** layouts (to define).
+2. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
