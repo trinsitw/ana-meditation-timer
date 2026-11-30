@@ -152,7 +152,7 @@ With TalkBack on, touching the screen only reads what is under the finger; a dou
   - Calendar: the month line, then each day `27 November, 30 minutes` (days without a sit: `27 November, no sit`).
   - Last 12 weeks: `Last 12 weeks: from 2 to 9 hours a week, this week 6 hours`.
   - Year: the header line, `Year 2569: 212 of 331 days, 186 hours`; the dots themselves are not read one by one.
-  - When you sit: `Most often between 5 and 6 in the morning; also around 9 at night`.
+  - When you sit: the dial is one element; its numbers, sun, moon, clouds and stars are decoration and are skipped. It reads `When you sit: most often 05:00–06:00, then 21:00–22:00` / `ช่วงเวลาที่นั่ง: บ่อยที่สุด 05:00–06:00 รองลงมา 21:00–22:00`. The busiest hour always; a second hour only if it has at least half as many sits and is at least 2 hours away; 24-hour times, the same as the dial. With no sits: `No sits yet` / `ยังไม่มีรอบนั่ง`.
   - How long you sit: `Most often 20 minutes, 48 sits; then 30 minutes, 21 sits`.
   - Time sat, all of it: `186 hours since 3 March 2025`. The total up to a chosen date (the drag) is not offered by voice; accepted.
 - Ana is tested with a real TalkBack user before release where possible.
