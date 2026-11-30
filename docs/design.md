@@ -24,6 +24,7 @@ This file records the product and design decisions for Ana. Code is written only
 | total hours | ชั่วโมงรวม |
 | day streak | วันติดต่อกัน |
 | Save · Discard (spoken label only) | บันทึก · ไม่บันทึก |
+| Stats · Settings · About (page titles) | สถิติ · ตั้งค่า · เกี่ยวกับ |
 | Reset timer buttons | คืนค่าปุ่มเวลา |
 | Your first sit will show here. · No sits yet | รอบนั่งแรกของคุณจะแสดงที่นี่ · ยังไม่มีรอบนั่ง |
 | Hold to delete | กดค้างเพื่อลบ |
@@ -107,6 +108,8 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 | gold (icons, fills) | `#E0B872` | `#A67C2E` |
 | gold text on selected | `#E0B872` | `#8F6A22` |
 | selected fill | `#1E1A12` | `#FBF3E0` |
+
+**Page titles**: every screen reached with ‹ Back shares one header row: ‹, then the page name at 18 sp, and at most one icon button on the right (History's calendar). Stats `Stats` / `สถิติ`, History and the one-day view `History` / `ประวัติ`, Settings `Settings` / `ตั้งค่า`, About `About` / `เกี่ยวกับ`. The Timer, Countdown, Sitting, Paused and Complete have no title: they are the main screen and the sit itself.
 
 **Countdown, Sitting and Paused stay dark in both themes**: a bright screen in a dim room during a sit is unwelcome. Font: IBM Plex Sans + IBM Plex Sans Thai.
 
