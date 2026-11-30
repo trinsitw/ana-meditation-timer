@@ -273,7 +273,7 @@ Sound files and their generator: `design/sounds/`.
 - Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. Data safety form: no data collected or shared.
 - **No crash reporting** and no other telemetry, confirmed by the owner. A crash is known only if a user writes in.
 - **Android Auto Backup is off**, for both cloud backup and device-to-device transfer (`allowBackup=false`, plus `dataExtractionRules` excluding everything on Android 12+). The only backup is the Google Drive sync the user chooses, so a reinstall can never bring back history that was disconnected or deleted. A user who never connects Drive starts empty on a new phone (sync scenario 1).
-- Google OAuth app verification for `drive.appdata` before launch.
+- Google OAuth set-up (Cloud project of Ana's own, consent screen in production, one Android client per signing certificate, Play's **deployment** certificate): see `docs/google-drive-setup.md`, learned from Canny Grind.
 - The app never asks the user for anything: no review prompts, no donations, no sign-ups.
 
 ## 9. Still to decide
