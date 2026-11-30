@@ -49,12 +49,13 @@ class MainActivity : ComponentActivity() {
                     is Phase.Paused -> PausedScreen(p)
                     is Phase.Complete -> { BackHandler { /* Back does nothing until Save or Discard */ }; CompleteScreen(p) }
                     Phase.Idle -> {
-                        if (screen != "timer") BackHandler { screen = if (screen == "history" || screen == "day") "stats" else "timer" }
+                        if (screen != "timer") BackHandler { screen = when (screen) { "history", "day" -> "stats"; "manual", "faq" -> "settings"; else -> "timer" } }
                         when (screen) {
                             "stats" -> StatsScreen({ screen = it }) { day = it; screen = "day" }
                             "history" -> HistoryScreen({ screen = "stats" }, null)
                             "day" -> HistoryScreen({ screen = "stats" }, day)
                             "settings" -> SettingsScreen { screen = it }
+                            "manual", "faq" -> HelpScreen(screen) { screen = "settings" }
                             else -> TimerScreen { screen = it }
                         }
                     }
