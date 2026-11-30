@@ -104,7 +104,7 @@ fun SittingScreen(p: Phase.Sitting, setDim: (Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().background(C.night).pointerInput(Unit) { detectTapGestures { brightUntil = SystemClock.elapsedRealtime() + 10_000 } }
         .padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).offset { drift }, contentAlignment = Alignment.Center) {
-            Ring(elapsed / (p.plannedSec * 1000f), 280, Color(0xFF5C4E33), Color(0xFF15171B), 2f)
+            Ring(left / (p.plannedSec * 1000f), 280, Color(0xFF5C4E33), Color(0xFF15171B), 2f)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 T(clock(left), 64.sp, Color(0xFF6E737B), FontWeight.Light)
                 T("/ ${p.plannedSec / 60} ${tr("min", "นาที")}", 15.sp, Color(0xFF8E949C))
@@ -127,7 +127,7 @@ fun PausedScreen(p: Phase.Paused) {
     val a by t.animateFloat(1f, 0.3f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "a")
     Column(Modifier.fillMaxSize().background(C.night).padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Ring(p.elapsedMs / (p.plannedSec * 1000f), 280, Color(0xFF5C4E33), Color(0xFF15171B), 2f)
+            Ring((p.plannedSec * 1000L - p.elapsedMs) / (p.plannedSec * 1000f), 280, Color(0xFF5C4E33), Color(0xFF15171B), 2f)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 T(clock(p.plannedSec * 1000L - p.elapsedMs), 64.sp, Color(0xFF6E737B), FontWeight.Light, Modifier.alpha(a))
                 T("/ ${p.plannedSec / 60} ${tr("min", "นาที")}", 15.sp, Color(0xFF8E949C))
