@@ -43,7 +43,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
 | Do Not Disturb silenced the end bell | โหมดห้ามรบกวนปิดเสียงจบไว้ |
-| Sits are kept on this phone only | รอบนั่งเก็บไว้ในเครื่องนี้เท่านั้น |
+| Your sits are only on this phone. · Keep them safe and in sync in your own Drive. | รอบนั่งอยู่ในเครื่องนี้เท่านั้น · เก็บสำรองและซิงค์ไว้ใน Drive ของคุณ |
 | Offline · 2 sits not synced | ออฟไลน์ · 2 รอบยังไม่ซิงค์ |
 | Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
@@ -230,7 +230,7 @@ Sound files and their generator: `design/sounds/`.
 - A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
 - Pending sits are not synced until saved.
 - **Drive card states** (boards 6, 6b–6d):
-  - Not connected: 📱 `Sits are kept on this phone only` and a gold **Connect** button.
+  - Not connected: two lines, then a gold **Connect** button: 📱 `Your sits are only on this phone.` (where things stand) and ☁ `Keep them safe and in sync in your own Drive.` (what Connect gives).
   - Connected: avatar, email, `✓ Sync · time`, **Disconnect** beside it, and the note under it.
   - Access expired or revoked: the status line becomes an orange `⚠ Tap to reconnect`; tapping the account row reconnects. Disconnect still works.
   - Offline with unsynced sits: the status line says what is true, `☁̸ Offline · 2 sits not synced` (soft orange) in place of `✓ Sync · time`; **Disconnect and the note under it are hidden**; the status line alone explains the state, and both come back once the sits have synced. (Offline with everything synced shows the normal `✓ Sync · time` and Disconnect works.)
