@@ -106,6 +106,7 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 Ana follows the phone's font size up to **200%** and must never break: no text cut off, no "…", no overlap, nothing pushed off the screen. Design boards at 200% (Thai, the taller script): Timer, Complete, Stats top, Settings.
 
 General rules
+- **Change only what no longer fits, only when it no longer fits.** A layout switches (tiles stack, a button moves under its row, a value drops under its label) when its content does not fit at the current size, not at a fixed percentage. At 100–130% everyone sees the normal layout. Known switches around 150%: Complete tiles, the Drive account row, Last 12 weeks labels, the Alarm volume row.
 - All text is in `sp` and scales fully. Icons, rings, charts' drawing and touch targets are in `dp` and stay the same size. Every touch target is at least 48 dp, and grows with its text.
 - Text never sits in a fixed-height box. Rows grow; long text wraps onto the next line. Thai is never truncated.
 - A row with a label and a value (`Alarm volume 80% ›`, Countdown title and `sec`) lets the value drop under the label when they no longer fit side by side.
