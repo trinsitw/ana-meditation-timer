@@ -227,6 +227,7 @@ Sound files and their generator: `design/sounds/`.
 - Merge is by session id. Saved sits never change, so merging is a union. A sit deleted one by one leaves an id-only marker in `deleted` so other devices drop it too.
 - **Delete all history** writes a new `logbookId` and `resetAt` (the moment of the delete) into the same `ana.json`, and empties `sessions` and `deleted`. Rule on every device, including one that was offline: **a sit that started before `resetAt` is removed; a sit that started after it is kept** and moved into the new logbook. A device that deleted while offline reads Drive first when it reconnects, so sits another device saved after the delete survive. Clocks far out of step can misplace a sit started within minutes of the delete; this is accepted.
 - Markers in `deleted` older than `resetAt` are dropped at each reset, so the file stays small.
+- **Wording: Ana says "sync" (ซิงค์) to the user**, unlike Canny Grind, which says "backup": Ana really syncs both ways between several devices, while Canny Grind keeps a one-way copy. Decided by the owner.
 - **Core rule: the history in Ana belongs to the connected account. When the user disconnects, the history leaves the app and stays in that account's Drive.** No questions are ever asked.
   - **Connect** with history in the app (never connected before, or sat after a Disconnect): it is uploaded and merged into Drive.
   - **Connect** with an empty app: the account's history is downloaded.
