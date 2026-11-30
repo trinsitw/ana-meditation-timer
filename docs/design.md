@@ -139,6 +139,7 @@ Sound files and their generator: `design/sounds/`.
 - A sit is either saved or never existed. There is no "not counted" state: every saved sit counts in every stat.
 - Every destructive action uses the same 2-second hold: Discard, Delete in History, Delete all history. Saving and everything else act on a tap.
 - A day is a normal calendar day in the local time zone. A streak breaks when a day is missed.
+- **A sit belongs to the day it actually began**: the local date at second 0, when the countdown ends and the start sound plays. Not the moment the number was tapped, and not when the sit ended. A sit from 23:50 to 00:20 counts on the first day; a tap at 23:59:55 with a 10-second countdown starts at 00:00:05 and counts on the next day. Pauses do not change it. The stored start time is this moment.
 - **Delete all history** clears history on all devices. Settings are kept.
 
 ## 6. Google Drive sync
@@ -182,10 +183,9 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **A sit across midnight** counts on the day it started (proposed).
-2. **Notification permission** (Android 13+): ask once at the first sit; if refused, Ana still works without notifications (proposed).
-3. **First launch**: empty Stats and History, streak 0 (to draw).
-4. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
-5. **Tablet and landscape** layouts (to define).
-6. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
-7. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
+1. **Notification permission** (Android 13+): ask once at the first sit; if refused, Ana still works without notifications (proposed).
+2. **First launch**: empty Stats and History, streak 0 (to draw).
+3. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
+4. **Tablet and landscape** layouts (to define).
+5. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
+6. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
