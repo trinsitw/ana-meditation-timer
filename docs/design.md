@@ -41,6 +41,8 @@ This file records the product and design decisions for Ana. Code is written only
 | Sync | ซิงค์ |
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
+| Sits are kept on this phone only | รอบนั่งเก็บไว้ในเครื่องนี้เท่านั้น |
+| Connect to the internet first, so unsynced sits are not lost | ต่ออินเทอร์เน็ตก่อน เพื่อไม่ให้รอบนั่งที่ยังไม่ซิงค์หายไป |
 | Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
@@ -221,7 +223,12 @@ Sound files and their generator: `design/sounds/`.
   - `resetAt` applies only to sits that were synced with that logbook. Ana remembers the `logbookId` it last synced; sits that never belonged to it are uploaded whole.
 - A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
 - Pending sits are not synced until saved.
-- Settings card shows the account and `✓ Sync · time`. The only other state shown is `⚠ Tap to reconnect`.
+- **Drive card states** (boards 6, 6b–6d):
+  - Not connected: 📱 `Sits are kept on this phone only` and a gold **Connect** button.
+  - Connected: avatar, email, `✓ Sync · time`, **Disconnect** beside it, and the note under it.
+  - Access expired or revoked: the status line becomes an orange `⚠ Tap to reconnect`; tapping the account row reconnects. Disconnect still works.
+  - Offline with unsynced sits: Disconnect is shown dashed and greyed with a crossed-out cloud and cannot be pressed; the note under it changes to `Connect to the internet first, so unsynced sits are not lost`.
+  - Long emails wrap; they are never cut with `…`.
 - **Alert settings (sound set, volume) are local to each device** and never synced.
 
 ## 7. Brand
@@ -249,4 +256,4 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-Nothing open. Boards still to draw: the Do Not Disturb banner, the Drive card's other states (not connected, Tap to reconnect, Disconnect disabled offline), and the light theme of the remaining screens.
+Nothing open. The light theme of screens other than the Timer is not drawn on purpose: it uses the colour tokens in section 3.
