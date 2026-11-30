@@ -1,45 +1,97 @@
 package com.cannygrind.ana
 
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.cannygrind.ana.core.Days
+import com.cannygrind.ana.core.SitState
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The splash shows the logo for at least 0.5 s (design 3.1).
         val shownAt = SystemClock.uptimeMillis()
-        installSplashScreen().setKeepOnScreenCondition { SystemClock.uptimeMillis() - shownAt < 500 }
+        installSplashScreen().setKeepOnScreenCondition { SystemClock.uptimeMillis() - shownAt < 500 }   // design 3.1
         super.onCreate(savedInstanceState)
+        Engine.init(this)
         enableEdgeToEdge()
         setContent {
-            AnaTheme {
+            val state by Engine.state.collectAsState()
+            val sits by Engine.db.sits().all().collectAsState(initial = emptyList())
+            var screen by rememberSaveable { mutableStateOf("timer") }
+            val sitDays = remember(sits) { sits.map { Days.dayOf(it.startWallMs, it.zone) }.toSet() }
+
+            // Countdown, Sitting and Complete may show over the lock screen and turn it on; the first two keep it on.
+            LaunchedEffect(state::class) {
+                val overLock = state is SitState.Countdown || state is SitState.Sitting || state is SitState.Complete
+                setShowWhenLocked(overLock)
+                setTurnScreenOn(overLock)
+                if (state is SitState.Countdown || state is SitState.Sitting) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                if (state !is SitState.Sitting) setDim(false)
+            }
+
+            val sitScreen = state is SitState.Countdown || state is SitState.Sitting || state is SitState.Paused
+            AnaTheme(forceDark = sitScreen) {
                 val c = LocalAnaColors.current
-                // Stage 0 placeholder: the screens arrive from Stage 1 on (docs/build-plan.md).
-                Column(Modifier.fillMaxSize().background(c.ground), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-                    Image(painterResource(R.drawable.ic_splash), contentDescription = "Ana", modifier = Modifier.size(160.dp),
-                        colorFilter = ColorFilter.tint(c.gold))
-                    Text("Ana · Meditation Timer", style = TextStyle(fontFamily = Plex, fontSize = 18.sp, color = c.text))
-                    Text(BuildConfig.VERSION_NAME, style = TextStyle(fontFamily = Plex, fontSize = 13.sp, color = c.muted))
+                LaunchedEffect(sitScreen, c) {
+                    val dark = sitScreen || c == DarkColors
+                    val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                        else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    enableEdgeToEdge(style, style)
+                }
+                Box(Modifier.fillMaxSize().background(if (sitScreen) Night.deep else c.ground).safeDrawingPadding()) {
+                    when (val s = state) {
+                        is SitState.Countdown -> CountdownScreen(s)
+                        is SitState.Sitting -> SittingScreen(s) { setDim(it) }
+                        is SitState.Paused -> PausedScreen(s)
+                        is SitState.Complete -> {
+                            BackHandler { }   // Back does nothing until Save or Discard (E-06)
+                            val today = LocalDate.now()
+                            CompleteScreen(s, Days.streak(sitDays, today),
+                                Days.streak(sitDays + Days.dayOf(s.sit.startWallMs, s.sit.zone), today),
+                                sits.sumOf { it.actualSec.toLong() })
+                        }
+                        SitState.Idle -> {
+                            if (screen != "timer") BackHandler { screen = "timer" }
+                            when (screen) {
+                                "settings" -> SettingsScreen { screen = "timer" }
+                                else -> TimerScreen(Days.streak(sitDays, LocalDate.now())) { screen = "settings" }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private fun setDim(dim: Boolean) {
+        val lp = window.attributes
+        lp.screenBrightness = if (dim) 0.02f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        window.attributes = lp
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Home, another app or a call pauses (or cancels a new sit's countdown); the screen turning off does not (4b).
+        if (!isChangingConfigurations && getSystemService(PowerManager::class.java).isInteractive) Engine.onLeftApp()
     }
 }

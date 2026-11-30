@@ -1,0 +1,264 @@
+package com.cannygrind.ana
+
+import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.SoundPool
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import com.cannygrind.ana.core.Effect
+import com.cannygrind.ana.core.SitMachine
+import com.cannygrind.ana.core.SitState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.util.UUID
+
+/**
+ * Runs the sit in Ana's process: the rules come from core's [SitMachine]; this object adds the clock, sounds, the
+ * foreground service, the backup alarm and storage. The service keeps the process and CPU alive with the screen off.
+ */
+@SuppressLint("StaticFieldLeak")
+object Engine {
+    private lateinit var app: Context
+    lateinit var store: Store
+        private set
+    lateinit var db: AnaDb
+        private set
+    val sounds = Sounds()
+    private val handler = Handler(Looper.getMainLooper())
+    private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var lastSaved = 0L
+
+    private val _state = MutableStateFlow<SitState>(SitState.Idle)
+    val state: StateFlow<SitState> = _state
+
+    private fun machine() = SitMachine(store.countdownSec)
+    private fun now() = SystemClock.elapsedRealtime()
+
+    fun init(context: Context) {
+        if (::app.isInitialized) return
+        app = context.applicationContext
+        store = Store(app)
+        db = AnaDb.get(app)
+        sounds.load(app)
+        val (saved, sameBoot, savedElapsed) = store.loadState()
+        set(machine().restore(saved, sameBoot, savedElapsed))
+        if (_state.value is SitState.Sitting) beginRunning()   // Android closed Ana mid-sit: carry on (L-07)
+    }
+
+    // ---- actions from the screens ----
+
+    fun start(minutes: Int) {
+        sounds.stopPreview()
+        store.lastMinutes = minutes
+        set(machine().start(minutes, now(), System.currentTimeMillis(), ZoneId.systemDefault().id))
+        beginRunning()
+    }
+
+    fun cancelCountdown() { set(machine().cancel(_state.value)); stopRunning() }
+    fun pause() { set(machine().pause(_state.value, now())); stopRunning() }
+    fun resume() { set(machine().resume(_state.value, now())); beginRunning() }
+    fun endEarly() { stopRunning(); set(machine().endEarly(_state.value, now(), UUID.randomUUID().toString())) }
+
+    /** Home, another app or a call (not the screen turning off). */
+    fun onLeftApp() {
+        val s = _state.value
+        if (s is SitState.Countdown || s is SitState.Sitting) { set(machine().leftApp(s, now())); stopRunning() }
+    }
+
+    fun onSwipedAway() {
+        val s = _state.value
+        if (s is SitState.Countdown || s is SitState.Sitting) { set(machine().swipedAway(s)); stopRunning() }
+    }
+
+    fun save(onSaved: () -> Unit = {}) {
+        val s = _state.value as? SitState.Complete ?: return
+        set(SitState.Idle)
+        io.launch { db.sits().insert(s.sit.toEntity()); onSaved() }
+    }
+
+    fun discard() { if (_state.value is SitState.Complete) set(SitState.Idle) }
+
+    // ---- running ----
+
+    private fun set(s: SitState) {
+        _state.value = s
+        val elapsed = when (s) { is SitState.Sitting -> s.elapsedMs(now()); is SitState.Paused -> s.elapsedMs; else -> 0L }
+        store.saveState(s, elapsed)
+        lastSaved = now()
+        scheduleBackup(s)
+    }
+
+    private fun beginRunning() {
+        app.startForegroundService(Intent(app, TimerService::class.java))
+        handler.removeCallbacks(loop)
+        handler.post(loop)
+    }
+
+    private fun stopRunning() {
+        handler.removeCallbacks(loop)
+        app.stopService(Intent(app, TimerService::class.java))
+    }
+
+    private val loop = object : Runnable {
+        override fun run() {
+            val before = _state.value
+            if (before !is SitState.Countdown && before !is SitState.Sitting) return
+            val (after, effects) = machine().tick(before, now(), Alerts.dndBlocksAlarms(app), UUID.randomUUID().toString())
+            effects.forEach {
+                when (it) {
+                    Effect.Tick -> sounds.play(store.soundSet, "tick")
+                    Effect.StartSound -> sounds.play(store.soundSet, "start")
+                    Effect.EndSound -> sounds.play(store.soundSet, "end")
+                }
+            }
+            if (after != before) {
+                if (after is SitState.Countdown && before is SitState.Countdown && after.endsAtMono == before.endsAtMono) _state.value = after
+                else set(after)
+            } else if (after is SitState.Sitting && now() - lastSaved > 5_000) {
+                store.saveState(after, after.elapsedMs(now())); lastSaved = now()   // for a phone restart (L-08)
+            }
+            if (after is SitState.Complete) { stopRunning(); wakeAndShow(); return }
+            handler.postDelayed(this, 100)
+        }
+    }
+
+    /** Called by the backup alarm: Ana may have just been started again by Android for it. */
+    fun onBackupAlarm() {
+        val s = _state.value
+        if (s is SitState.Sitting) { handler.removeCallbacks(loop); handler.post(loop) }
+    }
+
+    // ---- the backup alarm: an exact alarm left with Android at the planned end (design 4b, L-07) ----
+
+    private fun backupIntent() = PendingIntent.getBroadcast(app, 1, Intent(app, BackupAlarm::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun scheduleBackup(s: SitState) {
+        val am = app.getSystemService(AlarmManager::class.java)
+        val endsAt = when (s) {
+            is SitState.Countdown -> s.endsAtMono + s.plannedSec * 1000L - (s.resumeElapsedMs ?: 0L)
+            is SitState.Sitting -> s.runningSinceMono + s.plannedSec * 1000L - s.elapsedBeforeMs
+            else -> { am.cancel(backupIntent()); return }
+        }
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
+                am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
+            else am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAt + 500, backupIntent())
+        } catch (_: Exception) {}
+    }
+
+    /** Time up: turn the screen on and show Complete, over the lock screen if locked (design 3.4). */
+    @Suppress("DEPRECATION")
+    private fun wakeAndShow() {
+        try {
+            app.getSystemService(PowerManager::class.java).newWakeLock(
+                PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE, "ana:end"
+            ).acquire(10_000)
+        } catch (_: Exception) {}
+        try {
+            app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        } catch (_: Exception) {}
+    }
+
+    /** Test builds only: closes Ana the way Android does when it needs memory (not Force stop). */
+    fun simulateAndroidClosingAna() {
+        android.os.Process.killProcess(android.os.Process.myPid())
+    }
+}
+
+class BackupAlarm : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val done = goAsync()
+        Engine.init(context)
+        Engine.onBackupAlarm()
+        // Keep the process for the end sound and the screen to come up.
+        Handler(Looper.getMainLooper()).postDelayed({ done.finish() }, 8_000)
+    }
+}
+
+/** The nine alert sounds on the alarm channel (design section 4), and the preview that never overlaps. */
+class Sounds {
+    private lateinit var pool: SoundPool
+    private val ids = HashMap<String, Int>()
+    private val handler = Handler(Looper.getMainLooper())
+    private val previewStreams = mutableListOf<Int>()
+    private val previewSteps = mutableListOf<Runnable>()
+
+    fun load(c: Context) {
+        pool = SoundPool.Builder().setMaxStreams(3).setAudioAttributes(
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        ).build()
+        val raw = mapOf(
+            "bell_tick" to R.raw.bell_tick, "bell_start" to R.raw.bell_start, "bell_end" to R.raw.bell_end,
+            "beep_tick" to R.raw.beep_tick, "beep_start" to R.raw.beep_start, "beep_end" to R.raw.beep_end,
+            "marimba_tick" to R.raw.marimba_tick, "marimba_start" to R.raw.marimba_start, "marimba_end" to R.raw.marimba_end,
+        )
+        for ((k, res) in raw) try { ids[k] = pool.load(c, res, 1) } catch (_: Exception) {}
+    }
+
+    fun play(set: String, kind: String): Int = ids["${set}_$kind"]?.let { pool.play(it, 1f, 1f, 1, 0, 1f) } ?: 0
+
+    fun stopPreview() {
+        previewSteps.forEach { handler.removeCallbacks(it) }; previewSteps.clear()
+        previewStreams.forEach { pool.stop(it) }; previewStreams.clear()
+    }
+
+    /** tick, start, end; tapping another set stops this one first (design section 4). */
+    fun preview(set: String) {
+        stopPreview()
+        previewStreams += play(set, "tick")
+        listOf(900L to "start", 2_600L to "end").forEach { (at, kind) ->
+            val step = Runnable { previewStreams += play(set, kind) }
+            previewSteps += step
+            handler.postDelayed(step, at)
+        }
+    }
+}
+
+object Alerts {
+    fun alarmVolume(c: Context): Pair<Int, Int> {
+        val am = c.getSystemService(AudioManager::class.java)
+        return am.getStreamVolume(AudioManager.STREAM_ALARM) to am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+    }
+
+    /** Raises the alarm volume to about half, shows the system slider and plays the start sound (A-07). */
+    fun volumeUp(c: Context) {
+        val am = c.getSystemService(AudioManager::class.java)
+        try {
+            am.setStreamVolume(AudioManager.STREAM_ALARM, (am.getStreamMaxVolume(AudioManager.STREAM_ALARM) + 1) / 2, AudioManager.FLAG_SHOW_UI)
+            Engine.sounds.play(Engine.store.soundSet, "start")
+        } catch (_: Exception) {
+            c.startActivity(Intent(android.provider.Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    fun showVolumeSlider(c: Context) {
+        c.getSystemService(AudioManager::class.java).adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+    }
+
+    /** Proven on Samsung and on a Nothing Phone with Modes (design section 4). */
+    fun dndBlocksAlarms(c: Context): Boolean = try {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        when (nm.currentInterruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_NONE -> true
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY ->
+                (nm.notificationPolicy.priorityCategories and NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS) == 0
+            else -> false
+        }
+    } catch (_: Exception) { false }
+}

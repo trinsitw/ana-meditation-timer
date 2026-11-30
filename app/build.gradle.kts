@@ -1,6 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -14,8 +20,10 @@ android {
         applicationId = "com.cannygrind.ana"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.1.0"
+        // Test tools (Simulate Android closing Ana) exist in test builds only; the Play bundle is built with -Pplay.
+        buildConfigField("boolean", "TEST_TOOLS", if (project.hasProperty("play")) "false" else "true")
     }
 
     // A shared test key in the repository, so every test build has the same SHA-1 (the one for the Drive OAuth client
@@ -77,6 +85,9 @@ val copyHelp by tasks.registering(Copy::class) {
 }
 tasks.named("preBuild") { dependsOn(copyHelp) }
 
+// Each test class gets a fresh JVM: Engine is a process-wide object, as in the app.
+tasks.withType<Test>().configureEach { forkEvery = 1 }
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.androidx.core.ktx)
@@ -86,8 +97,12 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }

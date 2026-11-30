@@ -1,4 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ana</string>
+    <string name="min">นาที</string>
+    <string name="sec">วินาที</string>
+    <string name="minutes_start">%1$d นาที เริ่ม</string>
+    <string name="settings">ตั้งค่า</string>
+    <string name="back">กลับ</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="pause">หยุดชั่วคราว</string>
+    <string name="resume">นั่งต่อ</string>
+    <string name="end_hold">จบ กดค้าง 1 วินาที</string>
+    <string name="save">บันทึก</string>
+    <string name="discard_hold">ไม่บันทึก กดค้าง 2 วินาที</string>
+    <string name="day_streak">วันติดต่อกัน</string>
+    <string name="total_hours">ชั่วโมงรวม</string>
+    <string name="dnd_silenced">โหมดห้ามรบกวนปิดเสียงจบไว้</string>
+    <string name="volume_zero_title">เสียงนาฬิกาปลุกเป็น 0</string>
+    <string name="not_hear_bell">คุณจะไม่ได้ยินเสียงระฆัง</string>
+    <string name="volume_up">เพิ่มเสียง</string>
+    <string name="dnd_title">โหมดห้ามรบกวนปิดเสียงปลุกอยู่</string>
+    <string name="open_settings">เปิดการตั้งค่า</string>
+    <string name="alert">เสียงเตือน</string>
+    <string name="bell">กริ่ง</string>
+    <string name="beep">บี๊พ</string>
+    <string name="marimba">มาริมบา</string>
+    <string name="alarm_volume">เสียงนาฬิกาปลุก</string>
+    <string name="countdown">นับถอยหลัง</string>
+    <string name="test_tools">เครื่องมือทดสอบ (เฉพาะรุ่นทดสอบ)</string>
+    <string name="simulate_close">จำลอง Android ปิดแอป</string>
+    <string name="simulate_close_note">ระหว่างนั่ง จะมีปุ่มสีส้ม “จำลอง Android ปิดแอป” มุมขวาบน กดแล้ว Ana จะปิดทันทีแบบเดียวกับที่ Android ปิดแอปตอนหน่วยความจำไม่พอ เมื่อครบเวลา เสียงจบต้องยังดัง และหน้า Complete ต้องแสดงเวลาครบ</string>
 </resources>
