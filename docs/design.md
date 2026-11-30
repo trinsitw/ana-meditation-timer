@@ -86,6 +86,8 @@ This file records the product and design decisions for Ana. Code is written only
 
     On a locked phone Android asks to unlock first. Ana never prompts the user to add the tile; users add it from the panel's edit mode themselves.
 
+**Orientation**: on phones Ana is locked to portrait, so the screen never flips when the phone is laid down or picked up during a sit. Large screens (tablets, unfolded foldables) rotate freely, since Android 16+ ignores orientation locks there; see section 9.
+
 Theme follows the system setting (dark or light). There is no theme switch in Ana.
 
 | Token | Dark | Light |
