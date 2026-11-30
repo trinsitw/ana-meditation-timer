@@ -131,7 +131,7 @@ Sound files and their generator: `design/sounds/`.
 | Android stops Ana in the background on its own | state kept, reopens paused | state kept, reopens paused |
 
 - Paused time is never counted.
-- Coming back shows the **Paused** screen: the frozen ring and time left, a gold ▶ in the same place as ⏸, and the same ■ (hold to end). The user can also pause on purpose with ⏸. Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
+- Coming back shows the **Paused** screen: the frozen ring and time left (the time fades slowly in and out, 100% → 30% → 100% over 2 s, so paused never looks like running; it holds still when the system asks for reduced motion), a gold ▶ in the same place as ⏸, and the same ■ (hold to end). The user can also pause on purpose with ⏸. Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
 - **No notifications.** Ana never asks for the notification permission and posts no reminders (not while sitting, paused, or waiting for Save or Discard). Ana is used in one go: open, sit, save, close; whatever is left is decided the next time it opens. Bells do not depend on notifications. On Android 12 and below the system itself still shows a small ongoing notification while the foreground service runs; Ana cannot hide it.
 - A foreground service keeps the session alive with the screen off, and an exact alarm (`USE_EXACT_ALARM`) backs up the end bell.
 
