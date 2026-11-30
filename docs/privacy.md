@@ -24,7 +24,7 @@ Nothing, unless you connect Google Drive. Then Ana talks only to Google, to read
 - **Delete one sit**: History, hold the bin for 2 seconds.
 - **Delete everything**: Settings, Delete all history. This removes your history from the device and, if connected, from your Drive.
 - **Disconnect**: Settings, Disconnect. Your history moves to your Drive and leaves the device. You can also remove Ana's access at https://myaccount.google.com/permissions
-- **Uninstalling** Ana removes everything on the device. Data in your Drive's app data folder stays until you delete it in Ana or remove Ana's access in your Google account.
+- **Uninstalling** Ana removes everything on the device. Ana turns off Android's automatic backup, so nothing comes back on reinstall except what is in your Drive. Data in your Drive's app data folder stays until you delete it in Ana or remove Ana's access in your Google account.
 
 ## Permissions
 
@@ -68,7 +68,7 @@ Ana ไม่เก็บข้อมูลใดๆ ไม่มีโฆษณ
 - **ลบรอบนั่งหนึ่งรอบ**: หน้าประวัติ กดค้างที่ไอคอนถังขยะ 2 วินาที
 - **ลบทั้งหมด**: หน้าตั้งค่า ลบประวัติทั้งหมด ประวัติจะถูกลบจากเครื่อง และจาก Drive ถ้าเชื่อมต่ออยู่
 - **ตัดการเชื่อมต่อ**: หน้าตั้งค่า ตัดการเชื่อมต่อ ประวัติจะย้ายไปอยู่ใน Drive และออกจากเครื่อง คุณยังยกเลิกสิทธิ์ของ Ana ได้ที่ https://myaccount.google.com/permissions
-- **ถอนการติดตั้ง** Ana จะลบทุกอย่างในเครื่อง ส่วนข้อมูลในโฟลเดอร์ข้อมูลแอปของ Drive จะยังอยู่ จนกว่าคุณจะลบใน Ana หรือยกเลิกสิทธิ์ของ Ana ในบัญชี Google
+- **ถอนการติดตั้ง** Ana จะลบทุกอย่างในเครื่อง Ana ปิดการสำรองข้อมูลอัตโนมัติของ Android จึงไม่มีอะไรกลับมาเมื่อติดตั้งใหม่ นอกจากข้อมูลใน Drive ของคุณ ส่วนข้อมูลในโฟลเดอร์ข้อมูลแอปของ Drive จะยังอยู่ จนกว่าคุณจะลบใน Ana หรือยกเลิกสิทธิ์ของ Ana ในบัญชี Google
 
 ### สิทธิ์ที่ใช้
 

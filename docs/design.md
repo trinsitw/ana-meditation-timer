@@ -240,6 +240,8 @@ Sound files and their generator: `design/sounds/`.
   - Splash uses the AndroidX SplashScreen library. The one-colour themed icon simply does not appear.
 - Application ID: **`com.cannygrind.ana`** (permanent once published).
 - Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. No crash reporting either, so the policy can say Ana collects nothing. Privacy policy (no data collected) and Data safety form: no data collected or shared.
+- **No crash reporting** and no other telemetry, confirmed by the owner. A crash is known only if a user writes in.
+- **Android Auto Backup is off**, for both cloud backup and device-to-device transfer (`allowBackup=false`, plus `dataExtractionRules` excluding everything on Android 12+). The only backup is the Google Drive sync the user chooses, so a reinstall can never bring back history that was disconnected or deleted. A user who never connects Drive starts empty on a new phone (sync scenario 1).
 - Google OAuth app verification for `drive.appdata` before launch.
 - The app never asks the user for anything: no review prompts, no donations, no sign-ups.
 
@@ -247,4 +249,4 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **Release**: turn Android Auto Backup off so it cannot fight Drive sync.
+Nothing open. Boards still to draw: the Do Not Disturb banner, the Drive card's other states (not connected, Tap to reconnect, Disconnect disabled offline), and the light theme of the remaining screens.
