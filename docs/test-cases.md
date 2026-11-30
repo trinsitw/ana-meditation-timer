@@ -92,7 +92,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | L-01 | Screen off (power) during countdown or sit | Keeps running; sounds still play |
 | L-02 | Notification shade pulled down | Keeps running |
 | L-03 | Home / another app / answer a call during the sit | Pauses; Paused on return |
-| L-04 | Same during a new sit's countdown | Pauses the countdown [Spec]; the prototype cancelled it instead |
+| L-04 | Same during a new sit's countdown | Cancelled: Timer on return, nothing saved or pending. During the countdown after ▶: back to Paused, time left unchanged |
 | L-05 | Swipe Ana away during the sit | Discarded: not saved, not in History |
 | L-06 | Swipe Ana away while Complete is pending | Still pending at the next open |
 | L-07 | Android stops Ana in the background | Sitting: Paused at the next open; new countdown: Timer |
