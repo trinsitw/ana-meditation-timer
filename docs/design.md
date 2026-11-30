@@ -46,7 +46,7 @@ This file records the product and design decisions for Ana. Code is written only
 
 1. **Splash**: the logo for at least 0.5 s (Android SplashScreen API), then the Timer.
 2. **Timer**: ten large number buttons in two columns: 5 10 15 20 25 30 45 60 90 120 min. The last used value has a gold border. **One tap starts the countdown.** Top bar: day streak, alert mode (sound and vibrate), stats, settings.
-   - **Custom timer buttons**: long-press any number to open a bottom sheet with the value in large gold digits, − and + (1 minute per tap, hold to repeat, range 1–240) and **Save**. No typing, no slider. Duplicates are allowed. After saving, the buttons re-sort in ascending order. The ten values sync through `settings.json`. **Reset timer buttons** in Settings restores 5 10 15 20 25 30 45 60 90 120 on a tap.
+   - **Custom timer buttons**: long-press any number to open a bottom sheet with the value in large gold digits, − and + (1 minute per tap, hold to repeat, range 1–240) and **Save**. No typing, no slider. Duplicates are allowed. After saving, the buttons re-sort in ascending order. The ten values sync through Drive. **Reset timer buttons** in Settings restores 5 10 15 20 25 30 45 60 90 120 on a tap.
 3. **Countdown**: large number in a ring that pulses once a second, ✕ to cancel. Cancelling here is the guard against a wrong tap.
 4. **Sitting**: dim screen, thin ring, remaining time. Controls: ⏸ on the left and ■ on the right, both 72 px circles with filled 24 px glyphs, grey so they do not draw the eye. ■ must be held for 1 s; a short tap only gives a light buzz and flashes its ring.
    - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
@@ -138,10 +138,15 @@ Sound files and their generator: `design/sounds/`.
 ## 6. Google Drive sync
 
 - No account of our own. The user connects a Google account in Settings. Data lives in that account's Drive **app data folder** (`drive.appdata` scope), hidden from the user's files.
-- Files: `logbooks/default.json` (sessions) and `settings.json` (countdown length, last used duration, the ten timer button values).
+- **One file only** in the app data folder: `ana.json`. It is always rewritten in place, never copied, so Drive never collects old files however often the user deletes. It holds:
+  - `logbookId` and `resetAt` (see Delete all history below)
+  - `sessions`: saved sits
+  - `deleted`: id-only markers for sits deleted one by one
+  - `settings`: countdown length, last used duration, the ten timer button values
 - Sync is automatic and two-way: after a sit, on app open, when the network returns, and on pull-to-refresh in Stats and History. There is no Sync now button.
-- Merge is by session id. Saved sits never change, so merging is a union. Deletions are kept as id-only markers.
-- Delete all history creates a new logbook id. Other devices see the new id and clear their local copy.
+- Merge is by session id. Saved sits never change, so merging is a union. A sit deleted one by one leaves an id-only marker in `deleted` so other devices drop it too.
+- **Delete all history** writes a new `logbookId` and `resetAt` (the moment of the delete) into the same `ana.json`, and empties `sessions` and `deleted`. Rule on every device, including one that was offline: **a sit that started before `resetAt` is removed; a sit that started after it is kept** and moved into the new logbook. A device that deleted while offline reads Drive first when it reconnects, so sits another device saved after the delete survive. Clocks far out of step can misplace a sit started within minutes of the delete; this is accepted.
+- Markers in `deleted` older than `resetAt` are dropped at each reset, so the file stays small.
 - The first connect adds sits already on the device to the account, without asking.
 - Disconnect stops syncing immediately and keeps data on both sides. To change accounts: Disconnect, then Connect with another account. Data of one account is never merged into another.
 - Settings card shows the account and `✓ Sync · time`. The only other state shown is `⚠ Tap to reconnect`.
