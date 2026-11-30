@@ -1,4 +1,4 @@
-# Questions
+# FAQ
 
 **The end sound did not ring.**
 Check two things before you sit: Do Not Disturb must allow alarms, and the phone's alarm volume must be up. Ana's first screen shows an orange banner when either one would silence the bell. A Do Not Disturb schedule that starts during a sit cannot be seen in advance.

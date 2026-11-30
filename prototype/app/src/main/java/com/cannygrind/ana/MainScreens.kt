@@ -364,7 +364,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Row(Modifier.fillMaxWidth().cardBox().clickable { Engine.store.buttons = Store.DEFAULT_BUTTONS }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.reset, 20.dp, C.muted); Spacer(Modifier.width(12.dp)); T(tr("Reset timer buttons", "คืนค่าปุ่มเวลา"))
         }
-        listOf("manual" to tr("How to use", "วิธีใช้"), "faq" to tr("Questions", "คำถามที่พบบ่อย")).forEach { (k, label) ->
+        listOf("manual" to tr("Manual", "คู่มือ"), "faq" to tr("FAQ", "คำถามที่พบบ่อย")).forEach { (k, label) ->
             Row(Modifier.fillMaxWidth().cardBox().clickable { go(k) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 T(label, modifier = Modifier.weight(1f)); T("›", 20.sp, C.muted)
             }
@@ -380,7 +380,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             T(tr("Delete all history", "ลบประวัติทั้งหมด"), 15.sp, Color(0xFFF0A49A), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { confirmAll = true }.padding(12.dp))
         }
-        T("Ana prototype 0.9", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
+        T("Ana prototype 0.10", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {
