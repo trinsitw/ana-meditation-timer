@@ -182,6 +182,10 @@ Sound files and their generator: `design/sounds/`.
 
 ## 8. Release
 
+- **Minimum Android 10** (API 29), the first version with a system-wide dark theme, which Ana follows. Below Android 13:
+  - Language follows the phone's language; picking a language for Ana alone needs Android 13+. Ana still has no language menu of its own.
+  - The end bell's exact alarm uses `SCHEDULE_EXACT_ALARM` on Android 12 (granted by default; if the user turned it off, the foreground service alone keeps time) and needs no permission on Android 10–11.
+  - Splash uses the AndroidX SplashScreen library. The one-colour themed icon simply does not appear.
 - Google Play, free. Privacy policy page (no data collected) and Data safety form: no data collected or shared.
 - Google OAuth app verification for `drive.appdata` before launch.
 - The app never asks the user for anything: no review prompts, no donations, no sign-ups.
