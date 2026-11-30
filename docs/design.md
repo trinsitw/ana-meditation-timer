@@ -54,8 +54,8 @@ This file records the product and design decisions for Ana. Code is written only
    - Ending early with ■: the timer stops, one short buzz confirms, **no end sound** (the user chose to stop), then Complete shows `9 / 20 min`. ■ during the countdown goes straight back to the Timer and saves nothing.
 5. **Complete**: minutes sat (`9 / 20` when ended early), the change to streak and total, **Save** (primary, acts on a tap) and **Discard** (acts only after a 2-second hold; the button fills from left to right while held, and letting go early does nothing). Discard means the sit never happened: it is not stored anywhere. There is no automatic choice:
    - A sit shorter than 1 minute is discarded silently, with no Complete screen.
-   - Otherwise the sit stays **pending** until the user taps Save or holds Discard. The Complete screen cannot be dismissed (Back does nothing) and comes back on every way into Ana: opening the app, the notification, the Quick Settings tile. Only one sit can be pending, since a new sit cannot start until it is decided.
-   - While pending: an ongoing notification `✓ Ana · 20 min` opens Complete; the Quick Settings tile shows a gold outline, a ✓ icon and `20 min`, and opens Complete instead of starting a sit; the sit is not in stats and not synced; swiping Ana away keeps it pending (unlike a swipe during a sit, which discards).
+   - Otherwise the sit stays **pending** until the user taps Save or holds Discard. The Complete screen cannot be dismissed (Back does nothing) and comes back on every way into Ana: opening the app or the Quick Settings tile. Only one sit can be pending, since a new sit cannot start until it is decided.
+   - While pending: the Quick Settings tile shows a gold outline, a ✓ icon and `20 min`, and opens Complete instead of starting a sit; the sit is not in stats and not synced; swiping Ana away keeps it pending (unlike a swipe during a sit, which discards).
    - Saved days later, the sit still counts on the day it started, and the streak is recomputed.
 6. **Stats** (one long scrolling page):
    1. Four tiles: day streak, hours total, average minutes per day over the last 28 days (rest days included), best streak.
@@ -129,7 +129,7 @@ Sound files and their generator: `design/sounds/`.
 
 - Paused time is never counted.
 - Coming back shows the **Paused** screen: the frozen ring and time left, a gold ▶ in the same place as ⏸, and the same ■ (hold to end). The user can also pause on purpose with ⏸. Ana never resumes on its own. Tapping ▶ runs the full countdown from Settings (5 · 10 · 15 · 20 s) with its ticks, then the start sound, and the sit continues from where it stopped.
-- While paused, an ongoing notification `⏸ Ana 12:34` reminds the user; tapping it returns to Ana.
+- **No notifications.** Ana never asks for the notification permission and posts no reminders (not while sitting, paused, or waiting for Save or Discard). Ana is used in one go: open, sit, save, close; whatever is left is decided the next time it opens. Bells and vibration do not depend on notifications. On Android 12 and below the system itself still shows a small ongoing notification while the foreground service runs; Ana cannot hide it.
 - A foreground service keeps the session alive with the screen off, and an exact alarm (`USE_EXACT_ALARM`) backs up the end bell.
 
 ## 5. Sessions and stats
@@ -184,9 +184,8 @@ Sound files and their generator: `design/sounds/`.
 
 Code starts only when the owner says so.
 
-1. **Notification permission** (Android 13+): ask once at the first sit; if refused, Ana still works without notifications (proposed).
-2. **First launch**: empty Stats and History, streak 0 (to draw).
-3. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
-4. **Tablet and landscape** layouts (to define).
-5. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
-6. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
+1. **First launch**: empty Stats and History, streak 0 (to draw).
+2. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
+3. **Tablet and landscape** layouts (to define).
+4. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
+5. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
