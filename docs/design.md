@@ -79,13 +79,14 @@ This file records the product and design decisions for Ana. Code is written only
 8. **Settings**: Alert card (three sound sets and the alarm volume row), Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
 9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak), **where it will be deleted** (📱 this phone, plus ☁ and the account when connected) and a 2-second **Hold to delete** button. This one stays a wide button with its words, not a round icon like Discard and the History bin: deleting everything deserves the words. One button only: when not connected the app holds nothing that is also in Drive, so deleting the app's history is deleting all of it. To delete an old account's Drive history, connect it first (its history comes down), then Delete all history.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
-11. **Quick Settings tile** (outside the app): an **Ana** tile for the system's quick settings panel. Four states. A **gold fill** means the clock is running; a **gold outline** means it is not.
+11. **Quick Settings tile** (outside the app): an **Ana** tile for the system's quick settings panel. Five states. A **gold fill** means the clock is running; a **gold outline** means it is not.
     | State | Tile | Tap opens |
     |---|---|---|
     | Ready | outline, ring icon, `Ana` · `20 min` (last used) | the countdown for that duration |
     | Countdown | fill, ring icon, `Ana` · `8` (seconds to go) | the Countdown screen |
     | Sitting | fill, ring icon, `Ana` · `12:34` (time left) | the Sitting screen |
     | Paused | outline, ⏸ icon, `Ana` · `12:34` (time left) | the Paused screen |
+    | Waiting for Save or Discard | outline, ✓ icon, `Ana` · `20 min` | the Complete screen |
 
     On a locked phone Android asks to unlock first. Ana never prompts the user to add the tile; users add it from the panel's edit mode themselves.
 
@@ -122,7 +123,7 @@ Per screen
 - **Timer**: buttons keep 112 dp height and two columns; the page scrolls when buttons, banner and `min` no longer fit. Banners stack: title, line, then a full-width button.
 - **Countdown, Sitting, Paused**: one centred group; nothing else on screen, so 200% fits.
 - **Complete**: the two tiles stack one above the other; the check circle and spacing shrink a little so Save stays on screen.
-- **Stats**: the four tiles become one column. The calendar keeps seven columns (date circles 30 → 42 dp, numbers up to 24 sp). Chart labels grow and are thinned out so they never collide (Last 12 weeks shows 3 dates instead of every week; How long you sit shows every other value when crowded); the dial keeps its four hour numbers. Records rows wrap.
+- **Stats**: the four tiles become one column. The calendar keeps seven columns (date circles 30 → 42 dp, numbers up to 24 sp). Chart labels grow and are thinned out so they never collide (Last 12 weeks shows 3 dates instead of every week; How long you sit shows every other value when crowded); the dial's hour numbers keep their size limit; when the in-between numbers (2, 4, 8 …) would collide, only 0 · 6 · 12 · 18 stay. Records rows wrap.
 - **History**: date headers and rows grow; the time and minutes wrap above the bin when the row is too narrow; the bin stays at the end.
 - **Settings**: the Drive account and its email wrap (an email may break anywhere); Disconnect moves under the account as a full-width button. All cards grow and the page scrolls.
 - **Delete all history, Edit timer button (sheets)**: the sheet grows up to the full screen and scrolls inside; the hold button stays visible at the bottom.
@@ -149,7 +150,7 @@ With TalkBack on, touching the screen only reads what is under the finger; a dou
   - Last 12 weeks: `Last 12 weeks: from 2 to 9 hours a week, this week 6 hours`.
   - When you sit: `Most often between 5 and 6 in the morning; also around 9 at night`.
   - How long you sit: `Most often 20 minutes, 48 sits; then 30 minutes, 21 sits`.
-  - Time sat, all of it: `186 hours since 3 March 2025`. Dragging is not needed: the same totals are in Records.
+  - Time sat, all of it: `186 hours since 3 March 2025`. The total up to a chosen date (the drag) is not offered by voice; accepted.
 - Ana is tested with a real TalkBack user before release where possible.
 
 ## 4. Alerts
@@ -165,8 +166,8 @@ With TalkBack on, touching the screen only reads what is under the finger; a dou
 
 - Three sound sets, each with `tick`, `start` and `end`: **Bell** (default), **Beep**, **Marimba**. All share one pitch plan (tick A5, start A5 + E6), so they feel like one family.
 - Tapping a sound set selects it and plays tick → start → end at once. There is no separate preview row.
-- Sounds use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and normal DND.
-- **Other audio** (music, podcasts, other apps): Ana's sounds simply play on top, in every case. Ana takes no audio focus, never pauses or lowers other apps, and is never lowered by them on purpose. If other audio is loud enough to cover the end bell, that is the user's own setup (outside the Guarantee below, which covers what Android lets an app read).
+- Sounds use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and through Do Not Disturb that allows alarms (Android's default).
+- **Other audio** (music, podcasts, other apps): Ana's sounds simply play on top, in every case. Ana takes no audio focus, never pauses or lowers other apps, and is never lowered by them on purpose. If other audio is loud enough to cover the end bell, that is the user's own setup (outside what Ana can check before a sit; see below).
 - **Volume**: Ana has no volume slider of its own. Its sounds play at the phone's alarm volume. The Alert card shows one row, `⏰ Alarm volume 80% ›`; tapping it shows the system alarm volume slider for the user to adjust. One volume only, so a sound can never end up quietly multiplied down (for example 10% × 10% = 1%).
 - **Alarm volume at 0**: when the phone's alarm volume is 0 the Timer shows an orange banner: `Alarm volume is 0 · You will not hear the bell.` with a **Volume up** button. It cannot be dismissed. **Volume up** is the one place Ana changes a system setting, and only because the user asked: it raises the alarm volume to about 50%, shows the system volume slider, plays the start sound once, and the banner goes away. If the phone refuses (for example in total-silence mode), it opens the system sound settings instead. Starting a sit is never blocked.
 - **Do Not Disturb that blocks alarms**: when the phone is in total-silence DND, or the user's DND rule does not allow alarms, the Timer shows the same kind of orange banner, `Do Not Disturb blocks alarms · You will not hear the bell.`, with an **Open settings** button that opens the system DND settings. Ana does not change DND itself. The banner cannot be dismissed and goes away once alarms can sound. Starting a sit is never blocked.
@@ -186,7 +187,7 @@ Sound files and their generator: `design/sounds/`.
 | Notification shade pulled down | continues | continues |
 | Home, switch to another app, answer a call | **pauses** | **pauses** |
 | User closes Ana (swipes it away from recent apps) | session discarded | **session discarded: never saved, not even in History** |
-| Android stops Ana in the background on its own | state kept, reopens paused | state kept, reopens paused |
+| Android stops Ana in the background on its own | new sit: discarded, Ana opens on the Timer; countdown after ▶: back to Paused | state kept, reopens paused |
 | Phone shuts down or restarts (battery empty, crash) | new sit: discarded, Ana opens on the Timer; countdown after ▶: back to Paused | state kept, **Paused** the next time the user opens Ana |
 
 - Paused time is never counted.
@@ -250,7 +251,7 @@ Sound files and their generator: `design/sounds/`.
   - The end bell's exact alarm uses `SCHEDULE_EXACT_ALARM` on Android 12 (granted by default; if the user turned it off, the foreground service alone keeps time) and needs no permission on Android 10–11.
   - Splash uses the AndroidX SplashScreen library. The one-colour themed icon simply does not appear.
 - Application ID: **`com.cannygrind.ana`** (permanent once published).
-- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. No crash reporting either, so the policy can say Ana collects nothing. Privacy policy (no data collected) and Data safety form: no data collected or shared.
+- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. Data safety form: no data collected or shared.
 - **No crash reporting** and no other telemetry, confirmed by the owner. A crash is known only if a user writes in.
 - **Android Auto Backup is off**, for both cloud backup and device-to-device transfer (`allowBackup=false`, plus `dataExtractionRules` excluding everything on Android 12+). The only backup is the Google Drive sync the user chooses, so a reinstall can never bring back history that was disconnected or deleted. A user who never connects Drive starts empty on a new phone (sync scenario 1).
 - Google OAuth app verification for `drive.appdata` before launch.
