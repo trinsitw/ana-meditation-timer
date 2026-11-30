@@ -39,11 +39,11 @@ This file records the product and design decisions for Ana. Code is written only
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
 | History moves to your Drive · Connect again to bring it back | ประวัติจะย้ายไปอยู่ใน Drive · เชื่อมต่ออีกครั้งเพื่อดึงกลับ |
 | This phone | เครื่องนี้ |
-| Sync | ซิงค์ |
-| Not syncing · sign in again · Reconnect | ไม่ได้ซิงค์ · ต้องลงชื่อเข้าใช้อีกครั้ง · เชื่อมต่อใหม่ |
+| Not connected · Sits are only on this phone · Keep your sits safe and in sync in your own Drive | ยังไม่เชื่อมต่อ · รอบนั่งอยู่ในเครื่องนี้เท่านั้น · เก็บสำรองและซิงค์รอบนั่งไว้ใน Drive ของคุณ |
+| Synced · 05:52 | ซิงค์แล้ว · 05:52 |
+| Signed out · 2 sits not synced · Reconnect | ต้องลงชื่อเข้าใช้ใหม่ · 2 รอบยังไม่ซิงค์ · เชื่อมต่อใหม่ |
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
 | Do Not Disturb silenced the end bell | โหมดห้ามรบกวนปิดเสียงจบไว้ |
-| Your sits are only on this phone. · Keep them safe and in sync in your own Drive. | รอบนั่งอยู่ในเครื่องนี้เท่านั้น · เก็บสำรองและซิงค์ไว้ใน Drive ของคุณ |
 | Offline · 2 sits not synced | ออฟไลน์ · 2 รอบยังไม่ซิงค์ |
 | Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
@@ -224,17 +224,25 @@ Sound files and their generator: `design/sounds/`.
 - **Core rule: the history in Ana belongs to the connected account. When the user disconnects, the history leaves the app and stays in that account's Drive.** No questions are ever asked.
   - **Connect** with history in the app (never connected before, or sat after a Disconnect): it is uploaded and merged into Drive.
   - **Connect** with an empty app: the account's history is downloaded.
-  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `History moves to your Drive · Connect again to bring it back`. If there are unsynced sits and no network, Disconnect is hidden until the network returns and the sits have synced, so nothing can be lost.
+  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `History moves to your Drive · Connect again to bring it back`. If there are unsynced sits and no network (or the sign-in has expired), Disconnect is hidden until they have synced, so nothing can be lost.
   - Because a Disconnect always empties the app, one account's history can never end up in another account. A shared tablet keeps each person's history apart. A person who moves to a new account starts it empty; the old history stays in the old account's Drive.
   - `resetAt` applies only to sits that were synced with that logbook. Ana remembers the `logbookId` it last synced; sits that never belonged to it are uploaded whole.
 - A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
 - Pending sits are not synced until saved.
-- **Drive card states** (boards 6, 6b–6d):
-  - Not connected: two lines, then a gold **Connect** button: 📱 `Your sits are only on this phone.` (where things stand) and ☁ `Keep them safe and in sync in your own Drive.` (what Connect gives).
-  - Connected: avatar, email, `✓ Sync · time`, **Disconnect** beside it, and the note under it.
-  - Access expired or revoked: the status line becomes an orange `⚠ Not syncing · sign in again`, and a gold **Reconnect** button takes Disconnect's place; the note is hidden. Disconnect is not offered here because it must sync first and cannot, so unsynced sits would be lost. Once reconnected and synced, the card returns to normal.
-  - If Reconnect fails for good (for example the Google account was deleted), Disconnect comes back after the failed attempt, with a warning that the sits not yet synced will be lost, so the user is never stuck.
-  - Offline with unsynced sits: the status line says what is true, `☁̸ Offline · 2 sits not synced` (soft orange) in place of `✓ Sync · time`; **Disconnect and the note under it are hidden**; the status line alone explains the state, and both come back once the sits have synced. (Offline with everything synced shows the normal `✓ Sync · time` and Disconnect works.)
+- **Drive card**: one layout for every state, so only the words, colours and button change (boards 6, 6b–6d):
+  1. Identity row: a 36 dp circle (the account's initial, or a phone icon when not connected), a title (the email, or `Not connected`), and one status line in the form **state · consequence**.
+  2. At most one full-width 48 dp button: gold for the action the user needs, quiet (outlined) for Disconnect.
+  3. At most one grey note with an ⓘ.
+
+  | State | Title | Status line | Button | Note |
+  |---|---|---|---|---|
+  | Not connected | `Not connected` | `Sits are only on this phone` (grey) | gold **Connect** | `Keep your sits safe and in sync in your own Drive` |
+  | Connected | email | `✓ Synced · 05:52` (grey) | quiet **Disconnect** | `History moves to your Drive · Connect again to bring it back` |
+  | Signed out (access expired or revoked) | email | `⚠ Signed out · 2 sits not synced` (orange) | gold **Reconnect** | none |
+  | Offline with unsynced sits | email | `☁̸ Offline · 2 sits not synced` (soft orange) | none | none |
+
+  - Disconnect is not offered while signed out or offline with unsynced sits, because it must sync first; it comes back once the sits have synced. If Reconnect fails for good (for example the Google account was deleted), Disconnect comes back after the failed attempt with a warning that the sits not yet synced will be lost, so the user is never stuck.
+  - When everything is synced, `· 2 sits not synced` is left out (`⚠ Signed out`); offline with everything synced shows the normal Connected state.
   - Long emails wrap; they are never cut with `…`.
 - **Alert settings (sound set, volume) are local to each device** and never synced.
 
