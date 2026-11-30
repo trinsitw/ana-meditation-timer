@@ -40,7 +40,7 @@ Any change to this policy is made in this file, so its full history is public: h
 
 ## Contact
 
-Open an issue at https://github.com/trinsitw/ana-meditation-timer/issues
+Email cannygrind@gmail.com
 
 ---
 
@@ -84,4 +84,4 @@ Ana เป็นนาฬิกาจับเวลาสำหรับทุ�
 
 ### ติดต่อ
 
-เปิด issue ที่ https://github.com/trinsitw/ana-meditation-timer/issues
+ส่งอีเมลถึง cannygrind@gmail.com
