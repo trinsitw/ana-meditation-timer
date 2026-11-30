@@ -20,7 +20,8 @@ This file records the product and design decisions for Ana. Code is written only
 
 | English | Thai |
 |---|---|
-| min · sec · h total | นาที · วินาที · ชม. รวม |
+| min · sec | นาที · วินาที |
+| total hours | ชั่วโมงรวม |
 | day streak | วันติดต่อกัน |
 | Save · Discard (spoken label only) | บันทึก · ไม่บันทึก |
 | Reset timer buttons | คืนค่าปุ่มเวลา |
