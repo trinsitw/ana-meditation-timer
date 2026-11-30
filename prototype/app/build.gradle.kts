@@ -14,8 +14,8 @@ android {
         applicationId = "com.cannygrind.ana.prototype"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5-prototype"
+        versionCode = 6
+        versionName = "0.6-prototype"
     }
 
     // A throwaway key kept in the repo, so every prototype build can be installed over the last one. Not for Play.

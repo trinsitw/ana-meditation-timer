@@ -80,7 +80,8 @@ fun TimerScreen(go: (String) -> Unit) {
             IconButton(Icons.stats) { go("stats") }
             IconButton(Icons.gear) { go("settings") }
         }
-        if (volZero) Banner(tr("Alarm volume is 0", "เสียงนาฬิกาปลุกเป็น 0"), tr("You will not hear the bell.", "คุณจะไม่ได้ยินเสียงระฆัง"), tr("Volume up", "เพิ่มเสียง")) { Alerts.volumeUp(ctx) }
+        // When Do Not Disturb blocks alarms, Android also reports the alarm volume as 0; show only the DND banner then.
+        if (volZero && !dnd) Banner(tr("Alarm volume is 0", "เสียงนาฬิกาปลุกเป็น 0"), tr("You will not hear the bell.", "คุณจะไม่ได้ยินเสียงระฆัง"), tr("Volume up", "เพิ่มเสียง")) { Alerts.volumeUp(ctx) }
         if (dnd) Banner(tr("Do Not Disturb blocks alarms", "โหมดห้ามรบกวนปิดเสียงปลุกอยู่"), tr("You will not hear the bell.", "คุณจะไม่ได้ยินเสียงระฆัง"), tr("Open settings", "เปิดการตั้งค่า")) {
             ctx.startActivity(Intent("android.settings.ZEN_MODE_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
@@ -374,7 +375,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             T(tr("Delete all history", "ลบประวัติทั้งหมด"), 15.sp, Color(0xFFF0A49A), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { confirmAll = true }.padding(12.dp))
         }
-        T("Ana prototype 0.5", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
+        T("Ana prototype 0.6", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {
