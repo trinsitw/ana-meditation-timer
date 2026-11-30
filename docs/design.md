@@ -35,6 +35,8 @@ This file records the product and design decisions for Ana. Code is written only
 | Vibrate | สั่น |
 | Countdown | นับถอยหลัง |
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
+| History moves to your Drive · Connect again to bring it back | ประวัติจะย้ายไปอยู่ใน Drive · เชื่อมต่ออีกครั้งเพื่อดึงกลับ |
+| This phone | เครื่องนี้ |
 | Sync | ซิงค์ |
 | Tap to reconnect | แตะเพื่อเชื่อมต่อใหม่ |
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
@@ -68,7 +70,7 @@ This file records the product and design decisions for Ana. Code is written only
    Not included on purpose: projections and ranks, moving averages, weekday averages.
 7. **History** (detail): every saved sit grouped by date, newest first. Each row shows start time and minutes (`14 / 20` when ended early). Swipe left to reveal **Hold to delete**; the row narrows rather than sliding off, so its start time and minutes stay readable: hold it for 2 seconds (the button fills as you hold) to delete that sit everywhere. No Undo.
 8. **Settings**: Alert card (sound set and the alarm volume row), Vibrate card (its own switch), Countdown card, Google Drive card, Reset timer buttons, About, Delete all history.
-9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak) and a 2-second **Hold to delete** button.
+9. **Delete all history**: bottom sheet with what will be lost (sessions, hours, streak), **where it will be deleted** (📱 this phone, plus ☁ and the account when connected) and a 2-second **Hold to delete** button. One button only: when not connected the app holds nothing that is also in Drive, so deleting the app's history is deleting all of it. To delete an old account's Drive history, connect it first (its history comes down), then Delete all history.
 10. **About**: logo, `Ana · Meditation Timer`, version. Four plain facts: free with no ads or purchases; no account and no tracking; sits stay on the device and in the user's own Google Drive if connected; open source under GPL-3.0. Links: source code, privacy policy, open-source licenses (a generated list of third-party notices, such as the IBM Plex fonts under OFL-1.1 and AndroidX under Apache-2.0; the About screen itself names none of them). At the foot: Made by Canny Grind Studio. Selfless on purpose: no donate button, no rating prompt, no social links, no other apps.
 11. **Quick Settings tile** (outside the app): an **Ana** tile for the system's quick settings panel. Four states. A **gold fill** means the clock is running; a **gold outline** means it is not.
     | State | Tile | Tap opens |
@@ -151,8 +153,14 @@ Sound files and their generator: `design/sounds/`.
 - Merge is by session id. Saved sits never change, so merging is a union. A sit deleted one by one leaves an id-only marker in `deleted` so other devices drop it too.
 - **Delete all history** writes a new `logbookId` and `resetAt` (the moment of the delete) into the same `ana.json`, and empties `sessions` and `deleted`. Rule on every device, including one that was offline: **a sit that started before `resetAt` is removed; a sit that started after it is kept** and moved into the new logbook. A device that deleted while offline reads Drive first when it reconnects, so sits another device saved after the delete survive. Clocks far out of step can misplace a sit started within minutes of the delete; this is accepted.
 - Markers in `deleted` older than `resetAt` are dropped at each reset, so the file stays small.
-- The first connect adds sits already on the device to the account, without asking.
-- Disconnect stops syncing immediately and keeps data on both sides. To change accounts: Disconnect, then Connect with another account. Data of one account is never merged into another.
+- **Core rule: the history in Ana belongs to the connected account. When the user disconnects, the history leaves the app and stays in that account's Drive.** No questions are ever asked.
+  - **Connect** with history in the app (never connected before, or sat after a Disconnect): it is uploaded and merged into Drive.
+  - **Connect** with an empty app: the account's history is downloaded.
+  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `History moves to your Drive · Connect again to bring it back`. If there are unsynced sits and no network, Disconnect is disabled (with a crossed-out cloud) until the network returns, so nothing can be lost.
+  - Because a Disconnect always empties the app, one account's history can never end up in another account. A shared tablet keeps each person's history apart. A person who moves to a new account starts it empty; the old history stays in the old account's Drive.
+  - `resetAt` applies only to sits that were synced with that logbook. Ana remembers the `logbookId` it last synced; sits that never belonged to it are uploaded whole.
+- A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
+- Pending sits are not synced until saved.
 - Settings card shows the account and `✓ Sync · time`. The only other state shown is `⚠ Tap to reconnect`.
 - **Alert settings (sound set, volume, vibrate) are local to each device** and never synced.
 
@@ -172,4 +180,13 @@ Sound files and their generator: `design/sounds/`.
 
 ## 9. Still to decide
 
-Nothing. The design is complete; code starts only when the owner says so.
+Code starts only when the owner says so.
+
+1. **Sitting screen**: let the screen turn off on the system timeout (proposed), or keep it on and dim.
+2. **A sit across midnight** counts on the day it started (proposed).
+3. **Notification permission** (Android 13+): ask once at the first sit; if refused, Ana still works without notifications (proposed).
+4. **First launch**: empty Stats and History, streak 0 (to draw).
+5. **TalkBack**: an accessible alternative to the 1 s and 2 s holds (to define).
+6. **Tablet and landscape** layouts (to define).
+7. **Countdown cancel**: the Countdown screen uses ✕ while this file says ■; pick one.
+8. **Release**: privacy policy page; turn Android Auto Backup off so it cannot fight Drive sync.
