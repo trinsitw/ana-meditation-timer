@@ -373,7 +373,7 @@ fun SettingsScreen(go: (String) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             T(tr("Delete all history", "ลบประวัติทั้งหมด"), 15.sp, Color(0xFFF0A49A), modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { confirmAll = true }.padding(12.dp))
         }
-        T("Ana prototype 0.1", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
+        T("Ana prototype 0.2", 12.sp, C.dim, modifier = Modifier.fillMaxWidth())
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {

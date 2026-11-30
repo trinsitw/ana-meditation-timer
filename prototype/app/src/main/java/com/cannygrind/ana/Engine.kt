@@ -51,9 +51,14 @@ object Engine {
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         ).build()
-        for (set in listOf("bell", "beep", "marimba")) for (k in listOf("tick", "start", "end")) {
-            val res = app.resources.getIdentifier("${set}_$k", "raw", app.packageName)
-            ids["${set}_$k"] = sounds.load(app, res, 1)
+        // Referenced directly (not by name) so the release build's resource shrinker keeps every sound.
+        val raw = mapOf(
+            "bell_tick" to R.raw.bell_tick, "bell_start" to R.raw.bell_start, "bell_end" to R.raw.bell_end,
+            "beep_tick" to R.raw.beep_tick, "beep_start" to R.raw.beep_start, "beep_end" to R.raw.beep_end,
+            "marimba_tick" to R.raw.marimba_tick, "marimba_start" to R.raw.marimba_start, "marimba_end" to R.raw.marimba_end
+        )
+        for ((name, res) in raw) {
+            try { ids[name] = sounds.load(app, res, 1) } catch (_: Exception) { /* a missing sound must never stop the app */ }
         }
         // Coming back after the app was closed or the phone restarted.
         store.pending()?.let { (sit, dnd) -> _phase.value = Phase.Complete(sit, dnd); return }
