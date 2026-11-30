@@ -170,7 +170,7 @@ fun CompleteScreen(p: Phase.Complete) {
             if (p.dndSilenced) T("⊖  " + tr("Do Not Disturb silenced the end bell", "โหมดห้ามรบกวนปิดเสียงจบไว้"), 14.sp, C.orange)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Tile(Modifier.weight(1f), Icons.flame, C.gold, "$after", if (after > before) "+${after - before}" else "", tr("day streak", "วันติดต่อกัน"))
-                Tile(Modifier.weight(1f), Icons.alarm, C.muted, "${(totalBefore + p.sit.actualSec) / 3600}", "+%.1f".format(p.sit.actualSec / 3600.0), tr("total hours", "ชั่วโมงรวม"))
+                Tile(Modifier.weight(1f), Icons.alarm, C.muted, "${(totalBefore + p.sit.actualSec) / 3600}", "+%.1f".format(p.sit.actualSec / 3600.0).let { if (it == "+0.0") "" else it } /* a sit under 3 minutes adds no visible tenth */, tr("total hours", "ชั่วโมงรวม"))
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
