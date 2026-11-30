@@ -1,0 +1,86 @@
+# Ana · Build plan for the real app
+
+The prototype on the `prototype` branch is thrown away. The real app is built again on `main`, stage by stage, from
+`docs/design.md` (what), `docs/test-cases.md` (what correct looks like) and this file (in what order).
+
+## Rules for every stage
+
+1. **Before code:** list questions and **[Open]** items that touch the stage; the owner answers first.
+2. **Tests first:** write the stage's test groups, see them fail, then build until they pass.
+3. **Regression gate:** the whole suite passes before a stage is called done.
+4. **On real phones:** at the end of each stage, the stage's [Device] checks from `test-cases.md` section 15 run on the
+   owner's phones (Samsung, Nothing Phone, plus the extra phones once we have them), with a signed test APK. The APK that
+   is sent is the one that was checked (its contents and version), not a different build.
+5. **The owner says "จัดไป"** before the next stage starts. A design change found on a phone goes into `design.md`
+   (and the boards) first, then the code.
+6. Exact scope: only what the documents say. Ideas go to the owner as one line and wait.
+
+## Stack and structure
+
+- Kotlin, Jetpack Compose, Material 3 only where it helps; minimum Android 10, target the current SDK.
+- Same toolchain as Canny Grind (known to build here): Gradle, AGP, Kotlin and Compose versions of its
+  `gradle/libs.versions.toml`, Maven Central through Google's mirror in this environment.
+- Modules: **`core`** (pure Kotlin: rules, stats, sync merge; no Android) and **`app`** (screens, service, storage, Drive).
+- Storage: Room (sits, deleted markers, pending sit, paused sit), DataStore for settings.
+- Package `com.cannygrind.ana`; a shared test key in `keystore/` for test builds (its SHA-1 goes into the Drive OAuth
+  client); release bundles signed by the upload key from GitHub secrets, never in the repository.
+- Tests: JUnit for `core` with the golden fixture; Robolectric for screens and the service; the manual checklist.
+- Fonts: IBM Plex Sans and IBM Plex Sans Thai (OFL) bundled.
+
+## Stage 0 · Project and the riskiest check (about 1 session)
+
+- Project, modules, CI build of a test APK, theme tokens (dark and light), strings EN/TH, help assets, app icon.
+- **Battery spike first:** a bare foreground-service timer that rings after 120 min with the screen off, on the
+  owner's phones and at least one Xiaomi/Oppo/Vivo. This answers **O-1** before anything is built on it.
+- Done when: the empty app installs; the spike result is written into `design.md`.
+
+## Stage 1 · The sit (groups S, L, A, E-01 to E-06)
+
+- `core`: the sit state machine (Idle, Countdown, Sitting, Paused, Complete) driven by an injected clock.
+- Foreground service, CPU wake lock, exact alarm backup for the end bell, `USAGE_ALARM` sounds.
+- Countdown, Sitting, Paused, Complete screens; dimming; OLED drift; over the lock screen at the end.
+- Leaving the app pauses; swipe-away discards; restart restores Paused or Complete.
+- Banners: alarm volume 0, DND blocks alarms; the DND line on Complete.
+- Done when: groups S, L, A pass; L-10, L-13, A-08 to A-10 pass on the phones.
+
+## Stage 2 · Saving and History (groups E, D, H, T)
+
+- Room storage; pending sit; Save and Discard; under-a-minute rule; the day of a sit.
+- Timer screen with custom buttons; History with hold-to-delete, Go to a date, the one-day view.
+- Done when: E, D, H, T pass.
+
+## Stage 3 · Stats (groups G, ST)
+
+- All stats as pure functions in `core`, checked by the golden fixture **in full** before any chart is drawn.
+- Stats screen in the documented order, empty state, Thai dates.
+- Done when: G and ST pass; the owner reads the stats of their own sits on the phone.
+
+## Stage 4 · Settings, help, accessibility, look (groups SE, X)
+
+- Settings (alert, countdown, reset buttons, Manual, FAQ, About, Delete all history, the Drive card's static states).
+- Large text up to 200 %, TalkBack two-step confirm and spoken summaries, tablets, light theme, splash.
+- Done when: SE and X pass; X-02, X-03 and the TalkBack walk-through pass on a phone.
+
+## Stage 5 · Google Drive sync (group Y)
+
+- Owner first: the Cloud project of Ana's own and the OAuth clients (`docs/google-drive-setup.md`).
+- `core`: merge by id, `deleted` markers, `logbookId` / `resetAt`, the connected-account rule, all with a fake Drive.
+- `app`: AuthorizationClient, Drive REST, automatic sync moments, the four Drive card states, 401 retry, error codes.
+- Done when: Y passes; Drive end to end passes with the test build **and** a Play internal-testing build.
+
+## Stage 6 · Quick Settings tile (group Q)
+
+- The five tile states; tapping starts the last duration or opens the current screen.
+- Done when: Q passes on the phones.
+
+## Stage 7 · Release
+
+- Play listing (EN/TH) and screenshots from the real app; Data safety form (nothing collected); privacy policy link.
+- Auto Backup off check; open-source licenses screen; version and signing; internal testing, then closed testing as
+  Google currently requires for new personal accounts; the whole manual checklist on every phone.
+- Done when: the owner approves the production release.
+
+## After each stage, the owner receives
+
+- The signed test APK (checked: version, sounds, help files inside).
+- What changed, what was tested and how, what was not tested, and the questions for the next stage.

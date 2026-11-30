@@ -16,13 +16,16 @@ No ads. No account. No tracking. Free, forever.
 
 ## Status
 
-In design. No app code yet. See [`docs/design.md`](docs/design.md) for every product decision so far.
+Design done; a throwaway prototype is on the `prototype` branch for trying Ana on a phone. The real app is built from `docs/build-plan.md`. See [`docs/design.md`](docs/design.md) for every product decision so far.
 
 ## Repository layout
 
 | Path | What |
 |---|---|
 | `docs/design.md` | Product and design decisions |
+| `docs/test-cases.md` | Test cases for the real app, by group, with the golden fixture |
+| `docs/test_fixtures/` | Golden fixture (sits) and its expected values, made outside the app |
+| `docs/build-plan.md` | Stages to build the real app |
 | `docs/sync-scenarios.md` | Google Drive sync, step by step from the user's side |
 | `docs/privacy.md` | Privacy policy (English and Thai) |
 | `docs/google-drive-setup.md` | Google Cloud and OAuth set-up for Drive sync |
