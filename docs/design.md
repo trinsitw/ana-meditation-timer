@@ -28,6 +28,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Your first sit will show here. · No sits yet | รอบนั่งแรกของคุณจะแสดงที่นี่ · ยังไม่มีรอบนั่ง |
 | Hold to delete | กดค้างเพื่อลบ |
 | History | ประวัติ |
+| 20 of 27 days | 20 จาก 27 วัน |
 | best streak · per day · 28 days | ติดต่อกันสูงสุด · ต่อวัน · 28 วัน |
 | Last 12 weeks · When you sit · most often | 12 สัปดาห์ล่าสุด · ช่วงเวลาที่นั่ง · บ่อยที่สุด |
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
@@ -66,7 +67,7 @@ This file records the product and design decisions for Ana. Code is written only
    - Saved days later, the sit still counts on the day it started, and the streak is recomputed.
 6. **Stats** (one long scrolling page):
    1. Four tiles: day streak, total hours (no unit after the number, same words as Complete), average minutes per day over the last 28 days (rest days included), best streak.
-   2. Month calendar: date numbers, ‹ › to browse, summary under the month (`days sat / days so far · total time`). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring. Tapping a day with a sit opens History at that day; other days do nothing.
+   2. Month calendar: date numbers, ‹ › to browse, summary under the month: `20 of 27 days · 8 h 49 min` / `20 จาก 27 วัน · 8 ชม. 49 นาที` (days sat of the days so far, or of all days for a past month, then the month's total time). Each day is filled in one of four gold shades by minutes sat (1–14, 15–29, 30–44, 45+); today has a ring. Tapping a day with a sit opens History at that day; other days do nothing.
    - A full-width **History ›** row sits right under the calendar.
    3. **Last 12 weeks**: hours per week, all bars one bright gold (`#D2AA64`); nothing is highlighted (the current week is still in progress, so singling it out would read as a drop).
    4. **When you sit**: a 24-hour dial with one bar per hour, length by number of sits started in that hour. The dial runs clockwise with 06:00 at the 9 o'clock position, 12:00 at the top, 18:00 at 3 o'clock and 00:00 at the bottom, so the day half (06–18) is on top as a muted sky blue with 4 soft white clouds, and the night half (18–06) is below as deep navy with 11 small stars that twinkle slowly. Clouds and stars are placed at random each time Stats opens, inside the ring and clear of the hour numbers (still when the system asks for reduced motion), split by a dashed line. Hour numbers for every even hour (0 · 2 · 4 … 22) sit inside the inner ring so the bars never cover them; 0 · 6 · 12 · 18 are brighter and 1 px larger, the others a darker grey. A sun sits inside the ring at 12 and a moon inside the ring at 0, near the outer edge; clouds and stars are never placed on them. The centre is left empty.
