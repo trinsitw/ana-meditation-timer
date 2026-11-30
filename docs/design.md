@@ -44,7 +44,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
 | Do Not Disturb silenced the end bell | โหมดห้ามรบกวนปิดเสียงจบไว้ |
 | Sits are kept on this phone only | รอบนั่งเก็บไว้ในเครื่องนี้เท่านั้น |
-| Connect to the internet first, so unsynced sits are not lost | ต่ออินเทอร์เน็ตก่อน เพื่อไม่ให้รอบนั่งที่ยังไม่ซิงค์หายไป |
+| Offline · 2 sits not synced · Disconnect works again once online | ออฟไลน์ · 2 รอบยังไม่ซิงค์ · ตัดการเชื่อมต่อได้เมื่อกลับมาออนไลน์ |
 | Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
@@ -233,7 +233,7 @@ Sound files and their generator: `design/sounds/`.
   - Not connected: 📱 `Sits are kept on this phone only` and a gold **Connect** button.
   - Connected: avatar, email, `✓ Sync · time`, **Disconnect** beside it, and the note under it.
   - Access expired or revoked: the status line becomes an orange `⚠ Tap to reconnect`; tapping the account row reconnects. Disconnect still works.
-  - Offline with unsynced sits: Disconnect is shown dashed and greyed with a crossed-out cloud and cannot be pressed; the note under it changes to `Connect to the internet first, so unsynced sits are not lost`.
+  - Offline with unsynced sits: the status line says what is true, `☁̸ Offline · 2 sits not synced` (soft orange) in place of `✓ Sync · time`; Disconnect is shown dashed and greyed with a crossed-out cloud and cannot be pressed; the note under it says why, `Disconnect works again once online`. (Offline with everything synced shows the normal `✓ Sync · time` and Disconnect works.)
   - Long emails wrap; they are never cut with `…`.
 - **Alert settings (sound set, volume) are local to each device** and never synced.
 
