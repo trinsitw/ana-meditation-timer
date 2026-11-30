@@ -35,3 +35,6 @@ local.properties
 .gradle/
 build/
 .kotlin/
+
+# Test APKs sent to the owner
+Ana-*.apk
