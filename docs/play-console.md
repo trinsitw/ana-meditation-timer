@@ -95,6 +95,8 @@ Play signs what it installs with **Google's** key, so Drive needs a second OAuth
    "classical" key: see `google-drive-setup.md`).
 3. Google Cloud → project `canny-grind-ana` → Google Auth Platform → **Clients → Create client** → Android →
    name `Ana (Play)`, package `com.cannygrind.ana`, that SHA-1.
+   Ana's deployment certificate (read from `deployment_cert.der`, 1 Dec 2026):
+   `1A:65:FB:C2:3A:77:7D:82:F1:AD:12:EE:82:CB:84:8C:D8:A7:B2:FE`. Not the Classical key's SHA-1 on the same page.
 4. While the consent screen is still *Testing*, every tester's Gmail must be in **Audience → Test users**.
 
 The upload key's SHA-1, for reference only (it needs no OAuth client):

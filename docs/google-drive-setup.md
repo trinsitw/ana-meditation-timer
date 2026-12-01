@@ -33,7 +33,7 @@ Package name for all of them: `com.cannygrind.ana` (and `com.cannygrind.ana.prot
 | Build | Signed by | SHA-1 |
 |---|---|---|
 | Test builds of the real app | the shared test key `keystore/test.keystore` (alias `test`) | `40:A3:1F:E4:A8:45:B4:F3:E0:94:28:F8:F2:DC:E5:DE:00:81:9D:26` |
-| Every install from Google Play | **Play's deployment certificate** | read it after the first upload (below) |
+| Every install from Google Play | **Play's deployment certificate** (`deployment_cert.der`, made 1 Dec 2026) | `1A:65:FB:C2:3A:77:7D:82:F1:AD:12:EE:82:CB:84:8C:D8:A7:B2:FE` |
 | Prototype (only if it gets Drive) | `prototype/keystore/prototype.keystore` | `35:B2:2D:E9:8C:79:A1:F0:B7:4F:6A:BE:E5:4E:3E:6B:79:26:78:69` |
 
 **The trap Canny Grind fell into:** Play Console's App signing page can show several certificates (with a Quantum-ready
