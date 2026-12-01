@@ -305,7 +305,15 @@ Sound files and their generator: `design/sounds/`.
   seconds. If Google Play refuses `USE_EXACT_ALARM` for Ana, the fallback is `SCHEDULE_EXACT_ALARM`, asked once in plain
   words at the first sit, never a permissions screen; without it the foreground service alone keeps time.
 - Application ID: **`com.cannygrind.ana`** (permanent once published).
-- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), published as an ordinary web page at https://trinsitw.github.io/ana-meditation-timer/privacy.html (GitHub Pages, built from that file by `.github/workflows/privacy-page.yml`, nothing else published) and linked from the store and from About. Data safety form: no data collected or shared.
+- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), published as an ordinary web page at https://trinsitw.github.io/ana-meditation-timer/privacy.html (GitHub Pages, built from that file by `.github/workflows/privacy-page.yml`, with a short home page at `/ana-meditation-timer/` for the OAuth consent screen) and linked from the store and from About. Data safety form: sits collected only into the user's own Drive, optional, not shared.
+- **Website `cannygrind.com/ana/`** (owner, 1 Dec 2026), in the studio's site repository `trinsitw/cannygrind-site`
+  (plain HTML and CSS, no JavaScript, Firebase Hosting, live deploy by the owner's hand):
+  - English at `/ana/` and Thai at `/ana/th/`, each with the Manual and FAQ copied word for word from `docs/help`
+    (`/ana/manual/`, `/ana/faq/`, `/ana/th/manual/`, `/ana/th/faq/`). IBM Plex Sans Thai is self-hosted for Thai.
+  - The studio site's layout and fonts, in Ana's colours (section 3 tokens), so both apps read as one studio.
+  - The official Google Play badge links to the Play page now, though Ana is still in closed testing.
+  - The privacy policy link stays on GitHub Pages (above); it does not move to cannygrind.com.
+  - `cannygrind.com/` keeps redirecting to Canny Grind's page.
 - **No crash reporting** and no other telemetry, confirmed by the owner. A crash is known only if a user writes in.
 - **Android Auto Backup is off**, for both cloud backup and device-to-device transfer (`allowBackup=false`, plus `dataExtractionRules` excluding everything on Android 12+). The only backup is the Google Drive sync the user chooses, so a reinstall can never bring back history that was disconnected or deleted. A user who never connects Drive starts empty on a new phone (sync scenario 1).
 - **No export or import of files** (owner, 1 Dec 2026). Ana stays simple: many users are older and not at ease with files. The safe way to keep history is Drive, which a family member can connect once for them.
