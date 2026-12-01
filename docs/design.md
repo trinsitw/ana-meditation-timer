@@ -264,8 +264,8 @@ Sound files and their generator: `design/sounds/`.
   |---|---|---|---|---|
   | Not connected | `Not connected` | `Sits are only on this phone` (grey) | gold **Connect** | `Keep your sits safe and in sync in your own Drive` |
   | Connected | email | `✓ Synced · 05:52` (grey) | quiet **Disconnect** | `History moves to your Drive · Connect again to bring it back` |
-  | Signed out (access expired or revoked) | email | `⚠ Signed out · 2 sits not synced` (orange) | gold **Reconnect** | none |
-  | Offline with unsynced sits | email | `☁̸ Offline · 2 sits not synced` (soft orange) | none | none |
+  | Signed out (access expired or revoked) | email | `⚠ Signed out · 2 sits not synced` (warning colour) | gold **Reconnect** | none |
+  | Offline with unsynced sits | email | `☁ Offline · 2 sits not synced` (warning colour) | none | none |
 
   - Disconnect is not offered while signed out or offline with unsynced sits, because it must sync first; it comes back once the sits have synced. If Reconnect fails for good (for example the Google account was deleted), Disconnect comes back after the failed attempt with a warning that the sits not yet synced will be lost, so the user is never stuck.
   - When everything is synced, `· 2 sits not synced` is left out (`⚠ Signed out`); offline with everything synced shows the normal Connected state.

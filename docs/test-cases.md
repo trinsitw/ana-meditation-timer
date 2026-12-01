@@ -81,7 +81,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | S-09 | ▶ | Full countdown with ticks, start sound, sit goes on from where it stopped |
 | S-10 | Short tap on ■ | Only flashes its ring; nothing ends |
 | S-11 | ■ held 1 s at 9 min 40 s of 20 | No end sound; Complete shows 9 / 20 |
-| S-12 | Time up | End sound once (about 5 s); Complete |
+| S-12 | Time up | End sound once, ringing out to silence (Bell about 13 s, Marimba 9 s, Beep 4 s); Complete |
 | S-13 | Paused time | Never counted in the minutes sat |
 | S-14 | A 20-min sit with two pauses of 5 min | Actual 1,200 s; the stored start is the first countdown's start |
 

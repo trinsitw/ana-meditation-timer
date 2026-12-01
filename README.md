@@ -10,13 +10,15 @@ Ana is a quiet meditation timer for Android. Tap a number and sit.
 - **Your phone's Do Not Disturb stays as you set it**, and Ana's alert still rings
 - **Automatic stats**: day streak, total time, calendar and history
 - **Optional Google Drive sync** across your devices, stored in your own Drive
+- **A Quick Settings tile** to start a sit from the panel
+- **Light and dark**, following your phone; large text up to 200 % and TalkBack
 - **English and Thai**, with room for more languages
 
 No ads. No account. No tracking. Free, forever.
 
 ## Status
 
-Design done; a throwaway prototype is on the `prototype` branch for trying Ana on a phone. The real app is built from `docs/build-plan.md`. See [`docs/design.md`](docs/design.md) for every product decision so far.
+Stages 0 to 6 of [`docs/build-plan.md`](docs/build-plan.md) are done and tested on the owner's Samsung and Nothing Phone (version 0.6.3). Stage 7, the release on Google Play, waits while the owner uses the app daily. See [`docs/design.md`](docs/design.md) for every product decision.
 
 ## Repository layout
 
