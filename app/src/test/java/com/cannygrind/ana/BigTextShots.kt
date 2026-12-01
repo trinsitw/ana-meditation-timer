@@ -80,6 +80,8 @@ class HelpShots {
     }
     @Test fun faq() = shot("help-faq") { HelpScreen("faq", "คำถามที่พบบ่อย") {} }
     @Test fun manual() = shot("help-manual") { HelpScreen("manual", "คู่มือ") {} }
+    @Test @Config(qualifiers = "th-w390dp-h3400dp-xhdpi") fun manualAll() = shot("help-manual-all") { HelpScreen("manual", "คู่มือ") {} }
+    @Test @Config(qualifiers = "en-w390dp-h3000dp-xhdpi") fun manualAllEn() = shot("help-manual-all-en") { HelpScreen("manual", "Manual") {} }
 }
 
 /** The polish of 1 Dec 2026: the Timer, and the Complete animation frame by frame. Pictures only. */

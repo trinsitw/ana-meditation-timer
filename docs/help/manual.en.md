@@ -17,7 +17,14 @@ Going to the home screen, opening another app or answering a call pauses the sit
 Closing Ana from the recent apps list during a sit discards that sit.
 
 ## After a sit
-Tap **Save** to keep the sit, or press and hold the bin for 2 seconds to discard it. A sit shorter than one minute is not kept.
+The result screen shows the minutes you sat, and what this sit adds to your streak and total hours.
+
+- **Save** keeps the sit: it counts in your stats, streak and History, and goes to Google Drive if you connected it. A sit you ended early counts the minutes you actually sat.
+- **Discard** (press and hold the bin for 2 seconds) removes the sit as if it never happened. It is not kept anywhere and cannot be brought back.
+
+Until you choose, the sit waits and is not counted yet. Ana opens on it again next time.
+
+A sit shorter than one minute is not kept.
 
 ## Sounds and volume
 Choose Bell, Beep or Marimba in Settings; tapping one plays it. Ana plays at your phone's **alarm volume**. Settings → Alarm volume opens the phone's own slider.
