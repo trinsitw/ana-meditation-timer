@@ -9,10 +9,10 @@ The ten numbers are minutes. To change one, press and hold it, set a new value w
 - The screen stays on and dims after 10 seconds. Tap it to see the time for a moment. You can also turn the screen off with the power button; the timer keeps going.
 - The ring and the number show the time left.
 - When time is up, the end sound rings and the screen shows the result, even over the lock screen.
-- To pause, tap ⏸. To end early, press and hold ■ for 1 second; no end sound plays.
+- To pause, tap ⏸︎. To end early, press and hold ■ for 1 second; no end sound plays.
 
 ## Leaving Ana during a sit
-Going to the home screen, opening another app or answering a call pauses the sit. Paused time is not counted. Tap ▶ to go on: a countdown runs again before the sit continues.
+Going to the home screen, opening another app or answering a call pauses the sit. Paused time is not counted. Tap ▶︎ to go on: a countdown runs again before the sit continues.
 
 Closing Ana from the recent apps list during a sit discards that sit.
 

@@ -61,3 +61,20 @@ class BigTextShots {
     @Test @Config(qualifiers = "th-w390dp-h2600dp-xhdpi") fun statsLight() = shot("light-stats", 1f, false) { StatsScreen(sits, {}, {}, {}, LocalDate.of(2026, 11, 27)) }
     @Test @Config(qualifiers = "th-w390dp-h1400dp-xhdpi") fun settingsLight() = shot("light-settings", 1f, false) { SettingsScreen(sits, {}) {} }
 }
+
+/** Manual and FAQ side by side (owner, 1 Dec 2026). Pictures only. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "th-w390dp-h844dp-xhdpi")
+class HelpShots {
+    @get:Rule val compose = createComposeRule()
+    private val dir = System.getProperty("ana.shots")
+    private fun shot(name: String, content: @Composable () -> Unit) {
+        assumeTrue(dir != null)
+        compose.setContent { AnaTheme(forceDark = true) { content() } }
+        val img = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(dir).mkdirs(); File(dir, "$name.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun faq() = shot("help-faq") { HelpScreen("faq", "คำถามที่พบบ่อย") {} }
+    @Test fun manual() = shot("help-manual") { HelpScreen("manual", "คู่มือ") {} }
+}

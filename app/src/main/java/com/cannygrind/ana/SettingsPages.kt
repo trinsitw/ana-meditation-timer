@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -105,12 +106,25 @@ fun HelpScreen(name: String, title: String, onBack: () -> Unit) {
         val file = "help/$name.${if (l.thai()) "th" else "en"}.md"
         Markdown.parse(ctx.assets.open(file).bufferedReader().use { it.readText() })
     }
+    val pauseInline = mapOf("pause" to androidx.compose.foundation.text.InlineTextContent(
+        androidx.compose.ui.text.Placeholder(14.sp, 16.sp, androidx.compose.ui.text.PlaceholderVerticalAlign.TextCenter)) {
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            repeat(2) { Box(Modifier.width(3.5.dp).fillMaxSize(0.75f).background(c.text, RoundedCornerShape(1.dp))) }
+        }
+    })
     Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Header(title, onBack)
         blocks.drop(1).forEach { b ->   // the first block is the page title, shown in the header
+            // ⏸ is not in the font and would fall back to a coloured emoji: it is drawn as the app's own pause bars.
             val text = buildAnnotatedString {
-                b.spans.forEach { sp -> if (sp.bold) withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = c.text)) { append(sp.text) } else append(sp.text) }
+                b.spans.forEach { sp ->
+                    val parts = sp.text.replace("\uFE0E", "").split("⏸")
+                    parts.forEachIndexed { i, part ->
+                        if (sp.bold) withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = c.text)) { append(part) } else append(part)
+                        if (i < parts.lastIndex) appendInlineContent("pause", "⏸")
+                    }
+                }
             }
             when (b.kind) {
                 Markdown.Kind.Title, Markdown.Kind.Heading ->
@@ -118,10 +132,12 @@ fun HelpScreen(name: String, title: String, onBack: () -> Unit) {
                         style = TextStyle(fontFamily = Plex, fontSize = 18.sp, color = c.gold, fontWeight = FontWeight.Medium))
                 Markdown.Kind.Bullet -> Row {
                     T("•", 16.sp, c.muted, modifier = Modifier.width(18.dp))
-                    androidx.compose.material3.Text(text, style = TextStyle(fontFamily = Plex, fontSize = 16.sp, color = c.text, lineHeight = 24.sp))
+                    androidx.compose.material3.Text(text, style = TextStyle(fontFamily = Plex, fontSize = 16.sp, color = c.text, lineHeight = 24.sp),
+                        inlineContent = pauseInline)
                 }
                 Markdown.Kind.Paragraph ->
-                    androidx.compose.material3.Text(text, style = TextStyle(fontFamily = Plex, fontSize = 16.sp, color = c.text, lineHeight = 24.sp))
+                    androidx.compose.material3.Text(text, style = TextStyle(fontFamily = Plex, fontSize = 16.sp, color = c.text, lineHeight = 24.sp),
+                        inlineContent = pauseInline)
             }
         }
     }
