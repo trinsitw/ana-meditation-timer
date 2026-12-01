@@ -5,6 +5,7 @@ import android.content.Context
 import android.provider.Settings
 import com.cannygrind.ana.core.PendingSit
 import com.cannygrind.ana.core.SitState
+import com.cannygrind.ana.core.TimerButtons
 import org.json.JSONObject
 
 /**
@@ -26,6 +27,11 @@ class Store(context: Context) {
     var lastMinutes: Int
         get() = p.getInt("last", 20)
         set(v) { p.edit().putInt("last", v).apply() }
+
+    /** The ten timer buttons, ascending (design 3.2). */
+    var buttons: List<Int>
+        get() = TimerButtons.decode(p.getString("buttons", null))
+        set(v) { p.edit().putString("buttons", TimerButtons.encode(v.sorted())).apply() }
 
     /** The phone's boot count: tells a phone restart apart from Android closing Ana. */
     fun bootCount(): Int = try { Settings.Global.getInt(resolver, Settings.Global.BOOT_COUNT) } catch (_: Exception) { -1 }

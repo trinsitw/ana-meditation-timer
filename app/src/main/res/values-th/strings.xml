@@ -29,4 +29,20 @@
     <string name="test_tools">เครื่องมือทดสอบ (เฉพาะรุ่นทดสอบ)</string>
     <string name="simulate_close">จำลอง Android ปิดแอป</string>
     <string name="simulate_close_note">ระหว่างนั่ง จะมีปุ่มสีส้ม “จำลอง Android ปิดแอป” มุมขวาบน กดแล้ว Ana จะปิดทันทีแบบเดียวกับที่ Android ปิดแอปตอนหน่วยความจำไม่พอ เมื่อครบเวลา เสียงจบต้องยังดัง และหน้า Complete ต้องแสดงเวลาครบ</string>
+    <string name="stats">สถิติ</string>
+    <string name="history">ประวัติ</string>
+    <string name="go_to_date">ไปที่วันที่</string>
+    <string name="no_sits">ยังไม่มีรอบนั่ง</string>
+    <string name="first_sit">รอบนั่งแรกของคุณจะแสดงที่นี่</string>
+    <string name="delete_hold">ลบ กดค้าง 2 วินาที</string>
+    <string name="prev_month">เดือนก่อน</string>
+    <string name="next_month">เดือนถัดไป</string>
+    <string name="reset_buttons">คืนค่าปุ่มเวลา</string>
+    <string name="change_button">เปลี่ยนเวลาของปุ่ม</string>
+    <string name="one_less">ลด 1 นาที</string>
+    <string name="one_more">เพิ่ม 1 นาที</string>
+    <string name="edit">แก้ไข</string>
+    <string name="day_minutes">%1$s %2$d นาที</string>
+    <string name="day_no_sit">%1$s ไม่มีรอบนั่ง</string>
+    <string name="stats_soon">กราฟจะมาใน Stage 3</string>
 </resources>

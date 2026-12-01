@@ -74,7 +74,12 @@ class MainActivity : ComponentActivity() {
                             if (screen != "timer") BackHandler { screen = "timer" }
                             when (screen) {
                                 "settings" -> SettingsScreen { screen = "timer" }
-                                else -> TimerScreen(Days.streak(sitDays, LocalDate.now())) { screen = "settings" }
+                                "stats" -> StatsScreen(onBack = { screen = "timer" }) { screen = "history" }
+                                "history" -> {
+                                    BackHandler { screen = "stats" }
+                                    HistoryScreen(sits.map { it.toSit() }, day = null, onBack = { screen = "stats" })
+                                }
+                                else -> TimerScreen(Days.streak(sitDays, LocalDate.now()), openStats = { screen = "stats" }) { screen = "settings" }
                             }
                         }
                     }

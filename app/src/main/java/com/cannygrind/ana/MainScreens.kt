@@ -40,23 +40,52 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
+import com.cannygrind.ana.core.TimerButtons
+import kotlinx.coroutines.launch
 
-/** Stage 1 Timer (design 3.2): the ten default buttons, the streak, the two orange banners. Editing comes in Stage 2. */
+/** Timer (design 3.2): the ten buttons, the streak, the two orange banners; long-press a button to change it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimerScreen(streak: Int, openSettings: () -> Unit) {
+fun TimerScreen(streak: Int, openStats: () -> Unit, openSettings: () -> Unit) {
     val c = LocalAnaColors.current
     val ctx = LocalContext.current
     var volZero by remember { mutableStateOf(false) }
     var dnd by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { volZero = Alerts.alarmVolume(ctx).first == 0; dnd = Alerts.dndBlocksAlarms(ctx); delay(1000) } }
+    var buttons by remember { mutableStateOf(Engine.store.buttons) }
+    var editing by remember { mutableStateOf<Int?>(null) }
     val last = Engine.store.lastMinutes
     val minLabel = stringResource(R.string.min)
+    val editLabel = stringResource(R.string.edit)
     Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.flame, 22.dp, if (streak > 0) c.gold else c.muted, Modifier.padding(start = 4.dp))
             Spacer(Modifier.width(8.dp))
             T("$streak", 20.sp, if (streak > 0) c.text else c.muted, FontWeight.Medium)
             Spacer(Modifier.weight(1f))
+            val stats = stringResource(R.string.stats)
+            Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = openStats).semantics { contentDescription = stats },
+                contentAlignment = Alignment.Center) { Icon(Icons.stats, 24.dp, c.muted) }
+            Spacer(Modifier.width(4.dp))
             val settings = stringResource(R.string.settings)
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = openSettings).semantics { contentDescription = settings },
                 contentAlignment = Alignment.Center) { Icon(Icons.gear, 24.dp, c.muted) }
@@ -68,20 +97,85 @@ fun TimerScreen(streak: Int, openSettings: () -> Unit) {
             Alerts.volumeUp(ctx)
         }
         Spacer(Modifier.height(16.dp))
-        listOf(5, 10, 15, 20, 25, 30, 45, 60, 90, 120).chunked(2).forEach { pair ->
+        buttons.withIndex().chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                pair.forEach { v ->
+                pair.forEach { (i, v) ->
                     val sel = v == last
                     val label = stringResource(R.string.minutes_start, v)
                     Box(Modifier.weight(1f).height(112.dp).clip(RoundedCornerShape(24.dp)).background(if (sel) c.selectedFill else c.card)
-                        .border(1.5.dp, if (sel) c.gold else c.line, RoundedCornerShape(24.dp)).clickable { Engine.start(v) }
-                        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                        .border(1.5.dp, if (sel) c.gold else c.line, RoundedCornerShape(24.dp))
+                        .combinedClickable(onLongClickLabel = editLabel, onLongClick = { editing = i }) { Engine.start(v) }
+                        .semantics {
+                            contentDescription = label
+                            customActions = listOf(CustomAccessibilityAction(editLabel) { editing = i; true })
+                        }, contentAlignment = Alignment.Center) {
                         T("$v", 54.sp, if (sel) c.goldText else c.text, FontWeight.Light)
                     }
                 }
             }
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { T(minLabel, 18.sp, c.muted) }
+    }
+    editing?.let { i ->
+        EditButtonSheet(buttons[i], onDismiss = { editing = null }) { v ->
+            buttons = TimerButtons.edit(buttons, i, v)
+            Engine.store.buttons = buttons
+            editing = null
+        }
+    }
+}
+
+/** Board 2b: the value in large gold digits, − and + (1 minute a tap, hold to repeat, 1 to 240), Save. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditButtonSheet(start: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
+    val c = LocalAnaColors.current
+    var v by remember { mutableIntStateOf(start) }
+    val title = stringResource(R.string.change_button)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.card, modifier = Modifier.semantics { paneTitle = title }) {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 32.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                StepButton(stringResource(R.string.one_less), plus = false) { v = TimerButtons.step(v, -1) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    T("$v", 80.sp, c.gold, FontWeight.Light)
+                    T(stringResource(R.string.min), 16.sp, c.muted)
+                }
+                StepButton(stringResource(R.string.one_more), plus = true) { v = TimerButtons.step(v, +1) }
+            }
+            Row(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(20.dp)).background(c.gold).clickable { onSave(v) },
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.check, 20.dp, Color(0xFF15120B)); Spacer(Modifier.width(10.dp))
+                T(stringResource(R.string.save), 18.sp, Color(0xFF15120B), FontWeight.Medium)
+            }
+        }
+    }
+}
+
+/** One step on a tap; held, it repeats (T-05). TalkBack activates it one step at a time. */
+@Composable
+private fun StepButton(label: String, plus: Boolean, step: () -> Unit) {
+    val c = LocalAnaColors.current
+    val scope = rememberCoroutineScope()
+    val now by rememberUpdatedState(step)
+    Box(Modifier.size(72.dp).clip(CircleShape).background(c.ground).border(1.5.dp, c.line, CircleShape)
+        .pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown()
+                now()
+                val job = scope.launch { delay(450); while (true) { now(); delay(70) } }
+                waitForUpOrCancellation()
+                job.cancel()
+            }
+        }
+        .semantics { contentDescription = label; role = Role.Button; onClick { now(); true } },
+        contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(26.dp)) {
+            val w = 2.dp.toPx()
+            drawLine(c.text, Offset(size.width * 0.2f, size.height / 2), Offset(size.width * 0.8f, size.height / 2), w, StrokeCap.Round)
+            if (plus) drawLine(c.text, Offset(size.width / 2, size.height * 0.2f), Offset(size.width / 2, size.height * 0.8f), w, StrokeCap.Round)
+        }
     }
 }
 
@@ -140,6 +234,11 @@ fun SettingsScreen(onBack: () -> Unit) {
                         contentAlignment = Alignment.Center) { T("$s", 18.sp, if (on) c.goldText else c.text) }
                 }
             }
+        }
+        Row(Modifier.fillMaxWidth().height(52.dp).cardBox(c.card, c.line, 18.dp).clickable { Engine.store.buttons = TimerButtons.DEFAULTS }
+            .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.reset, 20.dp, c.muted); Spacer(Modifier.width(12.dp))
+            T(stringResource(R.string.reset_buttons), 16.sp, modifier = Modifier.weight(1f))
         }
         if (BuildConfig.TEST_TOOLS) {
             Column(Modifier.cardBox(c.ground, Orange, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

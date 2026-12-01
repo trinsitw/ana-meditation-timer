@@ -29,4 +29,20 @@
     <string name="test_tools">Test tools (test builds only)</string>
     <string name="simulate_close">Simulate Android closing Ana</string>
     <string name="simulate_close_note">While sitting, an orange “Simulate Android closing Ana” button sits at the top right. It closes Ana at once, the way Android does when it needs memory; the bell must still ring at the planned end and Complete must show the full minutes.</string>
+    <string name="stats">Stats</string>
+    <string name="history">History</string>
+    <string name="go_to_date">Go to a date</string>
+    <string name="no_sits">No sits yet</string>
+    <string name="first_sit">Your first sit will show here.</string>
+    <string name="delete_hold">Delete, hold for 2 seconds</string>
+    <string name="prev_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="reset_buttons">Reset timer buttons</string>
+    <string name="change_button">Change timer button</string>
+    <string name="one_less">One minute less</string>
+    <string name="one_more">One minute more</string>
+    <string name="edit">Edit</string>
+    <string name="day_minutes">%1$s, %2$d minutes</string>
+    <string name="day_no_sit">%1$s, no sit</string>
+    <string name="stats_soon">The charts arrive in Stage 3.</string>
 </resources>

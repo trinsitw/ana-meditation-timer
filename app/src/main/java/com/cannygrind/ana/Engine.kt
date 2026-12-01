@@ -75,6 +75,9 @@ object Engine {
     fun resume() { set(machine().resume(_state.value, now())); beginRunning() }
     fun endEarly() { set(machine().endEarly(_state.value, now(), UUID.randomUUID().toString())); stopRunning() }
 
+    /** Hold the bin 2 s in History (H-03): gone everywhere, with a marker for sync. */
+    fun deleteSit(id: String) { io.launch { db.sits().delete(id, System.currentTimeMillis()) } }
+
     /** Home, another app or a call (not the screen turning off). */
     fun onLeftApp() {
         val s = _state.value
