@@ -50,6 +50,13 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - Leaving the app pauses; swipe-away discards; restart restores Paused or Complete.
 - Banners: alarm volume 0, DND blocks alarms; the DND line on Complete.
 - Done when: groups S, L, A pass; L-10, L-13, A-08 to A-10 pass on the phones.
+- **Status (1 Dec 2026): done, version 0.1.4.** Automated: 30 tests pass (23 rules in core, 7 on Android). On the owner's
+  Samsung and Nothing Phone: screen off to the end (bell, Complete over the lock screen, back to the lock screen after
+  Save); DND blocking alarms (one banner, the orange line on Complete); leaving Ana (countdown cancelled, sit paused);
+  Save raises the streak; L-07 (*Simulate Android closing Ana*): the bell rings on time and finishes, Complete waits
+  until Ana is opened. Found and fixed on the phones: the end bell fell silent when Ana had just been started by the
+  backup alarm (sounds not loaded, player not held, service stopped too early). An alarm-clock alarm to open the screen
+  was tried and removed (it did not open it on either phone).
 
 ## Stage 2 · Saving and History (groups E, D, H, T)
 
