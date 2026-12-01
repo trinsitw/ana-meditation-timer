@@ -127,7 +127,12 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 ## Stage 7 · Release
 
-- **Status (1 Dec 2026): internal testing started.** The owner chose: Play name `Ana Meditation Timer`, the same Play
+- **Status (1 Dec 2026): closed testing live.** Store listing (EN/TH), every App content form, the testers' Google Group
+  `ana-testers@googlegroups.com` and the consent screen *In production* are done (`docs/play-console.md` section 9).
+  0.6.9 (28) passed review on the closed track and installs from Play on both phones; a second Google account
+  connects Drive. Samsung first showed "Can't download" for a while (Play still rolling the release out); it installed
+  later. Next: recruit testers (check Dashboard → Closed testing → View tasks for the 12 testers / 14 days rule).
+- Earlier the same day: internal testing started. The owner chose: Play name `Ana Meditation Timer`, the same Play
   account as Canny Grind, an upload key made in the session (`ana-upload.jks`, sent to the owner, not in the
   repository). The first bundle 0.6.9 (28) is signed with it; `docs/play-console.md` holds the steps and every answer.
   The owner installed 0.6.9 from the internal testing track and Connect to Google Drive works with the Play build
@@ -137,7 +142,7 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
   shows it. Open questions for when Stage 7 starts: the Play Console account and whether closed testing (12 testers,
   14 days) applies again; a new upload key of Ana's own in GitHub secrets; the Play title and category; the testers.
 
-- Play listing (EN/TH) and screenshots from the real app; Data safety form (nothing collected); privacy policy link.
+- Play listing (EN/TH) and screenshots from the real app; Data safety form (sits collected only into the user's own Drive, optional); privacy policy link.
 - Closed testing is also the chance to try Ana on phones the owner does not have (Xiaomi, Oppo, Vivo, Realme): ask testers to run `spikes/battery-test` and send its report.
 - Play's exact-alarm declaration: Ana is a timer app, so `USE_EXACT_ALARM` should be accepted; if refused, the fallback in
   `design.md` section 8.
