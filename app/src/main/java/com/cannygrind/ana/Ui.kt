@@ -67,8 +67,9 @@ val OrangeFill = Color(0xFF2A1E10)
 /** Text in IBM Plex Sans Thai. */
 @Composable
 fun T(s: String, size: TextUnit = 16.sp, color: Color = LocalAnaColors.current.text, weight: FontWeight = FontWeight.Normal,
-      modifier: Modifier = Modifier) =
-    Text(s, modifier = modifier, style = TextStyle(fontFamily = Plex, fontSize = size, color = color, fontWeight = weight))
+      modifier: Modifier = Modifier, center: Boolean = false) =
+    Text(s, modifier = modifier, style = TextStyle(fontFamily = Plex, fontSize = size, color = color, fontWeight = weight,
+        textAlign = if (center) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Unspecified))
 
 fun Modifier.cardBox(fill: Color, stroke: Color, radius: Dp = 18.dp) =
     this.clip(RoundedCornerShape(radius)).background(fill).border(1.5.dp, stroke, RoundedCornerShape(radius))

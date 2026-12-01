@@ -13,7 +13,7 @@ import java.time.temporal.TemporalAdjusters
 class Stats(private val sits: List<Sit>) {
     data class Summary(val daysSat: Int, val ofDays: Int, val sec: Long)
     data class Run(val first: LocalDate, val last: LocalDate) { val days get() = (ChronoUnit.DAYS.between(first, last) + 1).toInt() }
-    data class Bar(val label: String, val count: Int)
+    data class Bar(val label: String, val count: Int, val from: Int = 0, val to: Int = 0)
     data class Records(
         val longestSit: Sit,
         val bestDay: Pair<LocalDate, Long>,
@@ -79,14 +79,13 @@ class Stats(private val sits: List<Sit>) {
     fun byHour(): IntArray = IntArray(24).also { a -> sits.forEach { a[Days.hourOf(it.startWallMs, it.zone)]++ } }
 
     /**
-     * Sits per planned duration in ten fixed bars named by the default timer values (owner, 1 Dec 2026): each bar holds
-     * the planned minutes above the bar before it, up to its own value (17 → 20, 37 → 45, 200 → 120). Always all ten.
+     * Sits per planned duration in eleven fixed bars (owner, 1 Dec 2026): the default timer values and 240. Each bar holds
+     * the planned minutes above the bar before it, up to its own value: 16–20 in 20, 91–120 in 120, 121–240 in 240.
      */
     fun byPlanned(): List<Bar> {
-        val edges = TimerButtons.DEFAULTS
-        val n = IntArray(edges.size)
-        sits.forEach { s -> n[edges.indexOfFirst { s.plannedSec / 60 <= it }.takeIf { it >= 0 } ?: edges.lastIndex]++ }
-        return edges.mapIndexed { i, e -> Bar("$e", n[i]) }
+        val n = IntArray(LENGTH_EDGES.size)
+        sits.forEach { s -> n[LENGTH_EDGES.indexOfFirst { s.plannedSec / 60 <= it }.takeIf { it >= 0 } ?: LENGTH_EDGES.lastIndex]++ }
+        return LENGTH_EDGES.mapIndexed { i, e -> Bar("$e", n[i], (LENGTH_EDGES.getOrNull(i - 1) ?: 0) + 1, e) }
     }
 
     /** Longest sit, best day, week (from Monday) and month by time sat, longest streak; the earliest when tied. */
@@ -106,6 +105,8 @@ class Stats(private val sits: List<Sit>) {
     }
 
     companion object {
+        val LENGTH_EDGES = TimerButtons.DEFAULTS + TimerButtons.MAX
+
         /** `11 h 0 min`, rounded down to the minute. */
         fun hm(sec: Long, h: String, min: String) = "${sec / 3600} $h ${sec % 3600 / 60} $min"
     }

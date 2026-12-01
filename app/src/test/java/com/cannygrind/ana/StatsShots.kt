@@ -17,6 +17,10 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** The whole Stats page, golden fixture, for a look by eye; only with -Dana.shots=<dir>. */
 @RunWith(RobolectricTestRunner::class)
@@ -39,4 +43,33 @@ class StatsShots {
     @Test @Config(sdk = [35], qualifiers = "en-w390dp-h2300dp-xhdpi") fun en() = shot("stats-en", sits)
     @Test @Config(sdk = [35], qualifiers = "th-w390dp-h2300dp-xhdpi") fun th() = shot("stats-th", sits)
     @Test @Config(sdk = [35], qualifiers = "en-w390dp-h844dp-xhdpi") fun empty() = shot("stats-empty", emptyList())
+}
+
+/** The two ways to read How long you sit (owner, 1 Dec 2026). Pictures only. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class LengthShots {
+    @get:Rule val compose = createComposeRule()
+    private val dir = System.getProperty("ana.shots")
+    private val sits = listOf(10 to 23, 15 to 39, 17 to 6, 20 to 31, 25 to 1, 30 to 16, 45 to 16, 120 to 3, 180 to 2)
+        .flatMap { (m, n) -> List(n) { Sit("$m-$it", 0, "UTC", m * 60, m * 60) } }
+
+    private fun shot(name: String, style: Char) {
+        assumeTrue(dir != null)
+        compose.setContent {
+            AnaTheme(forceDark = true) {
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(LocalAnaColors.current.ground).padding(20.dp)
+                    .cardBox(LocalAnaColors.current.card, LocalAnaColors.current.line, 18.dp).padding(16.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                    T(androidx.compose.ui.res.stringResource(R.string.length_title), 15.sp)
+                    LengthBars(com.cannygrind.ana.core.Stats(sits).byPlanned(), style)
+                }
+            }
+        }
+        val img = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(dir).mkdirs(); File(dir, "$name.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test @Config(sdk = [35], qualifiers = "th-w390dp-h330dp-xhdpi") fun a() = shot("len-A", 'A')
+    @Test @Config(sdk = [35], qualifiers = "th-w390dp-h330dp-xhdpi") fun b() = shot("len-B", 'B')
 }

@@ -66,4 +66,6 @@
     <string name="r_month">เดือนที่มากที่สุด</string>
     <string name="r_streak">ติดต่อกันนานที่สุด</string>
     <string name="legend">สีทองยิ่งเข้มยิ่งนั่งนาน</string>
+    <string name="length_note_a">แต่ละแท่งนับรอบที่ตั้งเวลาไม่เกินตัวเลขนั้น เช่น 20 คือ 16 ถึง 20 นาที</string>
+    <string name="length_note_b">นาทีที่ตั้งไว้: แต่ละแท่งนับรอบที่อยู่ระหว่างตัวเลขสองข้าง</string>
 </resources>
