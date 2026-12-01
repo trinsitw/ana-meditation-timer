@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -58,21 +59,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-/** Colours of the sit screens, which stay dark in both themes (design section 3). */
-object Night {
-    val ground = Color(0xFF0F1115)
-    val deep = Color(0xFF07080A)
-    val card = Color(0xFF1A1D23)
-    val line = Color(0xFF2A2E36)
-    val text = Color(0xFFE8E6E1)
-    val muted = Color(0xFF9AA0A6)
-    val dim = Color(0xFF6E737B)
-    val gold = Color(0xFFE0B872)
-    val ringTrack = Color(0xFF22262D)
-    val sitRing = Color(0xFF5C4E33)
-    val sitTrack = Color(0xFF15171B)
-    val sitText = Color(0xFF8E949C)
-}
+/**
+ * Colours of Countdown, Sitting and Paused, in both themes (owner, 1 Dec 2026: they follow the phone's theme like every
+ * other screen). The light set is built from the light tokens of design section 3, kept quiet for a sit.
+ */
+data class SitPalette(
+    val ground: Color, val deep: Color, val card: Color, val line: Color, val text: Color, val muted: Color, val dim: Color,
+    val gold: Color, val ringTrack: Color, val sitRing: Color, val sitTrack: Color, val sitText: Color, val onGold: Color,
+)
+
+val DarkSit = SitPalette(
+    ground = Color(0xFF0F1115), deep = Color(0xFF07080A), card = Color(0xFF1A1D23), line = Color(0xFF2A2E36), text = Color(0xFFE8E6E1),
+    muted = Color(0xFF9AA0A6), dim = Color(0xFF6E737B), gold = Color(0xFFE0B872), ringTrack = Color(0xFF22262D),
+    sitRing = Color(0xFF5C4E33), sitTrack = Color(0xFF15171B), sitText = Color(0xFF8E949C), onGold = Color(0xFF15120B),
+)
+
+val LightSit = SitPalette(
+    ground = Color(0xFFF5F2EA), deep = Color(0xFFF5F2EA), card = Color(0xFFFFFFFF), line = Color(0xFFE2DCCD), text = Color(0xFF1F1D18),
+    muted = Color(0xFF6B665B), dim = Color(0xFF7D776B), gold = Color(0xFFA67C2E), ringTrack = Color(0xFFE7E1D3),
+    sitRing = Color(0xFFC9AE78), sitTrack = Color(0xFFECE6D8), sitText = Color(0xFF8A8478), onGold = Color(0xFFFFFFFF),
+)
+
+val Night: SitPalette
+    @Composable @ReadOnlyComposable get() = if (LocalAnaColors.current == DarkColors) DarkSit else LightSit
 
 val Red = Color(0xFFE0806F)
 val Orange = Color(0xFFF0A04B)

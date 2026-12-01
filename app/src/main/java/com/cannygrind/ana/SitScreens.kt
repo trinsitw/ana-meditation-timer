@@ -163,11 +163,12 @@ fun PausedScreen(s: SitState.Paused) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
             val resume = stringResource(R.string.resume)
+            val onGold = Night.onGold
             Box(Modifier.size(72.dp).clip(CircleShape).background(Night.gold).clickable { Engine.resume() }
                 .semantics { contentDescription = resume }, contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(24.dp)) {
                     val k = size.width / 24f
-                    drawPath(Path().apply { moveTo(8 * k, 5 * k); lineTo(19.5f * k, 12 * k); lineTo(8 * k, 19 * k); close() }, Color(0xFF15120B))
+                    drawPath(Path().apply { moveTo(8 * k, 5 * k); lineTo(19.5f * k, 12 * k); lineTo(8 * k, 19 * k); close() }, onGold)
                 }
             }
             HoldButton(1000, { Engine.endEarly() }, stringResource(R.string.end_hold), color = Night.muted, confirmHint = stringResource(R.string.again_end)) {

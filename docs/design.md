@@ -113,7 +113,7 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 
 **Page titles**: every screen reached with ‹ Back shares one header row: ‹, then the page name at 18 sp, and at most one icon button on the right (History's calendar). Stats `Stats` / `สถิติ`, History and the one-day view `History` / `ประวัติ`, Settings `Settings` / `ตั้งค่า`, About `About` / `เกี่ยวกับ`. The Timer, Countdown, Sitting, Paused and Complete have no title: they are the main screen and the sit itself.
 
-**Countdown, Sitting and Paused stay dark in both themes**: a bright screen in a dim room during a sit is unwelcome. Font: IBM Plex Sans + IBM Plex Sans Thai.
+**Countdown, Sitting and Paused follow the phone's theme too** (owner, 1 Dec 2026; they were dark in both themes before). In light they use the light tokens, kept quiet: ground `#F5F2EA`, ring `#C9AE78` on `#ECE6D8`, time `#7D776B`, the countdown ring and ▶ in light gold `#A67C2E`. Sitting still dims the screen after 10 seconds. Font: IBM Plex Sans + IBM Plex Sans Thai.
 
 ## 3b. Large text (up to 200%)
 

@@ -59,6 +59,9 @@ class BigTextShots {
     @Test fun history() = shot("200-history") { HistoryScreen(sits, null, {}) {} }
     @Test @Config(qualifiers = "th-w390dp-h3600dp-xhdpi") fun stats() = shot("200-stats") { StatsScreen(sits, {}, {}, {}, LocalDate.of(2026, 11, 27)) }
     @Test @Config(qualifiers = "th-w390dp-h2600dp-xhdpi") fun statsLight() = shot("light-stats", 1f, false) { StatsScreen(sits, {}, {}, {}, LocalDate.of(2026, 11, 27)) }
+    @Test fun countdownLight() = shot("light-countdown", 1f, false) { CountdownScreen(SitState.Countdown(60, 0, "Asia/Bangkok", now + 3500, 10, null)) }
+    @Test fun sittingLight() = shot("light-sitting", 1f, false) { SittingScreen(SitState.Sitting(60, 0, "Asia/Bangkok", now - 2000, 0)) {} }
+    @Test fun pausedLight() = shot("light-paused", 1f, false) { PausedScreen(SitState.Paused(60, 0, "Asia/Bangkok", 2000)) }
     @Test @Config(qualifiers = "th-w390dp-h1400dp-xhdpi") fun settingsLight() = shot("light-settings", 1f, false) { SettingsScreen(sits, {}) {} }
 }
 

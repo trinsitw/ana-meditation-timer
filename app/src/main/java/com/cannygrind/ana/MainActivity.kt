@@ -55,10 +55,10 @@ class MainActivity : ComponentActivity() {
             }
 
             val sitScreen = state is SitState.Countdown || state is SitState.Sitting || state is SitState.Paused
-            AnaTheme(forceDark = sitScreen) {
+            AnaTheme {
                 val c = LocalAnaColors.current
                 LaunchedEffect(sitScreen, c) {
-                    val dark = sitScreen || c == DarkColors
+                    val dark = c == DarkColors
                     val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                         else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                     enableEdgeToEdge(style, style)

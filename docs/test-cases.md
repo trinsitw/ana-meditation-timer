@@ -226,7 +226,7 @@ Pure merge logic in `core`, tested against a fake Drive; the real Drive is in se
 | X-07 | Long-press timer button with TalkBack | Custom action `Edit` |
 | X-08 | Tablet, both orientations | Phone layout in a centred column, at most about 480 dp |
 | X-09 | Phone rotation | Locked to portrait |
-| X-10 | Light theme | Tokens from design 3; Countdown, Sitting, Paused stay dark |
+| X-10 | Light theme | Tokens from design 3; Countdown, Sitting, Paused follow the theme too |
 
 ## 14. Quick Settings tile (group Q) [Spec]
 
