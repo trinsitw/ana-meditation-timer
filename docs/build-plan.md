@@ -75,10 +75,11 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - All stats as pure functions in `core`, checked by the golden fixture **in full** before any chart is drawn.
 - Stats screen in the documented order, empty state, Thai dates.
 - Done when: G and ST pass; the owner reads the stats of their own sits on the phone.
-- **Status (1 Dec 2026): built, versions 0.3.0 to 0.3.2.** Every number of group G checked against the golden fixture in core;
+- **Status (1 Dec 2026): versions 0.3.0 to 0.3.3.** Every number of group G checked against the golden fixture in core;
   the Stats screen tested for order, the one-day view, browsing, the empty state and Thai (ST-01 to ST-04, ST-09,
   ST-10). How long you sit: eleven fixed bars, the default timer values and 240 (owner), over a ruler with the minutes at
-  each edge (owner chose it from two previews). Waiting for the owner's phones.
+  each edge (owner chose it from two previews). 0.3.3 counts How long you sit by minutes sat (owner). The owner read Stats on the phone
+  and found it fine (1 Dec 2026).
 
 ## Stage 4 · Settings, help, accessibility, look (groups SE, X)
 
