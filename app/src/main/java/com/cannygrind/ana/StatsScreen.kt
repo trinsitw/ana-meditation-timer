@@ -530,13 +530,21 @@ private fun WhenDial(byHour: IntArray) {
             fun o(x: Float, y: Float) = Offset(x * k, y * k)
             drawArc(Color(0xFF3E6A8E), 180f, 180f, true, o(8f, 8f), Size(224 * k, 224 * k))
             drawArc(Color(0xFF141C34), 0f, 180f, true, o(8f, 8f), Size(224 * k, 224 * k))
-            // Each cloud is one shape (three circles joined), so its white is even where the circles meet.
+            // Soft, rounded clouds (owner, 1 Dec 2026): a big puff on top, two smaller ones at the sides, a flat base; one
+            // shape lit from above (white to a pale blue-grey) with a faint shadow under it.
             sky.first.forEach { (p, s) ->
-                fun puff(x: Float, y: Float, r: Float) = Path().apply { addOval(androidx.compose.ui.geometry.Rect(o(x, y), r * k)) }
-                val cloud = Path.combine(androidx.compose.ui.graphics.PathOperation.Union,
-                    Path.combine(androidx.compose.ui.graphics.PathOperation.Union, puff(p.x - 7 * s, p.y, 6 * s), puff(p.x + s, p.y - 4 * s, 8 * s)),
-                    puff(p.x + 9 * s, p.y, 5.5f * s))
-                drawPath(cloud, Color.White.copy(alpha = 0.5f))
+                fun puff(x: Float, y: Float, r: Float) = Path().apply { addOval(androidx.compose.ui.geometry.Rect(o(x, y), r * s * k)) }
+                fun union(a: Path, b: Path) = Path.combine(androidx.compose.ui.graphics.PathOperation.Union, a, b)
+                val base = Path().apply {
+                    addRoundRect(androidx.compose.ui.geometry.RoundRect(
+                        androidx.compose.ui.geometry.Rect(o(p.x - 13 * s, p.y - 3 * s), o(p.x + 13 * s, p.y + 5 * s)), CornerRadius(4 * s * k)))
+                }
+                val cloud = union(union(union(base, puff(p.x - 7.5f, p.y + 0.5f, 5.5f)), puff(p.x + 1f, p.y - 4f, 8f)), puff(p.x + 8.5f, p.y, 5.5f))
+                val shadow = Path().apply { addPath(cloud, Offset(0f, 1.6f * k)) }
+                drawPath(shadow, Color(0xFF0B1A2A).copy(alpha = 0.22f))
+                drawPath(cloud, androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to Color.White, 0.55f to Color(0xFFF2F6FA), 1f to Color(0xFFB9C9DB),
+                    startY = (p.y - 12f * s) * k, endY = (p.y + 5f * s) * k))
             }
             sky.second.forEachIndexed { idx, (p, rad) ->
                 val a = if (still) 0.7f else 0.25f + 0.75f * (0.5f - 0.5f * cos(2 * PI.toFloat() * (phase + (idx % 3) / 3f)))
