@@ -92,6 +92,8 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 - Play listing (EN/TH) and screenshots from the real app; Data safety form (nothing collected); privacy policy link.
 - Closed testing is also the chance to try Ana on phones the owner does not have (Xiaomi, Oppo, Vivo, Realme): ask testers to run `spikes/battery-test` and send its report.
+- Play's exact-alarm declaration: Ana is a timer app, so `USE_EXACT_ALARM` should be accepted; if refused, the fallback in
+  `design.md` section 8.
 - Auto Backup off check; open-source licenses screen; version and signing; internal testing, then closed testing as
   Google currently requires for new personal accounts; the whole manual checklist on every phone.
 - Done when: the owner approves the production release.

@@ -269,6 +269,11 @@ Sound files and their generator: `design/sounds/`.
   - Language follows the phone's language; picking a language for Ana alone needs Android 13+. Ana still has no language menu of its own.
   - The end bell's exact alarm uses `SCHEDULE_EXACT_ALARM` on Android 12 (granted by default; if the user turned it off, the foreground service alone keeps time) and needs no permission on Android 10–11.
   - Splash uses the AndroidX SplashScreen library. The one-colour themed icon simply does not appear.
+- **No permission prompts** (owner, 1 Dec 2026): Ana asks for nothing at install or first start. The end bell's exact alarm
+  uses `USE_EXACT_ALARM` (Android 13+), which Android grants to alarm and timer apps at install. Reliability comes first:
+  the bell must ring even when Android has closed Ana, and an inexact alarm can be held back by minutes in Doze, not
+  seconds. If Google Play refuses `USE_EXACT_ALARM` for Ana, the fallback is `SCHEDULE_EXACT_ALARM`, asked once in plain
+  words at the first sit, never a permissions screen; without it the foreground service alone keeps time.
 - Application ID: **`com.cannygrind.ana`** (permanent once published).
 - Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. Data safety form: no data collected or shared.
 - **No crash reporting** and no other telemetry, confirmed by the owner. A crash is known only if a user writes in.
