@@ -97,7 +97,7 @@ private fun span(a: LocalDate, b: LocalDate, l: Locale): String = when {
  */
 @Composable
 fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, openDay: (LocalDate) -> Unit,
-                today: LocalDate = LocalDate.now(), lengthStyle: Char = 'A') {
+                today: LocalDate = LocalDate.now()) {
     val c = LocalAnaColors.current
     val l = locale()
     val st = remember(sits) { Stats(sits) }
@@ -157,7 +157,7 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
 
         // 7. How long you sit
         val lengths = remember(st) { st.byPlanned() }
-        Card(stringResource(R.string.length_title), stringResource(R.string.sits_unit)) { LengthBars(lengths, lengthStyle) }
+        Card(stringResource(R.string.length_title), stringResource(R.string.sits_unit)) { LengthBars(lengths) }
 
         // 8. Records
         st.records()?.let { r ->
@@ -283,41 +283,47 @@ private fun Bars(values: List<Double>, tops: List<String>, labels: List<String>)
 }
 
 /**
- * How long you sit: eleven fixed bars. Style A names each bar by its top value with a line explaining the ranges;
- * style B puts the numbers on the edges between bars, like a ruler, so each bar sits between its two numbers.
+ * How long you sit (owner, 1 Dec 2026): eleven fixed bars over a ruler. A tick at every edge between bars, the planned
+ * minutes under each tick (0 5 10 … 120 240), so each bar reads as the minutes between its two numbers.
  */
 @Composable
-fun LengthBars(bars: List<Stats.Bar>, style: Char) {
+fun LengthBars(bars: List<Stats.Bar>) {
     val c = LocalAnaColors.current
     val max = bars.maxOf { it.count }.coerceAtLeast(1)
-    Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-        bars.forEach { b ->
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                T(if (b.count > 0) "${b.count}" else "", 10.sp, c.muted)
-                Box(Modifier.fillMaxWidth().height((80f * b.count / max).coerceAtLeast(2f).dp).clip(RoundedCornerShape(5.dp)).background(BarGold))
+    Column {
+        Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+            bars.forEach { b ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    T(if (b.count > 0) "${b.count}" else "", 10.sp, c.muted)
+                    Box(Modifier.fillMaxWidth().height((80f * b.count / max).coerceAtLeast(2f).dp).clip(RoundedCornerShape(5.dp)).background(BarGold))
+                }
             }
         }
-    }
-    if (style == 'A') {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            bars.forEach { Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { T(it.label, 10.sp, c.muted) } }
+        val n = bars.size
+        // The ruler: a line under the bars and a tick at each edge; edge i sits in the gap before bar i.
+        Canvas(Modifier.fillMaxWidth().height(7.dp).padding(top = 2.dp)) {
+            val gap = 6.dp.toPx()
+            val slot = (size.width + gap) / n
+            val w = 1.dp.toPx()
+            drawLine(c.muted, Offset(0f, w / 2), Offset(size.width, w / 2), w)
+            for (i in 0..n) {
+                val x = (i * slot - gap / 2).coerceIn(w / 2, size.width - w / 2)
+                drawLine(c.muted, Offset(x, 0f), Offset(x, size.height), w)
+            }
         }
-        T(stringResource(R.string.length_note_a), 11.sp, c.muted)
-    } else {
-        // Ruler: 0 under the left edge, then each bar's top value under the gap after it.
         BoxWithConstraints(Modifier.fillMaxWidth().height(14.dp)) {
-            val n = bars.size
             val slot = (maxWidth + 6.dp) / n
             val values = listOf(0) + bars.map { it.to }
             values.forEachIndexed { i, v ->
                 when (i) {
-                    0 -> T("$v", 10.sp, c.muted)                                                   // under the left edge
-                    values.lastIndex -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { T("$v", 10.sp, c.muted) }
-                    else -> T("$v", 10.sp, c.muted, modifier = Modifier.offset(x = slot * i - 3.dp - 12.dp).width(24.dp), center = true)
+                    0 -> T("$v", 9.sp, c.muted)
+                    values.lastIndex -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { T("$v", 9.sp, c.muted) }
+                    else -> T("$v", 9.sp, c.muted, modifier = Modifier.offset(x = slot * i - 3.dp - 12.dp).width(24.dp), center = true)
                 }
             }
         }
-        T(stringResource(R.string.length_note_b), 11.sp, c.muted)
+        Spacer(Modifier.height(8.dp))
+        T(stringResource(R.string.length_note), 11.sp, c.muted)
     }
 }
 

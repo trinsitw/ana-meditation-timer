@@ -54,7 +54,7 @@ class LengthShots {
     private val sits = listOf(10 to 23, 15 to 39, 17 to 6, 20 to 31, 25 to 1, 30 to 16, 45 to 16, 120 to 3, 180 to 2)
         .flatMap { (m, n) -> List(n) { Sit("$m-$it", 0, "UTC", m * 60, m * 60) } }
 
-    private fun shot(name: String, style: Char) {
+    private fun shot(name: String) {
         assumeTrue(dir != null)
         compose.setContent {
             AnaTheme(forceDark = true) {
@@ -62,7 +62,7 @@ class LengthShots {
                     .cardBox(LocalAnaColors.current.card, LocalAnaColors.current.line, 18.dp).padding(16.dp),
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
                     T(androidx.compose.ui.res.stringResource(R.string.length_title), 15.sp)
-                    LengthBars(com.cannygrind.ana.core.Stats(sits).byPlanned(), style)
+                    LengthBars(com.cannygrind.ana.core.Stats(sits).byPlanned())
                 }
             }
         }
@@ -70,6 +70,6 @@ class LengthShots {
         File(dir).mkdirs(); File(dir, "$name.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test @Config(sdk = [35], qualifiers = "th-w390dp-h330dp-xhdpi") fun a() = shot("len-A", 'A')
-    @Test @Config(sdk = [35], qualifiers = "th-w390dp-h330dp-xhdpi") fun b() = shot("len-B", 'B')
+    @Test @Config(sdk = [35], qualifiers = "th-w390dp-h330dp-xhdpi") fun th() = shot("len-th")
+    @Test @Config(sdk = [35], qualifiers = "en-w390dp-h330dp-xhdpi") fun en() = shot("len-en")
 }
