@@ -176,11 +176,16 @@ With TalkBack on, touching the screen only reads what is under the finger; a dou
 | Countdown, each second | tick |
 | Second 0, sit begins | start |
 | While sitting | silent |
-| Time is up | end, about 5 s |
+| Time is up | end: about 4 s of strikes, then the last note rings out to silence (Bell about 13 s in all, Marimba 9 s, Beep 4 s) |
 
 **Sound only, always on.** Ana has no vibration anywhere (alerts, taps or holds) and no silent mode. Android gives an app no way to check that vibration will really happen (the system's alarm vibration setting cannot be read, and a vibration request reports nothing back), so a vibrate mode could fail silently: the sit ends and the user feels nothing. Sound is the one channel Ana can check before every sit, so it is the only one. The cost, accepted on purpose: Ana does not suit places where no sound is allowed (alarm-stream sound also plays through the speaker when headphones are connected).
 
 - Three sound sets, each with `tick`, `start` and `end`: **Bell** (default), **Beep**, **Marimba**. All share one pitch plan (tick A5, start A5 + E6), so they feel like one family.
+- **Sound quality (version 2, owner, 1 Dec 2026)**, made by `design/sounds/generate.py`: every sound rings out to silence
+  (about −60 dB) instead of being cut while it still rings; the three sets are matched by loudness as heard on a phone
+  speaker (weighted toward 1–4 kHz, within 1 dB of each other), with a soft limiter so nothing distorts; the bell has a
+  soft strike and slowly beating partial pairs, like a struck bowl; the marimba has a mallet tap, bar overtones at 4× and
+  10× and a resonator swell. End sounds play through `MediaPlayer` (in a sit and in the preview), never `SoundPool`.
 - Tapping a sound set selects it and plays tick → start → end at once. There is no separate preview row. Tapping another set (or leaving Settings, or starting a sit) stops the preview at once, so two previews never overlap.
 - Sounds use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and through Do Not Disturb that allows alarms (Android's default).
 - **Other audio** (music, podcasts, other apps): Ana's sounds simply play on top, in every case. Ana takes no audio focus, never pauses or lowers other apps, and is never lowered by them on purpose. If other audio is loud enough to cover the end bell, that is the user's own setup (outside what Ana can check before a sit; see below).

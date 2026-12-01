@@ -263,10 +263,12 @@ class Sounds {
         pool.setOnLoadCompleteListener { p, sample, status ->
             if (status == 0) { loaded += sample; repeat(waiting.remove(sample) ?: 0) { p.play(sample, 1f, 1f, 1, 0, 1f) } }
         }
+        // Tick and start only: the end sounds ring for up to 13 s, longer than SoundPool keeps reliably; they play
+        // through MediaPlayer, in a sit and in the preview alike.
         val raw = mapOf(
-            "bell_tick" to R.raw.bell_tick, "bell_start" to R.raw.bell_start, "bell_end" to R.raw.bell_end,
-            "beep_tick" to R.raw.beep_tick, "beep_start" to R.raw.beep_start, "beep_end" to R.raw.beep_end,
-            "marimba_tick" to R.raw.marimba_tick, "marimba_start" to R.raw.marimba_start, "marimba_end" to R.raw.marimba_end,
+            "bell_tick" to R.raw.bell_tick, "bell_start" to R.raw.bell_start,
+            "beep_tick" to R.raw.beep_tick, "beep_start" to R.raw.beep_start,
+            "marimba_tick" to R.raw.marimba_tick, "marimba_start" to R.raw.marimba_start,
         )
         for ((k, res) in raw) try { ids[k] = pool.load(c, res, 1) } catch (_: Exception) {}
     }
@@ -282,14 +284,19 @@ class Sounds {
     /** Held until the bell has finished: a MediaPlayer nobody refers to can be collected and fall silent mid-bell. */
     private var endPlayer: android.media.MediaPlayer? = null
 
+    private fun endRes(set: String) = when (set) { "beep" -> R.raw.beep_end; "marimba" -> R.raw.marimba_end; else -> R.raw.bell_end }
+
+    private fun alarmPlayer(c: Context, res: Int) = android.media.MediaPlayer().apply {
+        setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        val afd = c.resources.openRawResourceFd(res)
+        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
+    }
+
     fun playEnd(c: Context, set: String, onDone: () -> Unit) {
-        val res = when (set) { "beep" -> R.raw.beep_end; "marimba" -> R.raw.marimba_end; else -> R.raw.bell_end }
+        val res = endRes(set)
         try {
             endPlayer?.release()
-            endPlayer = android.media.MediaPlayer().apply {
-                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                val afd = c.resources.openRawResourceFd(res)
-                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
+            endPlayer = alarmPlayer(c, res).apply {
                 setOnCompletionListener { mp -> Diag.log(c, "end bell finished"); mp.release(); if (endPlayer === mp) endPlayer = null; onDone() }
                 prepare(); start()
             }
@@ -297,20 +304,29 @@ class Sounds {
         } catch (e: Exception) { Diag.log(c, "end bell failed: ${e.javaClass.simpleName}"); onDone() }
     }
 
+    private var previewPlayer: android.media.MediaPlayer? = null
+
     fun stopPreview() {
         previewSteps.forEach { handler.removeCallbacks(it) }; previewSteps.clear()
         previewStreams.forEach { pool.stop(it) }; previewStreams.clear()
+        previewPlayer?.let { runCatching { it.stop() }; it.release() }; previewPlayer = null
     }
 
     /** tick, start, end; tapping another set stops this one first (design section 4). */
-    fun preview(set: String) {
+    fun preview(c: Context, set: String) {
         stopPreview()
         previewStreams += play(set, "tick")
-        listOf(900L to "start", 2_600L to "end").forEach { (at, kind) ->
-            val step = Runnable { previewStreams += play(set, kind) }
-            previewSteps += step
-            handler.postDelayed(step, at)
+        val start = Runnable { previewStreams += play(set, "start") }
+        val end = Runnable {
+            runCatching {
+                previewPlayer = alarmPlayer(c, endRes(set)).apply {
+                    setOnCompletionListener { mp -> mp.release(); if (previewPlayer === mp) previewPlayer = null }
+                    prepare(); start()
+                }
+            }
         }
+        previewSteps += start; previewSteps += end
+        handler.postDelayed(start, 900); handler.postDelayed(end, 2_600)
     }
 }
 

@@ -216,7 +216,7 @@ fun SettingsScreen(sits: List<com.cannygrind.ana.core.Sit>, onBack: () -> Unit, 
                         val label = stringResource(name)
                         Box(Modifier.weight(1f).height(64.dp).clip(RoundedCornerShape(16.dp)).background(if (on) c.selectedFill else c.ground)
                             .border(1.5.dp, if (on) c.gold else c.line, RoundedCornerShape(16.dp))
-                            .clickable { set = k; Engine.store.soundSet = k; Engine.sounds.preview(k) }
+                            .clickable { set = k; Engine.store.soundSet = k; Engine.sounds.preview(ctx, k) }
                             .semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Icon(ic, 26.dp, if (on) c.gold else c.muted) }
                     }
             }
