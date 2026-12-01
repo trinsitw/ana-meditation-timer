@@ -61,24 +61,43 @@ fun clock(ms: Long): String {
     return "%d:%02d".format(s / 60, s % 60)
 }
 
-/** Design 3.3: the planned minutes, a number in a pulsing ring, ✕ to cancel. */
+/**
+ * The ring of Countdown, Sitting and Paused (design 3.3, 3.4): the same size and place on all three, `/ 20 min` always at
+ * the same spot under the centre; only the number above it changes. The screens around it keep a 72 dp top and a 72 dp
+ * control row, so the ring never moves when one screen follows another.
+ */
+@Composable
+fun Dial(fraction: Float, color: Color, track: Color, width: androidx.compose.ui.unit.Dp, plannedSec: Int,
+         labelColor: Color, modifier: Modifier = Modifier, behind: @Composable () -> Unit = {}, number: @Composable () -> Unit) {
+    Box(modifier.size(DIAL), contentAlignment = Alignment.Center) {
+        behind()
+        Ring(fraction, DIAL, color, track, width)
+        Box(Modifier.fillMaxSize().padding(bottom = 36.dp), contentAlignment = Alignment.Center) { number() }
+        T("/ ${plannedSec / 60} ${stringResource(R.string.min)}", 15.sp, labelColor, modifier = Modifier.offset(y = 56.dp))
+    }
+}
+
+val DIAL = 280.dp
+
+/** Design 3.3: a large number in the pulsing ring, the planned minutes under it, ✕ to cancel. */
 @Composable
 fun CountdownScreen(s: SitState.Countdown) {
     val now = rememberNow()
     val left = (s.endsAtMono - now).coerceAtLeast(0)
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(1f, 1.12f, infiniteRepeatable(tween(1000), RepeatMode.Restart), label = "p")
     Column(Modifier.fillMaxSize().background(Night.ground).padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        T("${s.plannedSec / 60} ${stringResource(R.string.min)}", 18.sp, Night.muted)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(260.dp).graphicsLayer { scaleX = pulse; scaleY = pulse; alpha = ((1.12f - pulse) * 4f).coerceIn(0f, 1f) }
-                .border(2.dp, Night.gold, CircleShape))
-            Ring(left / (s.totalSec * 1000f), 260.dp, Night.gold, Night.ringTrack)
-            T("${(left + 999) / 1000}", 112.sp, Night.text, FontWeight.Light)
+            Dial(left / (s.totalSec * 1000f), Night.gold, Night.ringTrack, 4.dp, s.plannedSec, Night.muted, behind = {
+                Box(Modifier.fillMaxSize().graphicsLayer { scaleX = pulse; scaleY = pulse; alpha = ((1.12f - pulse) * 4f).coerceIn(0f, 1f) }
+                    .border(2.dp, Night.gold, CircleShape))
+            }) { T("${(left + 999) / 1000}", 120.sp, Night.text, FontWeight.Light) }
         }
         val cancel = stringResource(R.string.cancel)
-        Box(Modifier.size(64.dp).clip(CircleShape).background(Night.card).border(1.5.dp, Night.line, CircleShape)
-            .clickable { Engine.cancelCountdown() }.semantics { contentDescription = cancel }, contentAlignment = Alignment.Center) {
-            Icon(Icons.close, 24.dp, Night.text)
+        Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(Night.card).border(1.5.dp, Night.line, CircleShape)
+                .clickable { Engine.cancelCountdown() }.semantics { contentDescription = cancel }, contentAlignment = Alignment.Center) {
+                Icon(Icons.close, 24.dp, Night.text)
+            }
         }
     }
 }
@@ -103,10 +122,8 @@ fun SittingScreen(s: SitState.Sitting, setDim: (Boolean) -> Unit) {
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { Engine.simulateAndroidClosingAna() }.padding(12.dp))
         }
         Box(Modifier.weight(1f).offset { drift }, contentAlignment = Alignment.Center) {
-            Ring(left / (s.plannedSec * 1000f), 280.dp, Night.sitRing, Night.sitTrack, 2.dp)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 2.dp, s.plannedSec, Night.sitText) {
                 T(clock(left), 64.sp, Night.dim, FontWeight.Light)
-                T("/ ${s.plannedSec / 60} ${stringResource(R.string.min)}", 15.sp, Night.sitText)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
@@ -129,10 +146,8 @@ fun PausedScreen(s: SitState.Paused) {
     val left = s.plannedSec * 1000L - s.elapsedMs
     Column(Modifier.fillMaxSize().background(Night.deep).padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Ring(left / (s.plannedSec * 1000f), 280.dp, Night.sitRing, Night.sitTrack, 2.dp)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 2.dp, s.plannedSec, Night.sitText) {
                 T(clock(left), 64.sp, Night.dim, FontWeight.Light, Modifier.graphicsLayer { alpha = a })
-                T("/ ${s.plannedSec / 60} ${stringResource(R.string.min)}", 15.sp, Night.sitText)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
