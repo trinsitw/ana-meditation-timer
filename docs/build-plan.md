@@ -101,7 +101,7 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - `core`: merge by id, `deleted` markers, `logbookId` / `resetAt`, the connected-account rule, all with a fake Drive.
 - `app`: AuthorizationClient, Drive REST, automatic sync moments, the four Drive card states, 401 retry, error codes.
 - Done when: Y passes; Drive end to end passes with the test build **and** a Play internal-testing build.
-- **Status (1 Dec 2026): built, version 0.5.0; waiting for the owner's Cloud project and the test build's OAuth client.**
+- **Status (1 Dec 2026): done with the test build, versions 0.5.0 to 0.6.0.**
   Core: the sync rules with a fake Drive, all of group Y's logic (union, markers, Delete all with resetAt from offline,
   a sit that never belonged uploaded whole, disconnect, settings where the last change wins, the four card states).
   App: Google Identity's AuthorizationClient with `drive.appdata` only, Drive REST for the one `ana.json`, the 401 retry,
@@ -110,6 +110,12 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
   The owner's Cloud project `canny-grind-ana`: Drive API on, consent screen in Testing with `drive.appdata` only
   (a non-sensitive scope), the test builds' Android client. On the Nothing Phone with 0.6.0 (1 Dec 2026): Connect works,
   and an empty app downloads the history from Drive (Y-02).
+  Then on the Samsung and the Nothing Phone, one account, all eight checks passed (1 Dec 2026): two devices merge,
+  a new sit reaches the other, a delete reaches the other, offline shows `Offline · 1 sits not synced` without
+  Disconnect and syncs on its own when the network returns, a timer button change syncs, Disconnect empties the app and
+  Connect brings the history back, removed access shows Signed out and Reconnect works, Delete all shows this phone and
+  the Drive account and empties the other device. **Left for Stage 7: the same with the Play build** (its own client from
+  Play's deployment certificate) and the consent screen in production.
 
 ## Stage 6 · Quick Settings tile (group Q)
 
