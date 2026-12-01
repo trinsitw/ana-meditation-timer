@@ -41,10 +41,18 @@ class StatsTest {
         assertEquals("15 h 24 min", Stats.hm(oct.sec, "h", "min"))
     }
 
-    @Test fun `G-10 October day levels`() {
+    @Test fun `G-10 October day levels, relative to the usual day`() {
         val want = exp.getJSONObject("oct_levels")
         val mins = History.minutesByDay(sits)
-        for (d in 1..31) assertEquals("Oct $d", want.getInt("$d"), History.shade(mins[LocalDate.of(2026, 10, d)] ?: 0))
+        val sh = History.Shades.of(sits)
+        assertEquals(exp.getDouble("usual_day_minutes"), sh.usual, 0.0)
+        for (d in 1..31) assertEquals("Oct $d", want.getInt("$d"), sh.level(mins[LocalDate.of(2026, 10, d)] ?: 0))
+    }
+
+    @Test fun `G-10 a steady short sitter sees their usual days bright`() {
+        val steady = (1..30).map { Sit("s$it", it * 86_400_000L, "UTC", 600, 600) }   // 10 minutes every day
+        assertEquals(3, History.Shades.of(steady).level(10))
+        assertEquals(0, History.Shades.of(emptyList<Sit>()).level(0))
     }
 
     @Test fun `G-11 to G-15 edge sits`() {

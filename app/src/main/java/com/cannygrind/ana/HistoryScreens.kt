@@ -181,6 +181,7 @@ private fun DatePicker(sits: List<Sit>, onPick: (LocalDate) -> Unit) {
     val c = LocalAnaColors.current
     val l = locale()
     val byDay = remember(sits) { History.minutesByDay(sits) }
+    val shades = remember(sits) { History.Shades.of(sits) }
     val first = remember(sits) { History.firstMonth(sits) } ?: YearMonth.now()
     val today = LocalDate.now()
     val last = YearMonth.from(today)
@@ -200,7 +201,7 @@ private fun DatePicker(sits: List<Sit>, onPick: (LocalDate) -> Unit) {
                     Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
                         if (d != null) {
                             val m = byDay[d] ?: 0
-                            val lv = History.shade(m)
+                            val lv = shades.level(m)
                             val label = if (m > 0) stringResource(R.string.day_minutes, dayMonth(d, l), m)
                                 else stringResource(R.string.day_no_sit, dayMonth(d, l))
                             var mod = Modifier.size(36.dp).clip(CircleShape)

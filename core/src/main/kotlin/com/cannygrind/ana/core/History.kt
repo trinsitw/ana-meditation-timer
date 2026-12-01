@@ -43,8 +43,30 @@ object History {
     /** Minutes sat, and the planned minutes when the sit was ended early (`9 / 20`). */
     fun minutes(s: Sit): Pair<Int, Int?> = Days.minutes(s.actualSec) to (s.plannedSec / 60).takeIf { s.actualSec < s.plannedSec }
 
-    /** The calendar's four gold shades by minutes sat: 1–14, 15–29, 30–44, 45+ (0 = no sit). */
-    fun shade(minutes: Int) = when { minutes >= 45 -> 4; minutes >= 30 -> 3; minutes >= 15 -> 2; minutes > 0 -> 1; else -> 0 }
+    /**
+     * The calendar's four gold shades (Stats' month and Year, History's date sheet), relative to the user's usual day
+     * (owner, 1 Dec 2026): the median of the minutes sat on every day with a sit. Under half of it 1, under it 2, under
+     * 1.5 times it 3, else 4; 0 = no sit. A steady sitter's usual days are bright, however short. Taken over the whole
+     * history, the usual day moves slowly, so past days keep their shade.
+     */
+    class Shades(val usual: Double) {
+        fun level(minutes: Int) = when {
+            minutes <= 0 -> 0
+            minutes * 2 < usual -> 1
+            minutes < usual -> 2
+            minutes * 2 < usual * 3 -> 3
+            else -> 4
+        }
+
+        companion object {
+            @JvmName("ofMinutes") fun of(dayMinutes: List<Int>): Shades {
+                val m = dayMinutes.filter { it > 0 }.sorted()
+                return Shades(if (m.isEmpty()) 1.0 else (m[m.size / 2] + m[(m.size - 1) / 2]) / 2.0)
+            }
+
+            fun of(sits: List<Sit>): Shades = of(minutesByDay(sits).values.toList())
+        }
+    }
 
     /** Minutes sat per day, summed in seconds first. */
     fun minutesByDay(sits: List<Sit>): Map<LocalDate, Int> =

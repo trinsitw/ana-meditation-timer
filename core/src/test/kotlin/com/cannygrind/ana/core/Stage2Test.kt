@@ -75,7 +75,10 @@ class Stage2Test {
     }
 
     @Test fun `H-04 the calendar shades and which months it reaches`() {
-        assertEquals(listOf(0, 1, 1, 2, 2, 3, 3, 4), listOf(0, 1, 14, 15, 29, 30, 44, 45).map { History.shade(it) })
+        // Relative to the usual day: here a median of 20 minutes, so under 10 is 1, under 20 is 2, under 30 is 3, 30 on is 4.
+        val sh = History.Shades.of(listOf(10, 20, 20, 30, 40))
+        assertEquals(20.0, sh.usual, 0.0)
+        assertEquals(listOf(0, 1, 2, 2, 3, 3, 4, 4), listOf(0, 9, 10, 19, 20, 29, 30, 120).map { sh.level(it) })
         val sits = listOf(sit("a", 2, 6, 0, 20, mo = 9), sit("b", 2, 18, 0, 10, mo = 9), sit("c", 27, 5, 30, 20))
         val m = History.minutesByDay(sits)
         assertEquals(30, m[LocalDate.of(2026, 9, 2)])

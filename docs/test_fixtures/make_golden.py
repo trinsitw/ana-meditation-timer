@@ -77,7 +77,11 @@ month_days = [date(2026, 11, i) for i in range(1, 28)]
 month_sat = sum(1 for dd in month_days if dd in days)
 month_sec = sum(day_sec.get(dd, 0) for dd in month_days)
 oct_days = [date(2026, 10, i) for i in range(1, 32)]
-level = lambda m: 0 if m <= 0 else 1 if m < 15 else 2 if m < 30 else 3 if m < 45 else 4
+# Calendar shades relative to the user's usual day (owner, 1 Dec 2026): the median of the minutes sat on every day with
+# a sit; under half of it 1, under it 2, under 1.5 times it 3, else 4.
+_mins = sorted(sec // 60 for sec in day_sec.values() if sec > 0)
+usual = (_mins[len(_mins) // 2] + _mins[(len(_mins) - 1) // 2]) / 2
+level = lambda m: 0 if m <= 0 else 1 if m * 2 < usual else 2 if m < usual else 3 if m * 2 < usual * 3 else 4
 monday = TODAY - timedelta(days=TODAY.weekday())
 weeks = []
 for k in range(11, -1, -1):
@@ -116,6 +120,7 @@ exp = {
     "first_sit_day": first.isoformat(),
     "nov_summary": {"days_sat": month_sat, "of_days": 27, "minutes": month_sec // 60},
     "oct_summary": {"days_sat": sum(1 for dd in oct_days if dd in days), "of_days": 31, "minutes": sum(day_sec.get(dd, 0) for dd in oct_days) // 60},
+    "usual_day_minutes": usual,
     "oct_levels": {dd.day: level(day_sec.get(dd, 0) // 60) for dd in oct_days},
     "edge_days": {"edge-midnight": "2026-10-20", "edge-across": "2026-10-21", "edge-tokyo_hour": 9},
     "last_12_weeks_hours": weeks,

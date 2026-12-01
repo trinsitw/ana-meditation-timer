@@ -65,7 +65,7 @@
     <string name="r_week">Best week</string>
     <string name="r_month">Best month</string>
     <string name="r_streak">Longest streak</string>
-    <string name="legend">Darker gold means a longer sit</string>
+    <string name="legend">Brighter gold: longer than your usual day</string>
     <string name="length_note">Minutes sat: each bar counts the sits between its two numbers.</string>
     <string name="cancelled">Cancelled</string>
     <string name="again_delete">Double tap again to delete</string>

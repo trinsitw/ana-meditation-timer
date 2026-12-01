@@ -146,7 +146,7 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
         val wh = weeks.map { (it.second / 3600).toInt() }
         val weeksSaid = stringResource(R.string.say_weeks, wh.min(), wh.max(), wh.last())
         Card(stringResource(R.string.weeks_title), h, weeksSaid) {
-            Bars(weeks.map { (it.second / 3600.0) }, weeks.map { "%.1f".format(Locale.ROOT, it.second / 3600.0).removeSuffix(".0") },
+            Bars(weeks.map { (it.second / 3600.0) }, weeks.map { if (it.second == 0L) "" else "%.1f".format(Locale.ROOT, it.second / 3600.0).removeSuffix(".0") },
                 weeks.mapIndexed { i, (d, _) -> if (i == 0 || weeks[i - 1].first.month != d.month) shortMonth(YearMonth.from(d), l) else "${d.dayOfMonth}" })
         }
 
@@ -261,6 +261,7 @@ private fun MonthCard(sits: List<Sit>, st: Stats, today: LocalDate, openDay: (Lo
     val m = YearMonth.parse(month)
     val sum = st.month(m, today)
     val byDay = remember(sits) { History.minutesByDay(sits) }
+    val shades = remember(sits) { History.Shades.of(sits) }
     // Date circles grow with the text, from 32 to at most 42 dp (design 3b).
     val dayCircle = (32f * LocalDensity.current.fontScale).coerceIn(32f, 42f).dp
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
@@ -277,7 +278,7 @@ private fun MonthCard(sits: List<Sit>, st: Stats, today: LocalDate, openDay: (Lo
                     Box(Modifier.weight(1f).height(dayCircle + 4.dp), contentAlignment = Alignment.Center) {
                         if (d != null) {
                             val mins = byDay[d] ?: 0
-                            val lv = History.shade(mins)
+                            val lv = shades.level(mins)
                             val said = if (mins > 0) stringResource(R.string.day_minutes, dayMonth(d, l), mins) else stringResource(R.string.day_no_sit, dayMonth(d, l))
                             var mod = Modifier.size(dayCircle)
                             if (d == today) mod = mod.border(1.5.dp, c.text, CircleShape).padding(3.dp)
@@ -385,6 +386,7 @@ private fun YearCard(sits: List<Sit>, st: Stats, today: LocalDate) {
     var year by rememberSaveable { mutableStateOf(today.year) }
     val sum = st.year(year, today)
     val byDay = remember(sits) { History.minutesByDay(sits) }
+    val shades = remember(sits) { History.Shades.of(sits) }
     val label = "${stringResource(R.string.year_title)} · ${yearOf(year, l)}"
     val summary = stringResource(R.string.year_summary, sum.daysSat, sum.ofDays, (sum.sec / 3600).toInt())
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
@@ -415,7 +417,7 @@ private fun YearCard(sits: List<Sit>, st: Stats, today: LocalDate) {
                 val k = i + lead
                 val x = (k / 7) * stepPx + (stepPx - dot) / 2
                 val y = (k % 7) * 6.dp.toPx()
-                val lv = History.shade(byDay[d] ?: 0)
+                val lv = shades.level(byDay[d] ?: 0)
                 val col = when { d > today -> future; lv > 0 -> shadeFill[lv]; else -> c.line }
                 drawRoundRect(col, Offset(x, y), Size(dot, dot), CornerRadius(1.5.dp.toPx()))
                 if (d == today) drawRoundRect(c.text, Offset(x - 1.5f, y - 1.5f), Size(dot + 3f, dot + 3f), CornerRadius(2.dp.toPx()), style = Stroke(1.dp.toPx()))
