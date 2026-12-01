@@ -33,6 +33,11 @@ class Store(context: Context) {
         get() = TimerButtons.decode(p.getString("buttons", null))
         set(v) { p.edit().putString("buttons", TimerButtons.encode(v.sorted())).apply() }
 
+    /** The moment of the last Delete all history, for sync (design 6); 0 = never. */
+    var resetAt: Long
+        get() = p.getLong("resetAt", 0)
+        set(v) { p.edit().putLong("resetAt", v).apply() }
+
     /** The phone's boot count: tells a phone restart apart from Android closing Ana. */
     fun bootCount(): Int = try { Settings.Global.getInt(resolver, Settings.Global.BOOT_COUNT) } catch (_: Exception) { -1 }
 

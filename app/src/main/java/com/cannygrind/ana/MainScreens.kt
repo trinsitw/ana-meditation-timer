@@ -109,7 +109,7 @@ fun TimerScreen(streak: Int, openStats: () -> Unit, openSettings: () -> Unit) {
                             contentDescription = label
                             customActions = listOf(CustomAccessibilityAction(editLabel) { editing = i; true })
                         }, contentAlignment = Alignment.Center) {
-                        T("$v", 54.sp, if (sel) c.goldText else c.text, FontWeight.Light)
+                        T("$v", capped(54f, 64f), if (sel) c.goldText else c.text, FontWeight.Light)
                     }
                 }
             }
@@ -191,9 +191,12 @@ private fun Banner(title: String, body: String, button: String, onClick: () -> U
     }
 }
 
-/** Stage 1 Settings: the Alert card and the Countdown card; the rest arrives in Stage 4. Test tools in test builds. */
+/**
+ * Settings (design 3.8): Alert, Countdown, Google Drive, Reset timer buttons, Manual, FAQ, About, Delete all history.
+ * Test tools in test builds.
+ */
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(sits: List<com.cannygrind.ana.core.Sit>, onBack: () -> Unit, open: (String) -> Unit) {
     val c = LocalAnaColors.current
     val ctx = LocalContext.current
     var set by remember { mutableStateOf(Engine.store.soundSet) }
@@ -217,15 +220,17 @@ fun SettingsScreen(onBack: () -> Unit) {
                             .semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Icon(ic, 26.dp, if (on) c.gold else c.muted) }
                     }
             }
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.ground).clickable { Alerts.showVolumeSlider(ctx) }
-                .heightIn(min = 48.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.alarm, 20.dp, c.muted); Spacer(Modifier.width(12.dp))
-                T(stringResource(R.string.alarm_volume), 15.sp, modifier = Modifier.weight(1f))
+            // The value drops under the label when they no longer fit side by side (design 3b).
+            RowOrColumn(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.ground).clickable { Alerts.showVolumeSlider(ctx) }
+                .heightIn(min = 48.dp).padding(12.dp), gap = 4.dp, equal = false) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.alarm, 20.dp, c.muted); Spacer(Modifier.width(12.dp)); T(stringResource(R.string.alarm_volume), 15.sp)
+                }
                 T("${vol.first * 100 / vol.second.coerceAtLeast(1)}% ›", 15.sp, c.muted)
             }
         }
         Column(Modifier.cardBox(c.card, c.line, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row { T(stringResource(R.string.countdown), modifier = Modifier.weight(1f)); T(stringResource(R.string.sec), 14.sp, c.muted) }
+            RowOrColumn(gap = 2.dp, equal = false) { T(stringResource(R.string.countdown)); T(stringResource(R.string.sec), 14.sp, c.muted) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5, 10, 15, 20).forEach { s ->
                     val on = cd == s
@@ -235,10 +240,18 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().height(52.dp).cardBox(c.card, c.line, 18.dp).clickable { Engine.store.buttons = TimerButtons.DEFAULTS }
-            .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.reset, 20.dp, c.muted); Spacer(Modifier.width(12.dp))
-            T(stringResource(R.string.reset_buttons), 16.sp, modifier = Modifier.weight(1f))
+        DriveCard()
+        SettingsRow(Icons.reset, stringResource(R.string.reset_buttons), arrow = false) { Engine.store.buttons = TimerButtons.DEFAULTS }
+        SettingsRow(Icons.book, stringResource(R.string.manual)) { open("manual") }
+        SettingsRow(Icons.question, stringResource(R.string.faq)) { open("faq") }
+        SettingsRow(Icons.info, stringResource(R.string.about)) { open("about") }
+        var deleting by remember { mutableStateOf(false) }
+        SettingsRow(Icons.bin, stringResource(R.string.delete_all), Red, arrow = false) { deleting = true }
+        if (deleting) {
+            val st = remember(sits) { com.cannygrind.ana.core.Stats(sits) }
+            DeleteAllSheet(sits.size, st.totalSec / 3600, st.streak(java.time.LocalDate.now()), { deleting = false }) {
+                Engine.deleteAll(); deleting = false
+            }
         }
         if (BuildConfig.TEST_TOOLS) {
             Column(Modifier.cardBox(c.ground, Orange, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

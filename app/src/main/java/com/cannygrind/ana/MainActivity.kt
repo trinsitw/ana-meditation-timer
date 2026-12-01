@@ -21,6 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.widthIn
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cannygrind.ana.core.Days
 import com.cannygrind.ana.core.SitState
@@ -59,7 +63,9 @@ class MainActivity : ComponentActivity() {
                         else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                     enableEdgeToEdge(style, style)
                 }
-                Box(Modifier.fillMaxSize().background(if (sitScreen) Night.deep else c.ground).safeDrawingPadding()) {
+                // Tablets and unfolded phones: the phone layout in a centred column of at most 480 dp (design 3, X-08).
+                Box(Modifier.fillMaxSize().background(if (sitScreen) Night.deep else c.ground).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+                  Box(Modifier.widthIn(max = 480.dp).fillMaxSize()) {
                     when (val s = state) {
                         is SitState.Countdown -> CountdownScreen(s)
                         is SitState.Sitting -> SittingScreen(s) { setDim(it) }
@@ -74,7 +80,13 @@ class MainActivity : ComponentActivity() {
                         SitState.Idle -> {
                             if (screen != "timer") BackHandler { screen = "timer" }
                             when (screen) {
-                                "settings" -> SettingsScreen { screen = "timer" }
+                                "settings" -> SettingsScreen(all, onBack = { screen = "timer" }) { screen = it }
+                                "manual", "faq" -> {
+                                    BackHandler { screen = "settings" }
+                                    HelpScreen(screen, stringResource(if (screen == "manual") R.string.manual else R.string.faq)) { screen = "settings" }
+                                }
+                                "about" -> { BackHandler { screen = "settings" }; AboutScreen({ screen = "settings" }) { screen = "licenses" } }
+                                "licenses" -> { BackHandler { screen = "about" }; LicensesScreen { screen = "about" } }
                                 "stats" -> StatsScreen(all, onBack = { screen = "timer" },
                                     openHistory = { screen = "history" }, openDay = { screen = "day:$it" })
                                 "history" -> {
@@ -89,6 +101,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                  }
                 }
             }
         }

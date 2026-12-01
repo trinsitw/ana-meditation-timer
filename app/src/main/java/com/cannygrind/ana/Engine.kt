@@ -75,6 +75,12 @@ object Engine {
     fun resume() { set(machine().resume(_state.value, now())); beginRunning() }
     fun endEarly() { set(machine().endEarly(_state.value, now(), UUID.randomUUID().toString())); stopRunning() }
 
+    /** Delete all history (SE-03): every sit, here; settings are kept. */
+    fun deleteAll(onDone: () -> Unit = {}) {
+        store.resetAt = System.currentTimeMillis()
+        io.launch { db.sits().deleteAll(); onDone() }
+    }
+
     /** Hold the bin 2 s in History (H-03): gone everywhere, with a marker for sync. */
     fun deleteSit(id: String) { io.launch { db.sits().delete(id, System.currentTimeMillis()) } }
 

@@ -1,6 +1,20 @@
 package com.cannygrind.ana
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.unit.Constraints
+import com.cannygrind.ana.core.ConfirmGate
+import kotlinx.coroutines.delay
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -76,34 +90,15 @@ fun Modifier.cardBox(fill: Color, stroke: Color, radius: Dp = 18.dp) =
 
 /**
  * Acts only after being held for [millis]; a ring fills while held, letting go early does nothing and a short tap only
- * flashes the ring (design 3.4, 3.5).
+ * flashes the ring (design 3.4, 3.5). With TalkBack or Switch Access, the accessibility click is a two-step confirm
+ * (design 3c): the first fills half the ring and says [confirmHint], a second within 5 s acts, else it says Cancelled.
  */
 @Composable
 fun HoldButton(millis: Int, onDone: () -> Unit, label: String, modifier: Modifier = Modifier, color: Color = Red,
-               border: Color = Night.line, size: Dp = 72.dp, content: @Composable () -> Unit) {
+               border: Color = Night.line, size: Dp = 72.dp, confirmHint: String = "", content: @Composable () -> Unit) {
     val progress = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    Box(
-        modifier.size(size).clip(CircleShape).border(1.5.dp, border, CircleShape)
-            .semantics { contentDescription = label }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown()
-                    val job = scope.launch {
-                        progress.snapTo(0f)
-                        progress.animateTo(1f, tween(millis, easing = LinearEasing))
-                        onDone()
-                        progress.snapTo(0f)
-                    }
-                    waitForUpOrCancellation()
-                    if (job.isActive) {
-                        job.cancel()
-                        scope.launch { progress.snapTo(0.25f); progress.animateTo(0f, tween(300)) }
-                    }
-                }
-            },
-        contentAlignment = Alignment.Center
-    ) {
+    Box(modifier.size(size).clip(CircleShape).border(1.5.dp, border, CircleShape).holdToAct(millis, progress, label, confirmHint, onDone),
+        contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             if (progress.value > 0f) {
                 drawCircle(color.copy(alpha = 0.18f))
@@ -112,6 +107,85 @@ fun HoldButton(millis: Int, onDone: () -> Unit, label: String, modifier: Modifie
             }
         }
         content()
+    }
+}
+
+/** The hold of [HoldButton] and of Delete all's wide button: touch holds; accessibility clicks confirm in two steps. */
+@Composable
+fun Modifier.holdToAct(millis: Int, progress: Animatable<Float, *>, label: String, confirmHint: String, onDone: () -> Unit): Modifier {
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    val gate = remember { ConfirmGate(5000) }
+    val expiry = remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val cancelled = stringResource(R.string.cancelled)
+    val done by rememberUpdatedState(onDone)
+    return this.semantics {
+        contentDescription = label
+        role = Role.Button
+        onClick {
+            when (gate.activate(SystemClock.uptimeMillis())) {
+                ConfirmGate.Result.Armed -> {
+                    scope.launch { progress.snapTo(0.5f) }
+                    if (confirmHint.isNotEmpty()) view.announceForAccessibility(confirmHint)
+                    expiry.value?.cancel()
+                    expiry.value = scope.launch {
+                        delay(5000)
+                        gate.cancel(); progress.snapTo(0f); view.announceForAccessibility(cancelled)
+                    }
+                }
+                ConfirmGate.Result.Act -> { expiry.value?.cancel(); scope.launch { progress.snapTo(0f) }; done() }
+            }
+            true
+        }
+    }.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown()
+            gate.cancel()
+            val job = scope.launch {
+                progress.snapTo(0f)
+                progress.animateTo(1f, tween(millis, easing = LinearEasing))
+                done()
+                progress.snapTo(0f)
+            }
+            waitForUpOrCancellation()
+            if (job.isActive) {
+                job.cancel()
+                scope.launch { progress.snapTo(0.25f); progress.animateTo(0f, tween(300)) }
+            }
+        }
+    }
+}
+
+/** A text size that follows the phone's font size up to [max] sp (design 3b: big numbers grow with a ceiling). */
+@Composable
+fun capped(base: Float, max: Float): TextUnit {
+    val fs = LocalDensity.current.fontScale
+    return (minOf(base * fs, max) / fs).sp
+}
+
+/**
+ * Side by side when everything fits at its natural width, one above the other when it does not (design 3b: change only
+ * what no longer fits, only when it no longer fits). In a row the children share the width equally.
+ */
+@Composable
+fun RowOrColumn(modifier: Modifier = Modifier, gap: Dp = 10.dp, equal: Boolean = true, content: @Composable () -> Unit) {
+    Layout(content, modifier) { ms, c ->
+        val gapPx = gap.roundToPx()
+        val fits = ms.sumOf { it.maxIntrinsicWidth(c.maxHeight) } + gapPx * (ms.size - 1) <= c.maxWidth
+        if (fits && ms.isNotEmpty()) {
+            val each = if (equal) (c.maxWidth - gapPx * (ms.size - 1)) / ms.size else 0
+            val ps = ms.map { m -> if (equal) m.measure(Constraints.fixedWidth(each).copy(maxHeight = c.maxHeight)) else m.measure(c.copy(minWidth = 0)) }
+            val h = ps.maxOf { it.height }
+            layout(c.maxWidth, h) {
+                if (equal) { var x = 0; ps.forEach { it.place(x, 0); x += it.width + gapPx } }
+                else { ps.first().place(0, (h - ps.first().height) / 2); ps.drop(1).forEach { it.place(c.maxWidth - it.width, (h - it.height) / 2) } }
+            }
+        } else {
+            val ps = ms.map { it.measure(c.copy(minWidth = c.maxWidth, minHeight = 0)) }
+            layout(c.maxWidth, ps.sumOf { it.height } + gapPx * (ps.size - 1).coerceAtLeast(0)) {
+                var y = 0; ps.forEach { it.place(0, y); y += it.height + gapPx }
+            }
+        }
     }
 }
 
@@ -173,6 +247,34 @@ object Icons {
     val list: DrawScope.(Color) -> Unit = { c ->
         line(c, 8f to 6f, 20f to 6f); line(c, 8f to 12f, 20f to 12f); line(c, 8f to 18f, 20f to 18f)
         ring(c, 4f, 6f, 1f); ring(c, 4f, 12f, 1f); ring(c, 4f, 18f, 1f)
+    }
+    val cloud: DrawScope.(Color) -> Unit = { c ->
+        val s = size.width / 24f
+        drawPath(Path().apply {
+            moveTo(7f * s, 18f * s); cubicTo(3f * s, 18f * s, 3f * s, 12f * s, 7f * s, 12f * s)
+            cubicTo(7.5f * s, 7f * s, 15f * s, 6f * s, 16.5f * s, 10.5f * s); cubicTo(21f * s, 10.5f * s, 21.5f * s, 18f * s, 17f * s, 18f * s); close()
+        }, c, style = Stroke(1.8f * s, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    }
+    val phone: DrawScope.(Color) -> Unit = { c -> line(c, 7f to 3f, 17f to 3f, 17f to 21f, 7f to 21f, 7f to 3f); line(c, 11f to 18f, 13f to 18f) }
+    val gift: DrawScope.(Color) -> Unit = { c ->
+        line(c, 4f to 9f, 20f to 9f, 20f to 13f, 4f to 13f, 4f to 9f); line(c, 5.5f to 13f, 5.5f to 20f, 18.5f to 20f, 18.5f to 13f)
+        line(c, 12f to 9f, 12f to 20f); line(c, 12f to 9f, 8f to 5f); line(c, 12f to 9f, 16f to 5f)
+    }
+    val lock: DrawScope.(Color) -> Unit = { c ->
+        line(c, 5f to 11f, 19f to 11f, 19f to 20f, 5f to 20f, 5f to 11f)
+        val s = size.width / 24f
+        drawArc(c, 180f, 180f, false, topLeft = Offset(8f * s, 4f * s), size = Size(8f * s, 8f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        line(c, 8f to 8f, 8f to 11f); line(c, 16f to 8f, 16f to 11f)
+    }
+    val code: DrawScope.(Color) -> Unit = { c -> line(c, 9f to 7f, 4f to 12f, 9f to 17f); line(c, 15f to 7f, 20f to 12f, 15f to 17f) }
+    val book: DrawScope.(Color) -> Unit = { c ->
+        line(c, 12f to 6f, 12f to 20f); line(c, 12f to 6f, 4f to 5f, 4f to 18f, 12f to 20f); line(c, 12f to 6f, 20f to 5f, 20f to 18f, 12f to 20f)
+    }
+    val question: DrawScope.(Color) -> Unit = { c ->
+        ring(c, 12f, 12f, 9f)
+        val s = size.width / 24f
+        drawArc(c, 180f, 250f, false, topLeft = Offset(9f * s, 6.5f * s), size = Size(6f * s, 6f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        line(c, 12f to 12.5f, 12f to 14f); line(c, 12f to 17f, 12.01f to 17f)
     }
     val close: DrawScope.(Color) -> Unit = { c -> line(c, 6f to 6f, 18f to 18f); line(c, 18f to 6f, 6f to 18f) }
     val check: DrawScope.(Color) -> Unit = { c -> line(c, 4f to 12f, 9f to 17f, 20f to 6f) }

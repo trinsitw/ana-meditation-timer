@@ -86,6 +86,13 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - Settings (alert, countdown, reset buttons, Manual, FAQ, About, Delete all history, the Drive card's static states).
 - Large text up to 200 %, TalkBack two-step confirm and spoken summaries, tablets, light theme, splash.
 - Done when: SE and X pass; X-02, X-03 and the TalkBack walk-through pass on a phone.
+- **Status (1 Dec 2026): built, version 0.4.0.** Settings complete (Drive card in its Not connected state, Connect comes in
+  Stage 5; Reset timer buttons; Manual and FAQ read from docs/help; About; Open-source licenses; Delete all history with
+  its 2-second hold). TalkBack: the two-step confirm on every hold button, the spoken phrases on Countdown, Paused,
+  Complete and Sitting's time, one summary per chart. Large text: big numbers capped, Complete's and Stats' tiles stack,
+  chart labels thin out, the dial keeps 0 6 12 18, History and Records rows wrap; checked in Thai at 200 % by picture.
+  Tablets: the phone layout in a centred column of at most 480 dp. Tests: SE-02, SE-03, SE-05, SE-06, X-04, X-07 and the
+  core rules (two-step, help reader, spoken summaries). Waiting for the owner's phones (X-02, X-03, TalkBack).
 
 ## Stage 5 · Google Drive sync (group Y)
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -149,6 +150,7 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SitRow(s: Sit, minLabel: String, onDelete: (String) -> Unit) {
     val c = LocalAnaColors.current
@@ -156,13 +158,18 @@ private fun SitRow(s: Sit, minLabel: String, onDelete: (String) -> Unit) {
     val time = History.time(s)
     val said = "$time, $actual${planned?.let { " / $it" } ?: ""} $minLabel"
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).clearAndSetSemantics { contentDescription = said }, verticalAlignment = Alignment.Bottom) {
-            T(time, 16.sp, c.muted, modifier = Modifier.width(64.dp))
-            T("$actual", 18.sp, c.text, FontWeight.Medium)
-            if (planned != null) T(" / $planned", 14.sp, c.muted)
-            T(" $minLabel", 14.sp, c.muted)
+        // At large text the minutes move under the time; the bin stays at the end (design 3b).
+        androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f).clearAndSetSemantics { contentDescription = said },
+            itemVerticalAlignment = Alignment.Bottom) {
+            T(time, 16.sp, c.muted, modifier = Modifier.widthIn(min = 64.dp).padding(end = 8.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                T("$actual", 18.sp, c.text, FontWeight.Medium)
+                if (planned != null) T(" / $planned", 14.sp, c.muted)
+                T(" $minLabel", 14.sp, c.muted)
+            }
         }
-        HoldButton(2000, { onDelete(s.id) }, stringResource(R.string.delete_hold), size = 44.dp, border = Color.Transparent) {
+        HoldButton(2000, { onDelete(s.id) }, stringResource(R.string.delete_hold), size = 44.dp, border = Color.Transparent,
+            confirmHint = stringResource(R.string.again_delete)) {
             Icon(Icons.bin, 18.dp, Night.dim)
         }
     }

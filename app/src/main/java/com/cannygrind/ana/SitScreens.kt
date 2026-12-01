@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +40,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -84,13 +87,16 @@ val DIAL = 280.dp
 fun CountdownScreen(s: SitState.Countdown) {
     val now = rememberNow()
     val left = (s.endsAtMono - now).coerceAtLeast(0)
+    val said = stringResource(R.string.say_countdown, s.totalSec)
+    val view = LocalView.current
+    LaunchedEffect(Unit) { view.announceForAccessibility(said) }   // once on arrival (design 3c)
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(1f, 1.12f, infiniteRepeatable(tween(1000), RepeatMode.Restart), label = "p")
     Column(Modifier.fillMaxSize().background(Night.ground).padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Dial(left / (s.totalSec * 1000f), Night.gold, Night.ringTrack, 4.dp, s.plannedSec, Night.muted, behind = {
                 Box(Modifier.fillMaxSize().graphicsLayer { scaleX = pulse; scaleY = pulse; alpha = ((1.12f - pulse) * 4f).coerceIn(0f, 1f) }
                     .border(2.dp, Night.gold, CircleShape))
-            }) { T("${(left + 999) / 1000}", 120.sp, Night.text, FontWeight.Light) }
+            }) { T("${(left + 999) / 1000}", capped(120f, 120f), Night.text, FontWeight.Light, Modifier.clearAndSetSemantics { }) }
         }
         val cancel = stringResource(R.string.cancel)
         Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
@@ -117,13 +123,15 @@ fun SittingScreen(s: SitState.Sitting, setDim: (Boolean) -> Unit) {
         .pointerInput(Unit) { detectTapGestures { brightUntil = SystemClock.elapsedRealtime() + 10_000 } }
         .padding(top = 24.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Test builds only (L-07): close Ana the way Android does, in the middle of a real sit.
-        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.CenterEnd) {
+        Box(Modifier.fillMaxWidth().height(48.dp).wrapContentHeight(unbounded = true), contentAlignment = Alignment.CenterEnd) {
             if (BuildConfig.TEST_TOOLS) T(stringResource(R.string.simulate_close), 13.sp, Orange,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { Engine.simulateAndroidClosingAna() }.padding(12.dp))
         }
         Box(Modifier.weight(1f).offset { drift }, contentAlignment = Alignment.Center) {
             Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 2.dp, s.plannedSec, Night.sitText) {
-                T(clock(left), 64.sp, Night.dim, FontWeight.Light)
+                val sec = ((left + 999) / 1000).coerceAtLeast(0)
+                val said = stringResource(R.string.say_left, (sec / 60).toInt(), (sec % 60).toInt(), s.plannedSec / 60)
+                T(clock(left), capped(64f, 80f), Night.dim, FontWeight.Light, Modifier.clearAndSetSemantics { contentDescription = said })
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
@@ -132,7 +140,7 @@ fun SittingScreen(s: SitState.Sitting, setDim: (Boolean) -> Unit) {
                 .semantics { contentDescription = pause }, contentAlignment = Alignment.Center) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { repeat(2) { Box(Modifier.size(5.dp, 18.dp).background(Night.sitText, RoundedCornerShape(1.dp))) } }
             }
-            HoldButton(1000, { Engine.endEarly() }, stringResource(R.string.end_hold), color = Night.muted) {
+            HoldButton(1000, { Engine.endEarly() }, stringResource(R.string.end_hold), color = Night.muted, confirmHint = stringResource(R.string.again_end)) {
                 Box(Modifier.size(14.dp).background(Night.sitText, RoundedCornerShape(2.dp)))
             }
         }
@@ -144,10 +152,13 @@ fun SittingScreen(s: SitState.Sitting, setDim: (Boolean) -> Unit) {
 fun PausedScreen(s: SitState.Paused) {
     val a by rememberInfiniteTransition(label = "fade").animateFloat(1f, 0.3f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "a")
     val left = s.plannedSec * 1000L - s.elapsedMs
+    val said = stringResource(R.string.say_paused, (left / 60_000).toInt())
+    val view = LocalView.current
+    LaunchedEffect(Unit) { view.announceForAccessibility(said) }
     Column(Modifier.fillMaxSize().background(Night.deep).padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 2.dp, s.plannedSec, Night.sitText) {
-                T(clock(left), 64.sp, Night.dim, FontWeight.Light, Modifier.graphicsLayer { alpha = a })
+                T(clock(left), capped(64f, 80f), Night.dim, FontWeight.Light, Modifier.graphicsLayer { alpha = a })
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
@@ -159,7 +170,7 @@ fun PausedScreen(s: SitState.Paused) {
                     drawPath(Path().apply { moveTo(8 * k, 5 * k); lineTo(19.5f * k, 12 * k); lineTo(8 * k, 19 * k); close() }, Color(0xFF15120B))
                 }
             }
-            HoldButton(1000, { Engine.endEarly() }, stringResource(R.string.end_hold), color = Night.muted) {
+            HoldButton(1000, { Engine.endEarly() }, stringResource(R.string.end_hold), color = Night.muted, confirmHint = stringResource(R.string.again_end)) {
                 Box(Modifier.size(14.dp).background(Night.sitText, RoundedCornerShape(2.dp)))
             }
         }
@@ -172,6 +183,9 @@ fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, to
     val c = LocalAnaColors.current
     val early = s.sit.actualSec < s.sit.plannedSec
     val delta = "(+${com.cannygrind.ana.core.Tiles.minutesAdded(s.sit.actualSec)} ${stringResource(R.string.min)})"
+    val said = stringResource(R.string.say_complete, s.sit.actualSec / 60)
+    val view = LocalView.current
+    LaunchedEffect(s.sit.id) { view.announceForAccessibility(said) }
     Column(Modifier.fillMaxSize().background(c.ground).padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -180,19 +194,25 @@ fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, to
                 Icon(Icons.check, 30.dp, c.gold)
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                T("${s.sit.actualSec / 60}", 120.sp, c.text, FontWeight.Light)
+                T("${s.sit.actualSec / 60}", capped(120f, 120f), c.text, FontWeight.Light)
                 if (early) T(" / ${s.sit.plannedSec / 60}", 32.sp, c.muted, modifier = Modifier.padding(bottom = 22.dp))
                 T(" ${stringResource(R.string.min)}", 22.sp, c.muted, modifier = Modifier.padding(bottom = 22.dp))
             }
             if (s.dndSilenced) T("⊖  " + stringResource(R.string.dnd_silenced), 14.sp, Orange)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tile(Modifier.weight(1f), Icons.flame, c.gold, "$streakAfter", if (streakAfter > streakBefore) "(+${streakAfter - streakBefore})" else "",
+            val streakSaid = stringResource(R.string.say_streak, streakAfter, streakAfter - streakBefore)
+            val hoursSaid = stringResource(R.string.say_hours, com.cannygrind.ana.core.Tiles.hours(totalSecBefore + s.sit.actualSec).toInt(),
+                com.cannygrind.ana.core.Tiles.minutesAdded(s.sit.actualSec))
+            // The tiles stack when they no longer fit side by side (design 3b).
+            RowOrColumn(Modifier.fillMaxWidth(), gap = 12.dp) {
+                Tile(Modifier.clearAndSetSemantics { contentDescription = streakSaid }, Icons.flame, c.gold, "$streakAfter", if (streakAfter > streakBefore) "(+${streakAfter - streakBefore})" else "",
                     stringResource(R.string.day_streak))
-                Tile(Modifier.weight(1f), Icons.alarm, c.muted, "${com.cannygrind.ana.core.Tiles.hours(totalSecBefore + s.sit.actualSec)}", delta, stringResource(R.string.total_hours))
+                Tile(Modifier.clearAndSetSemantics { contentDescription = hoursSaid }, Icons.alarm, c.muted, "${com.cannygrind.ana.core.Tiles.hours(totalSecBefore + s.sit.actualSec)}", delta, stringResource(R.string.total_hours))
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HoldButton(2000, { Engine.discard() }, stringResource(R.string.discard_hold), border = c.line) { Icon(Icons.bin, 24.dp, c.muted) }
+            HoldButton(2000, { Engine.discard() }, stringResource(R.string.discard_hold), border = c.line, confirmHint = stringResource(R.string.again_discard)) {
+                Icon(Icons.bin, 24.dp, c.muted)
+            }
             Box(Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(20.dp)).background(c.gold).clickable { Engine.save() },
                 contentAlignment = Alignment.Center) {
                 T(stringResource(R.string.save), 20.sp, Color(0xFF15120B), FontWeight.Medium)

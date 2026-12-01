@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,13 +113,13 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
         // 1. Tiles
         val best = st.bestStreak()?.days ?: 0
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(Modifier.weight(1f), Icons.flame, c.gold, "${st.streak(today)}", "", stringResource(R.string.day_streak))
-                StatTile(Modifier.weight(1f), Icons.alarm, c.muted, "${Tiles.hours(st.totalSec)}", "", stringResource(R.string.total_hours))
+            RowOrColumn {
+                StatTile(Modifier, Icons.flame, c.gold, "${st.streak(today)}", "", stringResource(R.string.day_streak))
+                StatTile(Modifier, Icons.alarm, c.muted, "${Tiles.hours(st.totalSec)}", "", stringResource(R.string.total_hours))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(Modifier.weight(1f), Icons.avg, c.muted, "${st.perDay28(today)}", min, stringResource(R.string.per_day_28))
-                StatTile(Modifier.weight(1f), Icons.cup, c.muted, "$best", daysW, stringResource(R.string.best_streak))
+            RowOrColumn {
+                StatTile(Modifier, Icons.avg, c.muted, "${st.perDay28(today)}", min, stringResource(R.string.per_day_28))
+                StatTile(Modifier, Icons.cup, c.muted, "$best", daysW, stringResource(R.string.best_streak))
             }
         }
 
@@ -141,7 +143,9 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
 
         // 3. Last 12 weeks
         val weeks = remember(st, today) { st.last12Weeks(today) }
-        Card(stringResource(R.string.weeks_title), h) {
+        val wh = weeks.map { (it.second / 3600).toInt() }
+        val weeksSaid = stringResource(R.string.say_weeks, wh.min(), wh.max(), wh.last())
+        Card(stringResource(R.string.weeks_title), h, weeksSaid) {
             Bars(weeks.map { (it.second / 3600.0) }, weeks.map { "%.1f".format(Locale.ROOT, it.second / 3600.0).removeSuffix(".0") },
                 weeks.mapIndexed { i, (d, _) -> if (i == 0 || weeks[i - 1].first.month != d.month) shortMonth(YearMonth.from(d), l) else "${d.dayOfMonth}" })
         }
@@ -153,11 +157,11 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
         TimeSatCard(st, today, h, min)
 
         // 6. When you sit
-        Card(stringResource(R.string.when_title)) { WhenDial(st.byHour()) }
+        Card(stringResource(R.string.when_title), said = whenSaid(st.byHour())) { WhenDial(st.byHour()) }
 
         // 7. How long you sit
         val lengths = remember(st) { st.lengths() }
-        Card(stringResource(R.string.length_title), stringResource(R.string.sits_unit)) { LengthBars(lengths) }
+        Card(stringResource(R.string.length_title), stringResource(R.string.sits_unit), lengthSaid(lengths)) { LengthBars(lengths) }
 
         // 8. Records
         st.records()?.let { r ->
@@ -187,7 +191,7 @@ private fun StatTile(modifier: Modifier, icon: DrawScope.(Color) -> Unit, iconCo
 }
 
 @Composable
-private fun Card(title: String, unit: String = "", content: @Composable () -> Unit) {
+private fun Card(title: String, unit: String = "", said: String = "", content: @Composable () -> Unit) {
     val c = LocalAnaColors.current
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -195,8 +199,38 @@ private fun Card(title: String, unit: String = "", content: @Composable () -> Un
             T(title, 15.sp, modifier = Modifier.weight(1f))
             if (unit.isNotEmpty()) T(unit, 12.sp, c.muted)
         }
-        content()
+        // A chart is read as one short summary (design 3c); its drawing and labels are not read one by one.
+        if (said.isEmpty()) content() else Column(Modifier.clearAndSetSemantics { contentDescription = said }, verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
+}
+
+@Composable
+private fun whenSaid(byHour: IntArray): String {
+    val hs = com.cannygrind.ana.core.Speech.busiestHours(byHour)
+    fun span(h: Int) = "%02d:00–%02d:00".format(h, (h + 1) % 24)
+    return when (hs.size) {
+        0 -> stringResource(R.string.no_sits)
+        1 -> stringResource(R.string.say_when_one, span(hs[0]))
+        else -> stringResource(R.string.say_when_two, span(hs[0]), span(hs[1]))
+    }
+}
+
+@Composable
+private fun lengthSaid(bars: List<Stats.Bar>): String {
+    val t = com.cannygrind.ana.core.Speech.topBars(bars)
+    return when (t.size) {
+        0 -> stringResource(R.string.no_sits)
+        1 -> stringResource(R.string.say_len_one, t[0].from, t[0].to, t[0].count)
+        else -> stringResource(R.string.say_len_two, t[0].from, t[0].to, t[0].count, t[1].from, t[1].to, t[1].count)
+    }
+}
+
+/** How many labels to skip so that labels of [chars] letters at [sp] fit in slots [slot] wide: 1 = every label. */
+@Composable
+fun labelStep(chars: Int, sp: Float, slot: Dp): Int {
+    val fs = LocalDensity.current.fontScale
+    val need = chars * sp * 0.62f * fs + 4f
+    return kotlin.math.ceil(need / slot.value).toInt().coerceAtLeast(1)
 }
 
 /** ‹ title / summary › with faded arrows at the ends (ST-04). */
@@ -227,28 +261,30 @@ private fun MonthCard(sits: List<Sit>, st: Stats, today: LocalDate, openDay: (Lo
     val m = YearMonth.parse(month)
     val sum = st.month(m, today)
     val byDay = remember(sits) { History.minutesByDay(sits) }
+    // Date circles grow with the text, from 32 to at most 42 dp (design 3b).
+    val dayCircle = (32f * LocalDensity.current.fontScale).coerceIn(32f, 42f).dp
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Browse(monthLabel(m, l), stringResource(R.string.summary_days, sum.daysSat, sum.ofDays, Stats.hm(sum.sec, stringResource(R.string.h), stringResource(R.string.min))),
             m > first, m < now, stringResource(R.string.prev_month), stringResource(R.string.next_month),
             { month = m.minusMonths(1).toString() }, { month = m.plusMonths(1).toString() })
         val weekdays = (1..7).map { java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.NARROW, l) }
-        Row(Modifier.fillMaxWidth()) { weekdays.forEach { Box(Modifier.weight(1f).height(18.dp), contentAlignment = Alignment.Center) { T(it, 11.sp, c.muted) } } }
+        Row(Modifier.fillMaxWidth()) { weekdays.forEach { Box(Modifier.weight(1f).heightIn(min = 18.dp), contentAlignment = Alignment.Center) { T(it, 11.sp, c.muted) } } }
         History.monthCells(m).chunked(7).forEach { week ->
             Row(Modifier.fillMaxWidth()) {
                 (0 until 7).forEach { i ->
                     val d = week.getOrNull(i)
-                    Box(Modifier.weight(1f).height(36.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).height(dayCircle + 4.dp), contentAlignment = Alignment.Center) {
                         if (d != null) {
                             val mins = byDay[d] ?: 0
                             val lv = History.shade(mins)
                             val said = if (mins > 0) stringResource(R.string.day_minutes, dayMonth(d, l), mins) else stringResource(R.string.day_no_sit, dayMonth(d, l))
-                            var mod = Modifier.size(32.dp)
+                            var mod = Modifier.size(dayCircle)
                             if (d == today) mod = mod.border(1.5.dp, c.text, CircleShape).padding(3.dp)
                             mod = mod.clip(CircleShape)
                             if (lv > 0) mod = mod.background(shadeFill[lv]).clickable { openDay(d) }
                             Box(mod.semantics { contentDescription = said }, contentAlignment = Alignment.Center) {
-                                T("${d.dayOfMonth}", 12.sp, when { lv > 0 -> shadeInk[lv]; d > today -> c.line; else -> c.muted },
+                                T("${d.dayOfMonth}", capped(12f, 24f), when { lv > 0 -> shadeInk[lv]; d > today -> c.line; else -> c.muted },
                                     if (lv > 0) FontWeight.Medium else FontWeight.Normal)
                             }
                         }
@@ -269,16 +305,25 @@ private fun MonthCard(sits: List<Sit>, st: Stats, today: LocalDate, openDay: (Lo
 private fun Bars(values: List<Double>, tops: List<String>, labels: List<String>) {
     val c = LocalAnaColors.current
     val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    val topsFit = labelStep(tops.maxOf { it.length }, 10f, 24.dp) == 1
     Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
         values.forEachIndexed { i, v ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                T(tops[i], 10.sp, c.muted)
+                if (topsFit) T(tops[i], 10.sp, c.muted)
                 Box(Modifier.fillMaxWidth().height((80 * v / max).coerceAtLeast(2.0).dp).clip(RoundedCornerShape(5.dp)).background(BarGold))
             }
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        labels.forEach { Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { T(it, 10.sp, c.muted) } }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val slot = (maxWidth + 6.dp) / labels.size
+        val step = labelStep(labels.maxOf { it.length }, 10f, slot)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            labels.forEachIndexed { i, l ->
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (i % step == 0) T(l, 10.sp, c.muted, modifier = Modifier.wrapContentWidth(unbounded = true))
+                }
+            }
+        }
     }
 }
 
@@ -290,11 +335,13 @@ private fun Bars(values: List<Double>, tops: List<String>, labels: List<String>)
 fun LengthBars(bars: List<Stats.Bar>) {
     val c = LocalAnaColors.current
     val max = bars.maxOf { it.count }.coerceAtLeast(1)
+    // At large text the counts above are dropped and every other number under the ruler stays (design 3b).
+    val countsFit = labelStep(bars.maxOf { "${it.count}".length }, 10f, 24.dp) == 1
     Column {
         Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
             bars.forEach { b ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    T(if (b.count > 0) "${b.count}" else "", 10.sp, c.muted)
+                    if (countsFit) T(if (b.count > 0) "${b.count}" else "", 10.sp, c.muted)
                     Box(Modifier.fillMaxWidth().height((80f * b.count / max).coerceAtLeast(2f).dp).clip(RoundedCornerShape(5.dp)).background(BarGold))
                 }
             }
@@ -311,10 +358,13 @@ fun LengthBars(bars: List<Stats.Bar>) {
                 drawLine(c.muted, Offset(x, 0f), Offset(x, size.height), w)
             }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth().height(14.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 14.dp)) {
             val slot = (maxWidth + 6.dp) / n
             val values = listOf(0) + bars.map { it.to }
+            val every = labelStep(3, 9f, slot)
             values.forEachIndexed { i, v ->
+                // The last number always shows; the one before it goes when they would touch.
+                if ((i % every != 0 && i != values.lastIndex) || (every > 1 && i == values.lastIndex - 1)) return@forEachIndexed
                 when (i) {
                     0 -> T("$v", 9.sp, c.muted)
                     values.lastIndex -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { T("$v", 9.sp, c.muted) }
@@ -347,8 +397,10 @@ private fun YearCard(sits: List<Sit>, st: Stats, today: LocalDate) {
         val cols = (lead + n + 6) / 7
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val step = maxWidth / cols
-            Box(Modifier.fillMaxWidth().height(12.dp)) {
-                (1..12 step 2).forEach { mo ->
+            Box(Modifier.fillMaxWidth().heightIn(min = 12.dp)) {
+                // Every other month; every third once the names no longer fit (design 3b).
+                val every = if (labelStep(4, 10f, step * 8.6f) > 1) 3 else 2
+                (1..12 step every).forEach { mo ->
                     val d0 = LocalDate.of(year, mo, 1).dayOfYear - 1
                     T(shortMonth(YearMonth.of(year, mo), l), 10.sp, c.muted, modifier = Modifier.offset(x = step * ((d0 + lead) / 7)))
                 }
@@ -380,10 +432,10 @@ private fun TimeSatCard(st: Stats, today: LocalDate, h: String, min: String) {
     var sel by remember { mutableStateOf<Int?>(null) }
     val i = sel ?: pts.lastIndex
     val (date, sec) = pts[i]
-    Card(stringResource(R.string.time_title)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            T(dateLabel(date, l), 13.sp, c.muted, modifier = Modifier.weight(1f))
-            T("${sec / 3600}", 24.sp); T(" $h ", 13.sp, c.muted); T("${sec % 3600 / 60}", 24.sp); T(" $min", 13.sp, c.muted)
+    Card(stringResource(R.string.time_title), said = stringResource(R.string.say_time, (pts.last().second / 3600).toInt(), dateLabel(pts.first().first, l))) {
+        RowOrColumn(gap = 2.dp, equal = false) {
+            T(dateLabel(date, l), 13.sp, c.muted)
+            Row(verticalAlignment = Alignment.Bottom) { T("${sec / 3600}", 24.sp); T(" $h ", 13.sp, c.muted); T("${sec % 3600 / 60}", 24.sp); T(" $min", 13.sp, c.muted) }
         }
         val maxSec = pts.last().second.coerceAtLeast(1)
         val endPad = with(LocalDensity.current) { 8.dp.toPx() }
@@ -409,7 +461,7 @@ private fun TimeSatCard(st: Stats, today: LocalDate, h: String, min: String) {
             drawCircle(c.text, 4.5.dp.toPx(), Offset(sx, sy), style = Stroke(2.dp.toPx()))
         }
         // Labels under their real dates: months while the history is up to about 14 months, then years at 1 January.
-        BoxWithConstraints(Modifier.fillMaxWidth().height(14.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 14.dp)) {
             val w = maxWidth - 8.dp
             val first = pts.first().first
             val n = pts.lastIndex.coerceAtLeast(1)
@@ -469,6 +521,9 @@ private fun WhenDial(byHour: IntArray) {
         Pair(place(4, 200f, 340f, 72f, 98f, 34f).map { it to 0.7f + r.nextFloat() * 0.35f },
             place(11, 15f, 165f, 62f, 106f, 14f).map { it to 0.9f + r.nextFloat() * 0.7f })
     }
+    val mainSize = capped(11f, 16f)
+    val smallSize = capped(10f, 15f)
+    val crowded = LocalDensity.current.fontScale * 10f > 13f
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(240.dp)) {
             val k = size.width / 240f
@@ -510,9 +565,10 @@ private fun WhenDial(byHour: IntArray) {
                     val len = 6 + 36f * n / hMax
                     drawLine(BarGold, o(120 + cos(a) * 68, 120 + sin(a) * 68), o(120 + cos(a) * (68 + len), 120 + sin(a) * (68 + len)), 7 * k, StrokeCap.Round)
                 }
-                if (hh % 2 == 0) {
-                    val main = hh % 6 == 0
-                    val t = measurer.measure("$hh", TextStyle(fontFamily = Plex, fontSize = if (main) 11.sp else 10.sp, color = if (main) c.muted else Color(0xFF5E636B)))
+                // Even hours; at large text the numbers grow to 16 sp, and the in-between ones go once they would collide.
+                val main = hh % 6 == 0
+                if (hh % 2 == 0 && (main || !crowded)) {
+                    val t = measurer.measure("$hh", TextStyle(fontFamily = Plex, fontSize = if (main) mainSize else smallSize, color = if (main) c.muted else Color(0xFF5E636B)))
                     val rr = if (main) 46f else 43f
                     val center = o(120 + cos(a) * rr, 120 + sin(a) * rr)
                     drawText(t, topLeft = Offset(center.x - t.size.width / 2f, center.y - t.size.height / 2f))
@@ -527,9 +583,9 @@ private fun Record(label: String, whenText: String, value: String) {
     val c = LocalAnaColors.current
     Column {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { T(label, 15.sp); T(whenText, 12.sp, c.muted) }
-            T(value, 18.sp)
+        RowOrColumn(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 10.dp), gap = 4.dp, equal = false) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { T(label, 15.sp); T(whenText, 12.sp, c.muted) }
+            Box(contentAlignment = Alignment.CenterEnd) { T(value, 18.sp) }
         }
     }
 }

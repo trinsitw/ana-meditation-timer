@@ -56,6 +56,16 @@ abstract class SitDao {
     @Transaction
     open suspend fun delete(id: String, atMs: Long) { deleteRow(id); mark(DeletedEntity(id, atMs)) }
 
+    @Query("DELETE FROM sits")
+    protected abstract suspend fun deleteAllSits()
+
+    @Query("DELETE FROM deleted")
+    protected abstract suspend fun deleteAllMarkers()
+
+    /** Delete all history (design 3.9): every sit and every marker; sync starts a new logbook from `resetAt` (Stage 5). */
+    @Transaction
+    open suspend fun deleteAll() { deleteAllSits(); deleteAllMarkers() }
+
     @Query("SELECT * FROM sits ORDER BY startWallMs DESC")
     abstract fun all(): Flow<List<SitEntity>>
 
