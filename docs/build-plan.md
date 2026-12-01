@@ -127,6 +127,10 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 ## Stage 7 · Release
 
+- **Status (1 Dec 2026): on hold.** The owner uses version 0.6.0 alone for a while first, to adjust the UI where daily use
+  shows it. Open questions for when Stage 7 starts: the Play Console account and whether closed testing (12 testers,
+  14 days) applies again; a new upload key of Ana's own in GitHub secrets; the Play title and category; the testers.
+
 - Play listing (EN/TH) and screenshots from the real app; Data safety form (nothing collected); privacy policy link.
 - Closed testing is also the chance to try Ana on phones the owner does not have (Xiaomi, Oppo, Vivo, Realme): ask testers to run `spikes/battery-test` and send its report.
 - Play's exact-alarm declaration: Ana is a timer app, so `USE_EXACT_ALARM` should be accepted; if refused, the fallback in
