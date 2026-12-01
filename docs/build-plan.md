@@ -114,8 +114,8 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
   a new sit reaches the other, a delete reaches the other, offline shows `Offline · 1 sits not synced` without
   Disconnect and syncs on its own when the network returns, a timer button change syncs, Disconnect empties the app and
   Connect brings the history back, removed access shows Signed out and Reconnect works, Delete all shows this phone and
-  the Drive account and empties the other device. **Left for Stage 7: the same with the Play build** (its own client from
-  Play's deployment certificate) and the consent screen in production.
+  the Drive account and empties the other device. The Play build passed too (1 Dec 2026); left for Stage 7: the consent
+  screen in production.
 
 ## Stage 6 · Quick Settings tile (group Q)
 
@@ -130,6 +130,9 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - **Status (1 Dec 2026): internal testing started.** The owner chose: Play name `Ana Meditation Timer`, the same Play
   account as Canny Grind, an upload key made in the session (`ana-upload.jks`, sent to the owner, not in the
   repository). The first bundle 0.6.9 (28) is signed with it; `docs/play-console.md` holds the steps and every answer.
+  The owner installed 0.6.9 from the internal testing track and Connect to Google Drive works with the Play build
+  (the second OAuth client `Ana (Play)`, from Play's deployment certificate). **Stage 5 is now complete**, including
+  the Play build check.
 - Earlier, on hold: The owner uses version 0.6.0 alone for a while first, to adjust the UI where daily use
   shows it. Open questions for when Stage 7 starts: the Play Console account and whether closed testing (12 testers,
   14 days) applies again; a new upload key of Ana's own in GitHub secrets; the Play title and category; the testers.
