@@ -62,7 +62,7 @@ class LengthShots {
                     .cardBox(LocalAnaColors.current.card, LocalAnaColors.current.line, 18.dp).padding(16.dp),
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
                     T(androidx.compose.ui.res.stringResource(R.string.length_title), 15.sp)
-                    LengthBars(com.cannygrind.ana.core.Stats(sits).byPlanned())
+                    LengthBars(com.cannygrind.ana.core.Stats(sits).lengths())
                 }
             }
         }

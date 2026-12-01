@@ -85,6 +85,12 @@ for k in range(11, -1, -1):
     weeks.append([s.isoformat(), round(sum(day_sec.get(s + timedelta(days=i), 0) for i in range(7)) / 3600, 4)])
 hours = [0] * 24
 for r in rows: hours[local(r).hour] += 1
+# How long you sit (owner, 1 Dec 2026): minutes actually sat, rounded down, in eleven fixed bars
+EDGES = [5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 240]
+minutes_bars = {str(e): 0 for e in EDGES}
+for r in rows:
+    m = r["actual_sec"] // 60
+    minutes_bars[str(next((e for e in EDGES if m <= e), 240))] += 1
 planned_counts = defaultdict(int)
 for r in rows: planned_counts[r["planned_sec"] // 60] += 1
 year_days = [date(2026, 1, 1) + timedelta(days=i) for i in range((TODAY - date(2026, 1, 1)).days + 1)]
@@ -116,6 +122,7 @@ exp = {
     "year_2026": {"days_sat": sum(1 for dd in year_days if dd in days), "of_days": len(year_days), "hours": sum(day_sec.get(dd, 0) for dd in year_days) // 3600},
     "sits_by_hour": hours,
     "sits_by_planned_minutes": dict(sorted(planned_counts.items())),
+    "minutes_sat_bars": minutes_bars,
     "records": {"longest_sit": {"id": longest["id"], "minutes": longest["actual_sec"] // 60},
                 "best_day": {"date": bd.isoformat(), "minutes": day_sec[bd] // 60},
                 "best_week_monday": {"date": bw[0], "minutes": bw[1] // 60},

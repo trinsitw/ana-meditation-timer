@@ -156,7 +156,7 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
         Card(stringResource(R.string.when_title)) { WhenDial(st.byHour()) }
 
         // 7. How long you sit
-        val lengths = remember(st) { st.byPlanned() }
+        val lengths = remember(st) { st.lengths() }
         Card(stringResource(R.string.length_title), stringResource(R.string.sits_unit)) { LengthBars(lengths) }
 
         // 8. Records

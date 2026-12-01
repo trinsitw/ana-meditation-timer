@@ -66,5 +66,5 @@
     <string name="r_month">Best month</string>
     <string name="r_streak">Longest streak</string>
     <string name="legend">Darker gold means a longer sit</string>
-    <string name="length_note">Planned minutes: each bar counts the sits between its two numbers.</string>
+    <string name="length_note">Minutes sat: each bar counts the sits between its two numbers.</string>
 </resources>

@@ -49,7 +49,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | G-16 | Last 12 weeks | the 12 values in `last_12_weeks_hours`, oldest first, the current week last |
 | G-17 | Year 2026 | `98 of 331 days · 47 h` |
 | G-18 | When you sit | the 24 counts in `sits_by_hour` |
-| G-19 | How long you sit | eleven fixed bars: 5: 0, 10: 23, 15: 39, 20: 37, 25: 1, 30: 16, 45: 16, 60: 0, 90: 0, 120: 1, 240: 0 (by planned value, not minutes sat; 17 counts in 20, 37 in 45) |
+| G-19 | How long you sit | eleven fixed bars by minutes sat: `minutes_sat_bars` in the json (5: 0, 10: 24, 15: 41, 20: 34, 25: 2, 30: 15, 45: 16, 60: 0, 90: 0, 120: 1, 240: 0); a 20-min timer ended at 5 min counts in 5 |
 | G-20 | Records | longest sit 120 min (`edge-longest`, 22 Oct); best day 22 Oct, 140 min; best week from Mon 19 Oct, 358 min; best month October, 924 min; longest streak 31 days |
 | G-21 | First sit | 11 Aug 2026: ‹ on the month calendar and Year stops there |
 

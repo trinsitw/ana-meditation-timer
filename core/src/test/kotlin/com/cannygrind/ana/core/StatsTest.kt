@@ -78,15 +78,18 @@ class StatsTest {
         assertEquals((0 until 24).map { want.getInt(it) }, st.byHour().toList())
     }
 
-    @Test fun `G-19 how long you sit, eleven fixed bars by planned value`() {
-        assertEquals(listOf("5" to 0, "10" to 23, "15" to 39, "20" to 37, "25" to 1, "30" to 16, "45" to 16, "60" to 0, "90" to 0, "120" to 1, "240" to 0),
-            st.byPlanned().map { it.label to it.count })
+    @Test fun `G-19 how long you sit, eleven fixed bars by minutes sat`() {
+        val want = exp.getJSONObject("minutes_sat_bars")
+        assertEquals(Stats.LENGTH_EDGES.map { "$it" to want.getInt("$it") }, st.lengths().map { it.label to it.count })
     }
 
-    @Test fun `G-19 odd values fall into the bar at or above them`() {
-        val odd = listOf(1, 5, 6, 17, 28, 37, 46, 61, 91, 240).mapIndexed { i, m -> Sit("o$i", 0, "UTC", m * 60, m * 60) }
-        assertEquals(listOf(2, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1), Stats(odd).byPlanned().map { it.count })
-        val bars = Stats(emptyList()).byPlanned()
+    @Test fun `G-19 minutes sat, not the timer, and odd values fall into the bar at or above them`() {
+        // A 20-minute timer ended at 5 minutes counts in 5; 20 min 59 s counts in 20.
+        val early = Stats(listOf(Sit("e", 0, "UTC", 1200, 300), Sit("f", 0, "UTC", 1200, 1259))).lengths()
+        assertEquals(1, early[0].count); assertEquals(1, early[3].count)
+        val odd = listOf(1, 5, 6, 17, 28, 37, 46, 61, 91, 240).mapIndexed { i, m -> Sit("o$i", 0, "UTC", 240 * 60, m * 60) }
+        assertEquals(listOf(2, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1), Stats(odd).lengths().map { it.count })
+        val bars = Stats(emptyList()).lengths()
         assertEquals(11, bars.size)
         assertEquals(16 to 20, bars[3].from to bars[3].to)
         assertEquals(121 to 240, bars[10].from to bars[10].to)

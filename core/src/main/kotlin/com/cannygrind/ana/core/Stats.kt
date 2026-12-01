@@ -79,12 +79,13 @@ class Stats(private val sits: List<Sit>) {
     fun byHour(): IntArray = IntArray(24).also { a -> sits.forEach { a[Days.hourOf(it.startWallMs, it.zone)]++ } }
 
     /**
-     * Sits per planned duration in eleven fixed bars (owner, 1 Dec 2026): the default timer values and 240. Each bar holds
-     * the planned minutes above the bar before it, up to its own value: 16–20 in 20, 91–120 in 120, 121–240 in 240.
+     * How long you sit (owner, 1 Dec 2026): sits by the minutes actually sat (rounded down) in eleven fixed bars, the
+     * default timer values and 240. Each bar holds the minutes above the bar before it, up to its own value: 16–20 in 20,
+     * 91–120 in 120, 121–240 in 240. A 20-minute timer ended at 5 minutes counts in 5.
      */
-    fun byPlanned(): List<Bar> {
+    fun lengths(): List<Bar> {
         val n = IntArray(LENGTH_EDGES.size)
-        sits.forEach { s -> n[LENGTH_EDGES.indexOfFirst { s.plannedSec / 60 <= it }.takeIf { it >= 0 } ?: LENGTH_EDGES.lastIndex]++ }
+        sits.forEach { s -> n[LENGTH_EDGES.indexOfFirst { Days.minutes(s.actualSec) <= it }.takeIf { it >= 0 } ?: LENGTH_EDGES.lastIndex]++ }
         return LENGTH_EDGES.mapIndexed { i, e -> Bar("$e", n[i], (LENGTH_EDGES.getOrNull(i - 1) ?: 0) + 1, e) }
     }
 
