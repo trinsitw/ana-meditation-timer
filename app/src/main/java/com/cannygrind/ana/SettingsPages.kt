@@ -104,15 +104,15 @@ fun DriveCard() {
     val (status, statusColor) = when (ui.card) {
         DriveCardState.NotConnected -> stringResource(R.string.only_this_phone) to c.muted
         DriveCardState.Connected -> (if (ui.busy) stringResource(R.string.syncing) else "✓ " + stringResource(R.string.synced_at, time)) to c.muted
-        DriveCardState.Offline -> "☁ " + stringResource(R.string.offline) + unsynced to Color(0xFFD9B58A)
-        DriveCardState.SignedOut, DriveCardState.SignedOutLost -> "⚠ " + stringResource(R.string.signed_out) + unsynced to Orange
+        DriveCardState.Offline -> "☁ " + stringResource(R.string.offline) + unsynced to c.warn
+        DriveCardState.SignedOut, DriveCardState.SignedOutLost -> "⚠ " + stringResource(R.string.signed_out) + unsynced to c.warn
     }
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.cloud, 20.dp, c.muted); Spacer(Modifier.width(10.dp)); T(stringResource(R.string.sync)) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(CircleShape).background(if (ui.email != null) c.selectedFill else c.ground).border(1.5.dp, c.line, CircleShape),
                 contentAlignment = Alignment.Center) {
-                if (ui.email != null) T(ui.email!!.take(1).uppercase(), 16.sp, c.gold, FontWeight.Medium) else Icon(Icons.phone, 18.dp, c.muted)
+                if (ui.email != null) T(ui.email!!.take(1).uppercase(), 16.sp, c.goldText, FontWeight.Medium) else Icon(Icons.phone, 18.dp, c.muted)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -143,10 +143,10 @@ fun DriveCard() {
         }
         if (note != null) Row {
             Icon(Icons.info, 14.dp, c.muted, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp))
-            T(note, 13.sp, if (ui.card == DriveCardState.SignedOutLost) Orange else c.muted)
+            T(note, 13.sp, if (ui.card == DriveCardState.SignedOutLost) c.warn else c.muted)
         }
         ui.error?.let { code ->
-            T(if (code == -1) stringResource(R.string.needs_network) else stringResource(R.string.google_error, code), 13.sp, Orange)
+            T(if (code == -1) stringResource(R.string.needs_network) else stringResource(R.string.google_error, code), 13.sp, c.warn)
         }
     }
 }
@@ -194,7 +194,7 @@ fun HelpScreen(name: String, title: String, onBack: () -> Unit) {
             when (b.kind) {
                 Markdown.Kind.Title, Markdown.Kind.Heading ->
                     androidx.compose.material3.Text(text, Modifier.padding(top = 10.dp).semantics { heading() },
-                        style = TextStyle(fontFamily = Plex, fontSize = 18.sp, color = c.gold, fontWeight = FontWeight.Medium))
+                        style = TextStyle(fontFamily = Plex, fontSize = 18.sp, color = c.goldText, fontWeight = FontWeight.Medium))
                 Markdown.Kind.Bullet -> Row {
                     T("•", 16.sp, c.muted, modifier = Modifier.width(18.dp))
                     androidx.compose.material3.Text(text, style = TextStyle(fontFamily = Plex, fontSize = 16.sp, color = c.text, lineHeight = 24.sp),

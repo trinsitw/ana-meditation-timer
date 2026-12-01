@@ -124,7 +124,7 @@ fun SittingScreen(s: SitState.Sitting, setDim: (Boolean) -> Unit) {
         .padding(top = 24.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Test builds only (L-07): close Ana the way Android does, in the middle of a real sit.
         Box(Modifier.fillMaxWidth().height(48.dp).wrapContentHeight(unbounded = true), contentAlignment = Alignment.CenterEnd) {
-            if (BuildConfig.TEST_TOOLS) T(stringResource(R.string.simulate_close), 13.sp, Orange,
+            if (BuildConfig.TEST_TOOLS) T(stringResource(R.string.simulate_close), 13.sp, LocalAnaColors.current.warn,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { Engine.simulateAndroidClosingAna() }.padding(12.dp))
         }
         Box(Modifier.weight(1f).offset { drift }, contentAlignment = Alignment.Center) {
@@ -199,7 +199,7 @@ fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, to
                 if (early) T(" / ${s.sit.plannedSec / 60}", 32.sp, c.muted, modifier = Modifier.padding(bottom = 22.dp))
                 T(" ${stringResource(R.string.min)}", 22.sp, c.muted, modifier = Modifier.padding(bottom = 22.dp))
             }
-            if (s.dndSilenced) T("⊖  " + stringResource(R.string.dnd_silenced), 14.sp, Orange)
+            if (s.dndSilenced) T("⊖  " + stringResource(R.string.dnd_silenced), 14.sp, c.warn)
             val streakSaid = stringResource(R.string.say_streak, streakAfter, streakAfter - streakBefore)
             val hoursSaid = stringResource(R.string.say_hours, com.cannygrind.ana.core.Tiles.hours(totalSecBefore + s.sit.actualSec).toInt(),
                 com.cannygrind.ana.core.Tiles.minutesAdded(s.sit.actualSec))
@@ -229,7 +229,7 @@ private fun Tile(modifier: Modifier, icon: androidx.compose.ui.graphics.drawscop
     Column(modifier.cardBox(c.card, c.line, 20.dp).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, 22.dp, iconColor); Spacer(Modifier.width(8.dp)); T(value, 30.sp)
-            if (delta.isNotEmpty()) { Spacer(Modifier.width(6.dp)); T(delta, 15.sp, c.gold) }
+            if (delta.isNotEmpty()) { Spacer(Modifier.width(6.dp)); T(delta, 15.sp, c.goldText) }
         }
         Spacer(Modifier.height(4.dp))
         T(label, 14.sp, c.muted)

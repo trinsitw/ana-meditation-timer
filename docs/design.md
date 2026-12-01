@@ -115,8 +115,11 @@ Theme follows the system setting (dark or light). There is no theme switch in An
 | text | `#E8E6E1` | `#1F1D18` |
 | muted | `#9AA0A6` | `#6B665B` |
 | gold (icons, fills) | `#E0B872` | `#A67C2E` |
-| gold text on selected | `#E0B872` | `#8F6A22` |
+| gold text (words and small numbers in gold) | `#E0B872` | `#86631F` |
 | selected fill | `#1E1A12` | `#FBF3E0` |
+| warning words (DND line, Drive status, errors) | `#F0A04B` | `#A9520E` |
+
+Every text colour reaches at least 4.5:1 against the ground and cards it sits on (WCAG AA); checked 1 Dec 2026, when the light theme's orange (1.9:1) and gold text (4.4:1) were darkened. The orange banners keep their dark fill in both themes.
 
 **Page titles**: every screen reached with ‹ Back shares one header row: ‹, then the page name at 18 sp, and at most one icon button on the right (History's calendar). Stats `Stats` / `สถิติ`, History and the one-day view `History` / `ประวัติ`, Settings `Settings` / `ตั้งค่า`, About `About` / `เกี่ยวกับ`. The Timer, Countdown, Sitting, Paused and Complete have no title: they are the main screen and the sit itself.
 
@@ -186,6 +189,8 @@ With TalkBack on, touching the screen only reads what is under the finger; a dou
   speaker (weighted toward 1–4 kHz, within 1 dB of each other), with a soft limiter so nothing distorts; the bell has a
   soft strike and slowly beating partial pairs, like a struck bowl; the marimba has a mallet tap, bar overtones at 4× and
   10× and a resonator swell. End sounds play through `MediaPlayer` (in a sit and in the preview), never `SoundPool`.
+  The app carries them as Ogg Vorbis (`design/sounds/install.sh`, about 0.3 MB for all nine instead of 3.5 MB of WAV);
+  the WAV masters stay in `design/sounds`.
 - Tapping a sound set selects it and plays tick → start → end at once. There is no separate preview row. Tapping another set (or leaving Settings, or starting a sit) stops the preview at once, so two previews never overlap.
 - Sounds use `AudioAttributes.USAGE_ALARM`. Ana never changes the user's Do Not Disturb or system volumes, and its alert still rings through silent mode and through Do Not Disturb that allows alarms (Android's default).
 - **Other audio** (music, podcasts, other apps): Ana's sounds simply play on top, in every case. Ana takes no audio focus, never pauses or lowers other apps, and is never lowered by them on purpose. If other audio is loud enough to cover the end bell, that is the user's own setup (outside what Ana can check before a sit; see below).

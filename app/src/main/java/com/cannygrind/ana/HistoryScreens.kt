@@ -132,7 +132,7 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
                     Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp).clip(RoundedCornerShape(10.dp))
                         .drawBehind { if (k > 0f) drawRect(c.selectedFill.copy(alpha = k)) }
                         .padding(horizontal = 4.dp, vertical = 4.dp).semantics { heading() }) {
-                        T(dateLabel(g.date, l), 13.sp, lerp(c.muted, c.gold, k))
+                        T(dateLabel(g.date, l), 13.sp, lerp(c.muted, c.goldText, k))
                     }
                 }
                 g.sits.forEach { s ->

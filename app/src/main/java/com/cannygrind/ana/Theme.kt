@@ -13,16 +13,20 @@ import androidx.compose.ui.text.font.FontWeight
 data class AnaColors(
     val ground: Color, val card: Color, val line: Color, val text: Color, val muted: Color,
     val gold: Color, val goldText: Color, val selectedFill: Color,
+    /** Warnings in words (DND line, Drive status, errors); readable at 4.5:1 or more on ground and cards. */
+    val warn: Color,
 )
 
 val DarkColors = AnaColors(
     ground = Color(0xFF0F1115), card = Color(0xFF1A1D23), line = Color(0xFF2A2E36), text = Color(0xFFE8E6E1),
     muted = Color(0xFF9AA0A6), gold = Color(0xFFE0B872), goldText = Color(0xFFE0B872), selectedFill = Color(0xFF1E1A12),
+    warn = Color(0xFFF0A04B),
 )
 
 val LightColors = AnaColors(
     ground = Color(0xFFF5F2EA), card = Color(0xFFFFFFFF), line = Color(0xFFE2DCCD), text = Color(0xFF1F1D18),
-    muted = Color(0xFF6B665B), gold = Color(0xFFA67C2E), goldText = Color(0xFF8F6A22), selectedFill = Color(0xFFFBF3E0),
+    muted = Color(0xFF6B665B), gold = Color(0xFFA67C2E), goldText = Color(0xFF86631F), selectedFill = Color(0xFFFBF3E0),
+    warn = Color(0xFFA9520E),
 )
 
 /** IBM Plex Sans Thai (OFL), which also carries IBM Plex Sans's Latin letters, so one family serves both languages. */
