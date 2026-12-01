@@ -116,3 +116,15 @@ not in this repository. Keep both in a password manager. If they are lost, Play 
 ```
 ANA_UPLOAD_KEYSTORE=/path/ana-upload.jks ANA_UPLOAD_PASSWORD=... ANA_UPLOAD_ALIAS=upload ./gradlew -Pplay :app:bundleRelease
 ```
+
+## 9. Closed testing (1 Dec 2026)
+
+- Store listing (English + Thai), store settings and every App content form are filled (answers above; Data safety:
+  collected = Yes, *Other user-generated content*, optional, app functionality, not shared; deletion: Yes; no
+  accounts; trader status applies, like Canny Grind; no Terms of Service).
+- Testers: Google Group `Ana Testers`, owned by cannygrind@gmail.com (anyone can join; members hidden). Testers join
+  the group with the Google account their phone's Play Store uses, then open the join link.
+- Google Cloud consent screen: Branding with home page `https://trinsitw.github.io/ana-meditation-timer/`, privacy
+  link, authorized domain `trinsitw.github.io`, no logo (a logo would need brand verification); Audience
+  **In production**, so any Google account can connect Drive (`drive.appdata` is not a sensitive scope).
+- Release 0.6.9 (28) added from the library to the closed track; the warning about native debug symbols is harmless.
