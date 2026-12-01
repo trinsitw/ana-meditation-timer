@@ -227,7 +227,6 @@ fun AboutScreen(onBack: () -> Unit, openLicenses: () -> Unit) {
                 Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(88.dp))
             }
             T("Ana · Meditation Timer", 20.sp)
-            T(stringResource(R.string.name_origin), 14.sp, c.muted, center = true)   // where the name comes from (owner, 1 Dec 2026)
             T("${stringResource(R.string.version)} ${BuildConfig.VERSION_NAME}", 14.sp, c.muted)
         }
         Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(horizontal = 16.dp, vertical = 4.dp)) {

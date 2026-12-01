@@ -15,8 +15,6 @@ A quiet meditation timer. Tap a number, sit, and a bell rings when time is up.
 
 **Full description**:
 ```
-Ana — from Anapanasati, mindfulness of breathing.
-
 Ana is a meditation timer and nothing more. Tap a number and sit. When the time is up, a bell rings.
 
 SIMPLE
@@ -58,8 +56,6 @@ Made by Canny Grind Studio.
 
 **Full description**:
 ```
-Ana มาจาก อานาปานสติ การมีสติรู้ลมหายใจ
-
 Ana คือตัวจับเวลานั่งสมาธิ แค่นั้นจริงๆ แตะตัวเลขแล้วนั่ง พอครบเวลา ระฆังจะดัง
 
 เรียบง่าย

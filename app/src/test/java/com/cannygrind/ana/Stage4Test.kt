@@ -57,11 +57,10 @@ class Stage4Test {
         assertEquals(15, Engine.store.countdownSec)
     }
 
-    @Test fun `SE-05 SE-06 About has its title, the name's origin, version, four facts, three links and the maker`() {
+    @Test fun `SE-05 SE-06 About has its title, version, four facts, three links and the maker`() {
         compose.setContent { AnaTheme { AboutScreen({}) {} } }
         compose.onNodeWithText("About").assertIsDisplayed()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
-        compose.onNodeWithText("Ana — from Anapanasati, mindfulness of breathing").assertIsDisplayed()   // where the name comes from
         listOf("Free. No ads, no purchases.", "No account. No tracking.", "Open source under GPL-3.0.", "Source code", "Privacy policy",
             "Open-source licenses", "Canny Grind Studio").forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         compose.onAllNodesWithText("Apache", substring = true).assertCountEquals(0)   // no library names on About
