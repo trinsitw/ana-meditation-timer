@@ -187,7 +187,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | SE-03 | Delete all history (not connected) | Sheet shows 📱 this phone; hold 2 s deletes; settings kept |
 | SE-04 | Delete all history (connected) | Shows ☁ and the account too; deletes on every device (Y group) |
 | SE-05 | Page titles | Stats, History, Settings, About each show ‹ and the title |
-| SE-06 | About | Version, four facts, three links, Made by Canny Grind Studio; no library names on the screen |
+| SE-06 | About | The name's origin (`Ana — from Anapanasati, mindfulness of breathing`), version, four facts, three links, Made by Canny Grind Studio; no library names on the screen |
 
 ## 12. Google Drive sync (group Y) [Spec]
 

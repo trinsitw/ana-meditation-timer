@@ -288,6 +288,9 @@ Sound files and their generator: `design/sounds/`.
 ## 7. Brand
 
 - Name: **Ana**. Store title: **Ana · Meditation Timer**. Launcher label: **Ana**.
+- Where the name comes from (owner, 1 Dec 2026), on About (under the title), first in the store's full description,
+  on the website and in the README: `Ana — from Anapanasati, mindfulness of breathing` /
+  `Ana มาจาก อานาปานสติ การมีสติรู้ลมหายใจ`. Written without the macron (not Ānāpānasati): the app's font has no Ā.
 - Logo: a gold ring (`#E0B872`), cut cleanly between 11 and 12 o'clock, with **ana** in lowercase gold, centered in the ring.
 - The logo is also the app icon and the splash icon.
 - The splash screen and the logo inside Ana follow the system theme: gold `#E0B872` on `#0F1115` in dark, gold `#A67C2E` on `#F5F2EA` in light.

@@ -1,5 +1,7 @@
 # Ana · Meditation Timer
 
+*Ana — from Anapanasati, mindfulness of breathing*
+
 **Just a timer. It tells you when time is up.**
 
 Ana is a quiet meditation timer for Android. Tap a number and sit.
