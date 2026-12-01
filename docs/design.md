@@ -107,6 +107,17 @@ This file records the product and design decisions for Ana. Code is written only
 
 Theme follows the system setting (dark or light). There is no theme switch in Ana.
 
+**Motion and finish (owner, 1 Dec 2026).** Quiet, never showy, and all of it off when the phone asks for reduced motion
+(animations off):
+- Screens fade into each other in a quarter of a second (Timer → Countdown → Sitting → Complete, and every page).
+- Complete: the ring closes and the ✓ draws itself, then the minutes count up to the real number in about 0.7 s.
+- Buttons sink a little when pressed and spring back, instead of Android's grey ripple (timer buttons, Save, sound sets,
+  countdown lengths).
+- The last used timer button: a gold edge with a soft gold glow around it; the others a fine 1 dp line.
+- Every number uses tabular figures, so a running time never shifts left and right.
+- Full screens have a faint warm light from the top fading into the ground colour, so dark is not a flat black.
+- All line icons share one stroke weight (1.7 dp), whatever their size.
+
 | Token | Dark | Light |
 |---|---|---|
 | ground | `#0F1115` | `#F5F2EA` |

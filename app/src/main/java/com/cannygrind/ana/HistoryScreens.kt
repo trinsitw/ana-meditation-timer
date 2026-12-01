@@ -106,7 +106,7 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
         jumpTo = null
     }
 
-    Column(Modifier.fillMaxSize().background(c.ground).padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Column(Modifier.fillMaxSize().screen().padding(horizontal = 20.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Header(stringResource(R.string.history), onBack) }
             if (day == null && groups.isNotEmpty()) {

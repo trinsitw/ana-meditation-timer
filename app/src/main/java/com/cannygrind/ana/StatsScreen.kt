@@ -106,7 +106,7 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
     val h = stringResource(R.string.h)
     val min = stringResource(R.string.min)
     val daysW = stringResource(R.string.days)
-    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 32.dp),
+    Column(Modifier.fillMaxSize().screen().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Header(stringResource(R.string.stats), onBack)
 

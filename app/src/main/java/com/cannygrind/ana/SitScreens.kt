@@ -50,6 +50,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cannygrind.ana.core.SitState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 
 /** Recomposes every 100 ms while a clock is on screen. */
 @Composable
@@ -184,18 +194,46 @@ fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, to
     val c = LocalAnaColors.current
     val early = s.sit.actualSec < s.sit.plannedSec
     val delta = "(+${com.cannygrind.ana.core.Tiles.minutesAdded(s.sit.actualSec)} ${stringResource(R.string.min)})"
+    val minutes = s.sit.actualSec / 60
+    val ring = remember(s.sit.id) { Animatable(0f) }
+    val tick = remember(s.sit.id) { Animatable(0f) }
+    val shown = remember(s.sit.id) { mutableIntStateOf(0) }
+    val calm = LocalContext.current.let { android.provider.Settings.Global.getFloat(it.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    LaunchedEffect(s.sit.id) {
+        if (calm) { ring.snapTo(1f); tick.snapTo(1f); shown.intValue = minutes; return@LaunchedEffect }
+        launch { ring.animateTo(1f, tween(500, easing = FastOutSlowInEasing)) }
+        launch { delay(250); tick.animateTo(1f, tween(350, easing = FastOutSlowInEasing)) }
+        // The minutes count up over about 0.7 s, easing out, and land on the real number.
+        val steps = 24
+        for (i in 1..steps) { val f = i / steps.toFloat(); shown.intValue = (minutes * (1 - (1 - f) * (1 - f) * (1 - f))).toInt(); delay(30) }
+        shown.intValue = minutes
+    }
     val said = stringResource(R.string.say_complete, s.sit.actualSec / 60)
     val view = LocalView.current
     LaunchedEffect(s.sit.id) { view.announceForAccessibility(said) }
-    Column(Modifier.fillMaxSize().background(c.ground).padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 40.dp),
+    Column(Modifier.fillMaxSize().screen().padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically)) {
-            Box(Modifier.size(72.dp).clip(CircleShape).background(c.selectedFill).border(1.5.dp, c.gold, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.check, 30.dp, c.gold)
+            // On arrival the ring closes and the check draws itself, then the minutes count up: a quiet "done".
+            Canvas(Modifier.size(72.dp)) {
+                val w = 1.5.dp.toPx()
+                drawCircle(c.selectedFill)
+                drawArc(c.gold, -90f, 360f * ring.value, false, topLeft = Offset(w / 2, w / 2),
+                    size = Size(size.width - w, size.height - w), style = Stroke(w))
+                val k = size.width / 72f
+                val pts = listOf(Offset(25f * k, 37f * k), Offset(32f * k, 44f * k), Offset(47f * k, 29f * k))
+                val len1 = (pts[1] - pts[0]).getDistance(); val len2 = (pts[2] - pts[1]).getDistance()
+                val drawn = (len1 + len2) * tick.value
+                val path = Path().apply {
+                    moveTo(pts[0].x, pts[0].y)
+                    if (drawn <= len1) lineTo(pts[0].x + (pts[1].x - pts[0].x) * drawn / len1, pts[0].y + (pts[1].y - pts[0].y) * drawn / len1)
+                    else { lineTo(pts[1].x, pts[1].y); val f = (drawn - len1) / len2; lineTo(pts[1].x + (pts[2].x - pts[1].x) * f, pts[1].y + (pts[2].y - pts[1].y) * f) }
+                }
+                if (tick.value > 0f) drawPath(path, c.gold, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                T("${s.sit.actualSec / 60}", capped(120f, 120f), c.text, FontWeight.Light)
+                T("${shown.intValue}", capped(120f, 120f), c.text, FontWeight.Light, Modifier.semantics { contentDescription = "${s.sit.actualSec / 60}" })
                 if (early) T(" / ${s.sit.plannedSec / 60}", 32.sp, c.muted, modifier = Modifier.padding(bottom = 22.dp))
                 T(" ${stringResource(R.string.min)}", 22.sp, c.muted, modifier = Modifier.padding(bottom = 22.dp))
             }
@@ -214,7 +252,7 @@ fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, to
             HoldButton(2000, { Engine.discard() }, stringResource(R.string.discard_hold), border = c.line, confirmHint = stringResource(R.string.again_discard)) {
                 Icon(Icons.bin, 24.dp, c.muted)
             }
-            Box(Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(20.dp)).background(c.gold).clickable { Engine.save() },
+            Box(Modifier.weight(1f).height(72.dp).pressable { Engine.save() }.clip(RoundedCornerShape(20.dp)).background(c.gold),
                 contentAlignment = Alignment.Center) {
                 T(stringResource(R.string.save), 20.sp, Color(0xFF15120B), FontWeight.Medium)
             }

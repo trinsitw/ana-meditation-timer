@@ -81,3 +81,35 @@ class HelpShots {
     @Test fun faq() = shot("help-faq") { HelpScreen("faq", "คำถามที่พบบ่อย") {} }
     @Test fun manual() = shot("help-manual") { HelpScreen("manual", "คู่มือ") {} }
 }
+
+/** The polish of 1 Dec 2026: the Timer, and the Complete animation frame by frame. Pictures only. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "en-w390dp-h844dp-xhdpi")
+class PolishShots {
+    @get:Rule val compose = createComposeRule()
+    private val dir = System.getProperty("ana.shots")
+
+    @Test fun timer() {
+        assumeTrue(dir != null)
+        Engine.init(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+        compose.mainClock.autoAdvance = false
+        compose.setContent { AnaTheme(forceDark = true) { TimerScreen(12, {}, {}) } }
+        compose.mainClock.advanceTimeBy(300)
+        val img = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(dir).mkdirs(); File(dir, "polish-timer.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun complete() {
+        assumeTrue(dir != null)
+        Engine.init(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+        compose.mainClock.autoAdvance = false
+        compose.setContent { AnaTheme(forceDark = true) { CompleteScreen(SitState.Complete(PendingSit("x", 0, "UTC", 1200, 1200), false), 11, 12, 669_600) } }
+        File(dir, "frames").mkdirs()
+        for (i in 0 until 28) {
+            val img = compose.onRoot().captureToImage().asAndroidBitmap()
+            File(dir, "frames/c%02d.png".format(i)).outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            compose.mainClock.advanceTimeBy(40)
+        }
+    }
+}

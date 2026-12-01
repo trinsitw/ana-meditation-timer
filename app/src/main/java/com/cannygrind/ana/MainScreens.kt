@@ -51,6 +51,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -76,7 +79,7 @@ fun TimerScreen(streak: Int, openStats: () -> Unit, openSettings: () -> Unit) {
     val last = Engine.store.lastMinutes
     val minLabel = stringResource(R.string.min)
     val editLabel = stringResource(R.string.edit)
-    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().screen().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.flame, 22.dp, if (streak > 0) c.gold else c.muted, Modifier.padding(start = 4.dp))
             Spacer(Modifier.width(8.dp))
@@ -102,9 +105,15 @@ fun TimerScreen(streak: Int, openStats: () -> Unit, openSettings: () -> Unit) {
                 pair.forEach { (i, v) ->
                     val sel = v == last
                     val label = stringResource(R.string.minutes_start, v)
-                    Box(Modifier.weight(1f).height(112.dp).clip(RoundedCornerShape(24.dp)).background(if (sel) c.selectedFill else c.card)
-                        .border(1.5.dp, if (sel) c.gold else c.line, RoundedCornerShape(24.dp))
-                        .combinedClickable(onLongClickLabel = editLabel, onLongClick = { editing = i }) { Engine.start(v) }
+                    // The last used value: a gold edge with a soft glow around it; the others a fine line.
+                    Box(Modifier.weight(1f).height(112.dp)
+                        .pressable(onLongClick = { editing = i }, onLongClickLabel = editLabel) { Engine.start(v) }
+                        .drawBehind {
+                            if (sel) for (k in 1..3) drawRoundRect(c.gold.copy(alpha = 0.10f / k), Offset(-k * 2.dp.toPx(), -k * 2.dp.toPx()),
+                                Size(size.width + k * 4.dp.toPx(), size.height + k * 4.dp.toPx()), CornerRadius((24 + k * 2).dp.toPx()))
+                        }
+                        .clip(RoundedCornerShape(24.dp)).background(if (sel) c.selectedFill else c.card)
+                        .border(if (sel) 1.5.dp else 1.dp, if (sel) c.gold else c.line, RoundedCornerShape(24.dp))
                         .semantics {
                             contentDescription = label
                             customActions = listOf(CustomAccessibilityAction(editLabel) { editing = i; true })
@@ -144,7 +153,7 @@ private fun EditButtonSheet(start: Int, onDismiss: () -> Unit, onSave: (Int) -> 
                 }
                 StepButton(stringResource(R.string.one_more), plus = true) { v = TimerButtons.step(v, +1) }
             }
-            Row(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(20.dp)).background(c.gold).clickable { onSave(v) },
+            Row(Modifier.fillMaxWidth().height(64.dp).pressable { onSave(v) }.clip(RoundedCornerShape(20.dp)).background(c.gold),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.check, 20.dp, Color(0xFF15120B)); Spacer(Modifier.width(10.dp))
                 T(stringResource(R.string.save), 18.sp, Color(0xFF15120B), FontWeight.Medium)
@@ -204,7 +213,7 @@ fun SettingsScreen(sits: List<com.cannygrind.ana.core.Sit>, onBack: () -> Unit, 
     var vol by remember { mutableStateOf(Alerts.alarmVolume(ctx)) }
     LaunchedEffect(Unit) { while (true) { vol = Alerts.alarmVolume(ctx); delay(1000) } }
     DisposableEffect(Unit) { onDispose { Engine.sounds.stopPreview() } }   // A-04
-    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    Column(Modifier.fillMaxSize().screen().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(stringResource(R.string.settings), onBack)
         Column(Modifier.cardBox(c.card, c.line, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -216,7 +225,7 @@ fun SettingsScreen(sits: List<com.cannygrind.ana.core.Sit>, onBack: () -> Unit, 
                         val label = stringResource(name)
                         Box(Modifier.weight(1f).height(64.dp).clip(RoundedCornerShape(16.dp)).background(if (on) c.selectedFill else c.ground)
                             .border(1.5.dp, if (on) c.gold else c.line, RoundedCornerShape(16.dp))
-                            .clickable { set = k; Engine.store.soundSet = k; Engine.sounds.preview(ctx, k) }
+                            .pressable { set = k; Engine.store.soundSet = k; Engine.sounds.preview(ctx, k) }
                             .semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Icon(ic, 26.dp, if (on) c.gold else c.muted) }
                     }
             }
@@ -235,7 +244,7 @@ fun SettingsScreen(sits: List<com.cannygrind.ana.core.Sit>, onBack: () -> Unit, 
                 listOf(5, 10, 15, 20).forEach { s ->
                     val on = cd == s
                     Box(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(14.dp)).background(if (on) c.selectedFill else c.ground)
-                        .border(1.5.dp, if (on) c.gold else c.line, RoundedCornerShape(14.dp)).clickable { cd = s; Engine.store.countdownSec = s },
+                        .border(1.5.dp, if (on) c.gold else c.line, RoundedCornerShape(14.dp)).pressable { cd = s; Engine.store.countdownSec = s },
                         contentAlignment = Alignment.Center) { T("$s", 18.sp, if (on) c.goldText else c.text) }
                 }
             }

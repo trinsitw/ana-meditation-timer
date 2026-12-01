@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by Engine.state.collectAsState()
             val sits by Engine.db.sits().all().collectAsState(initial = emptyList())
-            var screen by rememberSaveable { mutableStateOf("timer") }
+            var nav by rememberSaveable { mutableStateOf("timer") }
+            val calm = remember { android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
             val all = remember(sits) { sits.map { it.toSit() } }
             val sitDays = remember(sits) { sits.map { Days.dayOf(it.startWallMs, it.zone) }.toSet() }
 
@@ -67,6 +69,15 @@ class MainActivity : ComponentActivity() {
                 // Tablets and unfolded phones: the phone layout in a centred column of at most 480 dp (design 3, X-08).
                 Box(Modifier.fillMaxSize().background(if (sitScreen) Night.deep else c.ground).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
                   Box(Modifier.widthIn(max = 480.dp).fillMaxSize()) {
+                    // Screens fade into each other (a quarter of a second); not when the phone asks for reduced motion.
+                    // Keyed by which screen it is, so the countdown's ticks or a running sit never restart the fade.
+                    val fade = if (calm) 0 else 250
+                    androidx.compose.animation.AnimatedContent(targetState = state to nav, label = "screens",
+                        contentKey = { (st, sc) -> if (st is SitState.Idle) sc else st::class.simpleName },
+                        transitionSpec = {
+                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(fade)) togetherWith
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(fade))
+                        }) { (state, screen) ->
                     when (val s = state) {
                         is SitState.Countdown -> CountdownScreen(s)
                         is SitState.Sitting -> SittingScreen(s) { setDim(it) }
@@ -79,28 +90,29 @@ class MainActivity : ComponentActivity() {
                                 sits.sumOf { it.actualSec.toLong() })
                         }
                         SitState.Idle -> {
-                            if (screen != "timer") BackHandler { screen = "timer" }
+                            if (screen != "timer") BackHandler { nav = "timer" }
                             when (screen) {
-                                "settings" -> SettingsScreen(all, onBack = { screen = "timer" }) { screen = it }
+                                "settings" -> SettingsScreen(all, onBack = { nav = "timer" }) { nav = it }
                                 "manual", "faq" -> {
-                                    BackHandler { screen = "settings" }
-                                    HelpScreen(screen, stringResource(if (screen == "manual") R.string.manual else R.string.faq)) { screen = "settings" }
+                                    BackHandler { nav = "settings" }
+                                    HelpScreen(screen, stringResource(if (screen == "manual") R.string.manual else R.string.faq)) { nav = "settings" }
                                 }
-                                "about" -> { BackHandler { screen = "settings" }; AboutScreen({ screen = "settings" }) { screen = "licenses" } }
-                                "licenses" -> { BackHandler { screen = "about" }; LicensesScreen { screen = "about" } }
-                                "stats" -> Refreshable { StatsScreen(all, onBack = { screen = "timer" },
-                                    openHistory = { screen = "history" }, openDay = { screen = "day:$it" }) }
+                                "about" -> { BackHandler { nav = "settings" }; AboutScreen({ nav = "settings" }) { nav = "licenses" } }
+                                "licenses" -> { BackHandler { nav = "about" }; LicensesScreen { nav = "about" } }
+                                "stats" -> Refreshable { StatsScreen(all, onBack = { nav = "timer" },
+                                    openHistory = { nav = "history" }, openDay = { nav = "day:$it" }) }
                                 "history" -> {
-                                    BackHandler { screen = "stats" }
-                                    Refreshable { HistoryScreen(all, day = null, onBack = { screen = "stats" }) }
+                                    BackHandler { nav = "stats" }
+                                    Refreshable { HistoryScreen(all, day = null, onBack = { nav = "stats" }) }
                                 }
                                 else -> if (screen.startsWith("day:")) {
                                     // One day on its own, from Stats' calendar (ST-02).
-                                    BackHandler { screen = "stats" }
-                                    HistoryScreen(all, day = LocalDate.parse(screen.removePrefix("day:")), onBack = { screen = "stats" })
-                                } else TimerScreen(Days.streak(sitDays, LocalDate.now()), openStats = { screen = "stats" }) { screen = "settings" }
+                                    BackHandler { nav = "stats" }
+                                    HistoryScreen(all, day = LocalDate.parse(screen.removePrefix("day:")), onBack = { nav = "stats" })
+                                } else TimerScreen(Days.streak(sitDays, LocalDate.now()), openStats = { nav = "stats" }) { nav = "settings" }
                             }
                         }
+                    }
                     }
                   }
                 }

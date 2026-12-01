@@ -3,6 +3,9 @@ package com.cannygrind.ana
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.layout.Layout
@@ -92,7 +95,31 @@ val OrangeFill = Color(0xFF2A1E10)
 fun T(s: String, size: TextUnit = 16.sp, color: Color = LocalAnaColors.current.text, weight: FontWeight = FontWeight.Normal,
       modifier: Modifier = Modifier, center: Boolean = false) =
     Text(s, modifier = modifier, style = TextStyle(fontFamily = Plex, fontSize = size, color = color, fontWeight = weight,
+        // Tabular figures: every digit is as wide as the others, so a running time never shifts left and right.
+        fontFeatureSettings = "tnum",
         textAlign = if (center) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Unspecified))
+
+/**
+ * The ground of a full screen: a faint warm light from the top, fading into the ground colour, so the dark theme is
+ * not a flat black (and the light theme a touch warmer at the top).
+ */
+@Composable
+fun Modifier.screen(): Modifier {
+    val c = LocalAnaColors.current
+    val top = androidx.compose.ui.graphics.lerp(c.ground, c.gold, if (c == DarkColors) 0.07f else 0.05f)
+    return this.background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to top, 0.5f to c.ground, 1f to c.ground))
+}
+
+/** A gentle press: the control sinks a little and springs back, instead of Android's grey ripple. */
+@Composable
+fun Modifier.pressable(onLongClick: (() -> Unit)? = null, onLongClickLabel: String? = null, onClick: () -> Unit): Modifier {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.96f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 600f), label = "press")
+    return this.graphicsLayer { scaleX = scale; scaleY = scale }
+        .combinedClickable(interactionSource = source, indication = null, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick)
+}
 
 fun Modifier.cardBox(fill: Color, stroke: Color, radius: Dp = 18.dp) =
     this.clip(RoundedCornerShape(radius)).background(fill).border(1.5.dp, stroke, RoundedCornerShape(radius))
@@ -221,6 +248,9 @@ fun Ring(fraction: Float, size: Dp, color: Color, track: Color, width: Dp = 4.dp
 
 // ---- tiny line icons, drawn by hand (24 x 24 grid) ----
 
+/** One stroke for every line icon, whatever its size, so small and large icons look like one family. */
+val ICON_STROKE = 1.7.dp
+
 object Icons {
     val back: DrawScope.(Color) -> Unit = { c -> line(c, 15f to 6f, 9f to 12f, 15f to 18f) }
     val gear: DrawScope.(Color) -> Unit = { c ->
@@ -237,7 +267,7 @@ object Icons {
             cubicTo(9.8f * s, 9f * s, 10.5f * s, 10f * s, 11.5f * s, 10.5f * s)
             cubicTo(12f * s, 8f * s, 11.5f * s, 5.5f * s, 12f * s, 3f * s); close()
         }
-        drawPath(p, c, style = Stroke(1.8f * s))
+        drawPath(p, c, style = Stroke(ICON_STROKE.toPx()))
     }
     val bin: DrawScope.(Color) -> Unit = { c ->
         line(c, 3f to 6f, 21f to 6f); line(c, 8f to 6f, 8f to 4f, 16f to 4f, 16f to 6f); line(c, 19f to 6f, 18f to 20f, 6f to 20f, 5f to 6f)
@@ -250,7 +280,7 @@ object Icons {
     val cup: DrawScope.(Color) -> Unit = { c ->
         line(c, 8f to 4f, 16f to 4f, 16f to 9f); line(c, 8f to 4f, 8f to 9f)
         val s = size.width / 24f
-        drawArc(c, 0f, 180f, false, topLeft = Offset(8f * s, 5f * s), size = Size(8f * s, 8f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        drawArc(c, 0f, 180f, false, topLeft = Offset(8f * s, 5f * s), size = Size(8f * s, 8f * s), style = Stroke(ICON_STROKE.toPx(), cap = StrokeCap.Round))
         line(c, 8f to 6f, 5f to 6f); line(c, 16f to 6f, 19f to 6f); line(c, 12f to 13f, 12f to 17f); line(c, 8f to 20f, 16f to 20f)
     }
     val list: DrawScope.(Color) -> Unit = { c ->
@@ -262,7 +292,7 @@ object Icons {
         drawPath(Path().apply {
             moveTo(7f * s, 18f * s); cubicTo(3f * s, 18f * s, 3f * s, 12f * s, 7f * s, 12f * s)
             cubicTo(7.5f * s, 7f * s, 15f * s, 6f * s, 16.5f * s, 10.5f * s); cubicTo(21f * s, 10.5f * s, 21.5f * s, 18f * s, 17f * s, 18f * s); close()
-        }, c, style = Stroke(1.8f * s, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }, c, style = Stroke(ICON_STROKE.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
     val phone: DrawScope.(Color) -> Unit = { c -> line(c, 7f to 3f, 17f to 3f, 17f to 21f, 7f to 21f, 7f to 3f); line(c, 11f to 18f, 13f to 18f) }
     val gift: DrawScope.(Color) -> Unit = { c ->
@@ -272,7 +302,7 @@ object Icons {
     val lock: DrawScope.(Color) -> Unit = { c ->
         line(c, 5f to 11f, 19f to 11f, 19f to 20f, 5f to 20f, 5f to 11f)
         val s = size.width / 24f
-        drawArc(c, 180f, 180f, false, topLeft = Offset(8f * s, 4f * s), size = Size(8f * s, 8f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        drawArc(c, 180f, 180f, false, topLeft = Offset(8f * s, 4f * s), size = Size(8f * s, 8f * s), style = Stroke(ICON_STROKE.toPx(), cap = StrokeCap.Round))
         line(c, 8f to 8f, 8f to 11f); line(c, 16f to 8f, 16f to 11f)
     }
     val code: DrawScope.(Color) -> Unit = { c -> line(c, 9f to 7f, 4f to 12f, 9f to 17f); line(c, 15f to 7f, 20f to 12f, 15f to 17f) }
@@ -282,7 +312,7 @@ object Icons {
     val question: DrawScope.(Color) -> Unit = { c ->
         ring(c, 12f, 12f, 9f)
         val s = size.width / 24f
-        drawArc(c, 180f, 250f, false, topLeft = Offset(9f * s, 6.5f * s), size = Size(6f * s, 6f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        drawArc(c, 180f, 250f, false, topLeft = Offset(9f * s, 6.5f * s), size = Size(6f * s, 6f * s), style = Stroke(ICON_STROKE.toPx(), cap = StrokeCap.Round))
         line(c, 12f to 12.5f, 12f to 14f); line(c, 12f to 17f, 12.01f to 17f)
     }
     val close: DrawScope.(Color) -> Unit = { c -> line(c, 6f to 6f, 18f to 18f); line(c, 18f to 6f, 6f to 18f) }
@@ -292,7 +322,7 @@ object Icons {
         drawPath(Path().apply {
             moveTo(6f * s, 17f * s); lineTo(6f * s, 10f * s); cubicTo(6f * s, 2f * s, 18f * s, 2f * s, 18f * s, 10f * s)
             lineTo(18f * s, 17f * s); lineTo(20f * s, 17f * s); lineTo(4f * s, 17f * s); close()
-        }, c, style = Stroke(1.8f * s))
+        }, c, style = Stroke(ICON_STROKE.toPx()))
         line(c, 10.5f to 20.5f, 13.5f to 20.5f)
     }
     val beep: DrawScope.(Color) -> Unit = { c -> line(c, 2f to 15f, 5f to 15f, 5f to 9f, 9f to 9f, 9f to 15f, 12f to 15f, 12f to 9f, 16f to 9f, 16f to 15f, 19f to 15f, 19f to 9f, 22f to 9f) }
@@ -306,7 +336,7 @@ object Icons {
     val info: DrawScope.(Color) -> Unit = { c -> ring(c, 12f, 12f, 9f); line(c, 12f to 11f, 12f to 17f); line(c, 12f to 7.5f, 12.01f to 7.5f) }
     val reset: DrawScope.(Color) -> Unit = { c ->
         val s = size.width / 24f
-        drawArc(c, 200f, 290f, false, topLeft = Offset(3f * s, 3f * s), size = Size(18f * s, 18f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        drawArc(c, 200f, 290f, false, topLeft = Offset(3f * s, 3f * s), size = Size(18f * s, 18f * s), style = Stroke(ICON_STROKE.toPx(), cap = StrokeCap.Round))
         line(c, 3f to 4f, 3f to 9f, 8f to 9f)
     }
 
@@ -314,12 +344,12 @@ object Icons {
         val s = size.width / 24f
         val p = Path()
         pts.forEachIndexed { i, (x, y) -> if (i == 0) p.moveTo(x * s, y * s) else p.lineTo(x * s, y * s) }
-        drawPath(p, c, style = Stroke(1.8f * s, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(p, c, style = Stroke(ICON_STROKE.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
 
     private fun DrawScope.ring(c: Color, x: Float, y: Float, r: Float) {
         val s = size.width / 24f
-        drawCircle(c, r * s, Offset(x * s, y * s), style = Stroke(1.8f * s))
+        drawCircle(c, r * s, Offset(x * s, y * s), style = Stroke(ICON_STROKE.toPx()))
     }
 }
 

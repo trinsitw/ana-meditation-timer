@@ -177,7 +177,7 @@ fun HelpScreen(name: String, title: String, onBack: () -> Unit) {
             repeat(2) { Box(Modifier.width(3.5.dp).fillMaxSize(0.75f).background(c.text, RoundedCornerShape(1.dp))) }
         }
     })
-    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    Column(Modifier.fillMaxSize().screen().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Header(title, onBack)
         blocks.drop(1).forEach { b ->   // the first block is the page title, shown in the header
@@ -214,7 +214,7 @@ fun AboutScreen(onBack: () -> Unit, openLicenses: () -> Unit) {
     val c = LocalAnaColors.current
     val ctx = LocalContext.current
     fun open(url: String) = ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    Column(Modifier.fillMaxSize().screen().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Header(stringResource(R.string.about), onBack)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -252,7 +252,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         "with the License. You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0. Unless required by " +
         "applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, " +
         "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied."
-    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    Column(Modifier.fillMaxSize().screen().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(stringResource(R.string.licenses), onBack)
         listOf(
