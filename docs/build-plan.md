@@ -107,6 +107,9 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
   App: Google Identity's AuthorizationClient with `drive.appdata` only, Drive REST for the one `ana.json`, the 401 retry,
   sync after a sit, on app open, when the network returns and on pull-to-refresh, the Drive card's four states, Delete
   all shows the account when connected. Settings sync: the last change wins (owner).
+  The owner's Cloud project `canny-grind-ana`: Drive API on, consent screen in Testing with `drive.appdata` only
+  (a non-sensitive scope), the test builds' Android client. On the Nothing Phone with 0.6.0 (1 Dec 2026): Connect works,
+  and an empty app downloads the history from Drive (Y-02).
 
 ## Stage 6 · Quick Settings tile (group Q)
 
