@@ -1,5 +1,5 @@
 # Publishes the privacy policy (docs/privacy.md) as an ordinary web page on GitHub Pages:
-# https://trinsitw.github.io/ana-meditation-timer/privacy.html  (only this page is published)
+# https://trinsitw.github.io/ana-meditation-timer/privacy.html and a short home page (index.html)
 name: Privacy page
 
 on:

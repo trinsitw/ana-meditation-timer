@@ -1,7 +1,7 @@
 """Builds the public privacy page (privacy.html) from docs/privacy.md, for GitHub Pages.
 
 Usage: python tools/make_privacy_page.py docs/privacy.md site/
-Only this page is published; nothing else from the repository.
+Publishes this page and a short home page (index.html); nothing else from the repository.
 """
 import html
 import pathlib
@@ -51,6 +51,22 @@ page = f"""<!doctype html>
 """
 out.mkdir(parents=True, exist_ok=True)
 (out / "privacy.html").write_text(page, encoding="utf-8")
-(out / "index.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=privacy.html">'
-                                 '<title>Ana</title><a href="privacy.html">Privacy policy</a>', encoding="utf-8")
+# The home page (Google's OAuth consent screen and the Play listing link to it): what Ana is, and where to find more.
+home = """<h1>Ana · Meditation Timer</h1>
+<p>A quiet meditation timer. Tap a number, sit, and a bell rings when time is up.</p>
+<p lang="th">ตัวจับเวลานั่งสมาธิที่เรียบง่าย แตะตัวเลข นั่ง แล้วระฆังจะบอกเมื่อครบเวลา</p>
+<ul>
+<li>Free. No ads, no purchases, no account, no tracking.</li>
+<li>Your sits stay on your phone. Optional: keep them in your own Google Drive.</li>
+<li>Open source under GPL-3.0.</li>
+</ul>
+<h2>Links</h2>
+<ul>
+<li><a href="https://play.google.com/store/apps/details?id=com.cannygrind.ana">Google Play</a></li>
+<li><a href="privacy.html">Privacy policy · นโยบายความเป็นส่วนตัว</a></li>
+<li><a href="https://github.com/trinsitw/ana-meditation-timer">Source code</a></li>
+<li>Contact: <a href="mailto:cannygrind@gmail.com">cannygrind@gmail.com</a></li>
+</ul>"""
+(out / "index.html").write_text(page.replace("<title>Ana · Privacy policy</title>", "<title>Ana · Meditation Timer</title>")
+                                .replace(body, home), encoding="utf-8")
 print("wrote", out / "privacy.html", html.escape(src.name))
