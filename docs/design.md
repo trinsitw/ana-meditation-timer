@@ -5,6 +5,10 @@ This file records the product and design decisions for Ana. Code is written only
 ## 1. Positioning
 
 - A meditation timer for breath-based sitting practice. It contains **no teachings, no religious terms and no guidance**.
+- **Religion-agnostic (owner, 1 Dec 2026).** Ana suits anyone who sits, of any tradition or none. The name is not
+  explained or tied to any tradition anywhere (app, store, website, README); a line deriving it from Anapanasati was
+  added and withdrawn the same day for this reason. The Buddhist year in Thai dates is Thailand's civil calendar, not
+  a religious marker.
 - It only tells the user when time is up. Sounds from the outside world are not Ana's business.
 - Free, with no ads, no in-app purchases, no account and no analytics.
 - Built for the 95% case: one person, one Google account, a phone and maybe a tablet.
