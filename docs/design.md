@@ -101,6 +101,8 @@ This file records the product and design decisions for Ana. Code is written only
 
     On a locked phone Android asks to unlock first. Ana never prompts the user to add the tile; users add it from the panel's edit mode themselves.
 
+    Android draws the tile in the phone's own colours: "filled" is the system's active tile and "outline" its inactive tile; an app cannot make them gold. Waiting for Save or Discard shows the minutes sat (`9 min` for a sit ended at 9).
+
 **Orientation**: on phones Ana is locked to portrait, so the screen never flips when the phone is laid down or picked up during a sit. Large screens (tablets, unfolded foldables) rotate freely, since Android 16+ ignores orientation locks there. On them Ana shows the **same phone layout in a centred column**, at most about 480 dp wide, with the ground colour on both sides, in portrait and landscape alike. Pages taller than the screen scroll; Countdown, Sitting, Paused and Complete follow the same fit rules as large text (3b). No separate large-screen layouts.
 
 Theme follows the system setting (dark or light). There is no theme switch in Ana.

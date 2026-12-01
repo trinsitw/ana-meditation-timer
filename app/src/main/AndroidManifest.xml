@@ -35,6 +35,18 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Meditation timer: keeps time and rings the end bell while the screen is off" />
         </service>
+        <!-- Quick Settings tile (design 3.11); users add it themselves, Ana never asks. -->
+        <service
+            android:name=".AnaTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_ring"
+            android:label="Ana"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver android:name=".BackupAlarm" android:exported="false" />
     </application>
 </manifest>

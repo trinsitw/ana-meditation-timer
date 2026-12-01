@@ -109,6 +109,7 @@ object Engine {
 
     private fun set(s: SitState) {
         _state.value = s
+        AnaTile.refresh(app)
         val elapsed = when (s) { is SitState.Sitting -> s.elapsedMs(now()); is SitState.Paused -> s.elapsedMs; else -> 0L }
         store.saveState(s, elapsed)
         lastSaved = now()

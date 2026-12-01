@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen().setKeepOnScreenCondition { SystemClock.uptimeMillis() - shownAt < 500 }   // design 3.1
         super.onCreate(savedInstanceState)
         Engine.init(this)
+        fromTile(intent)
         enableEdgeToEdge()
         setContent {
             val state by Engine.state.collectAsState()
@@ -111,6 +112,18 @@ class MainActivity : ComponentActivity() {
         val lp = window.attributes
         lp.screenBrightness = if (dim) 0.02f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         window.attributes = lp
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        fromTile(intent)
+    }
+
+    /** The tile: Ready starts the last used duration (Q-02); any other state just shows its screen (Q-03). */
+    private fun fromTile(i: android.content.Intent?) {
+        if (i?.action != AnaTile.FROM_TILE) return
+        i.action = null
+        if (Engine.state.value == com.cannygrind.ana.core.SitState.Idle) Engine.start(Engine.store.lastMinutes)
     }
 
     override fun onStart() {
