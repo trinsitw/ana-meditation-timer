@@ -63,6 +63,11 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - (Room storage, the pending sit, Save and Discard and the under-a-minute rule moved to Stage 1, owner 30 Nov 2026.)
 - Timer screen with custom buttons; History with hold-to-delete, Go to a date, the one-day view.
 - Done when: E, D, H, T pass.
+- **Status (1 Dec 2026): built, version 0.2.0.** Automated: 50 tests pass (36 in core, 14 on Android, including the
+  upgrade of Stage 1's database). On the owner's Nothing Phone all seven checks pass: editing a button (45 → 48, no
+  countdown), hold to repeat and the 1–240 limits, Reset timer buttons, History order with the sits from 0.1.x, the bin
+  (a short tap does nothing, a 2-second hold deletes and the streak follows), Go to a date (jump, gold glow, only days
+  with a sit), Thai dates (`27 พ.ย. 2569`). The one-day view waits for Stats' calendar (Stage 3).
 
 ## Stage 3 · Stats (groups G, ST)
 
