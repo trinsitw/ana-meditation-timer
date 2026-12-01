@@ -34,7 +34,7 @@ val Plex = FontFamily(
 
 val LocalAnaColors = staticCompositionLocalOf { DarkColors }
 
-/** Follows the system theme; there is no theme switch in Ana. Countdown, Sitting and Paused pass [forceDark]. */
+/** Follows the system theme; there is no theme switch in Ana. [forceDark] is for pictures in tests only. */
 @Composable
 fun AnaTheme(forceDark: Boolean = false, content: @Composable () -> Unit) {
     val colors = if (forceDark || isSystemInDarkTheme()) DarkColors else LightColors
