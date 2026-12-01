@@ -101,11 +101,13 @@ fun DriveCard() {
     }
     val time = remember(ui.lastSyncAt) { java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(java.util.Date(ui.lastSyncAt)) }
     val unsynced = if (ui.unsynced > 0) " · " + stringResource(R.string.n_not_synced, ui.unsynced) else ""
-    val (status, statusColor) = when (ui.card) {
-        DriveCardState.NotConnected -> stringResource(R.string.only_this_phone) to c.muted
-        DriveCardState.Connected -> (if (ui.busy) stringResource(R.string.syncing) else "✓ " + stringResource(R.string.synced_at, time)) to c.muted
-        DriveCardState.Offline -> "☁ " + stringResource(R.string.offline) + unsynced to c.warn
-        DriveCardState.SignedOut, DriveCardState.SignedOutLost -> "⚠ " + stringResource(R.string.signed_out) + unsynced to c.warn
+    // The marks are drawn, not typed: ✓ ⚠ ☁ are not in the font and would come out as other glyphs or coloured emoji.
+    val (statusIcon, status, statusColor) = when (ui.card) {
+        DriveCardState.NotConnected -> Triple(null, stringResource(R.string.only_this_phone), c.muted)
+        DriveCardState.Connected -> if (ui.busy) Triple(null, stringResource(R.string.syncing), c.muted)
+            else Triple(Icons.check, stringResource(R.string.synced_at, time), c.muted)
+        DriveCardState.Offline -> Triple(Icons.cloudOff, stringResource(R.string.offline) + unsynced, c.warn)
+        DriveCardState.SignedOut, DriveCardState.SignedOutLost -> Triple(Icons.warning, stringResource(R.string.signed_out) + unsynced, c.warn)
     }
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.cloud, 20.dp, c.muted); Spacer(Modifier.width(10.dp)); T(stringResource(R.string.sync)) }
@@ -118,7 +120,10 @@ fun DriveCard() {
             Column(Modifier.weight(1f)) {
                 // Long emails wrap; they are never cut (design 6).
                 T(ui.email ?: stringResource(R.string.not_connected), 15.sp)
-                T(status, 13.sp, statusColor)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    statusIcon?.let { Icon(it, 14.dp, statusColor); Spacer(Modifier.width(6.dp)) }
+                    T(status, 13.sp, statusColor)
+                }
             }
         }
         @Composable fun Button(label: String, gold: Boolean, onClick: () -> Unit) {

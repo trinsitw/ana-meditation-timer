@@ -112,7 +112,7 @@
     <string name="offline">Offline</string>
     <string name="reconnect">Reconnect</string>
     <string name="disconnect">Disconnect</string>
-    <string name="disconnect_note">History moves to your Drive · Connect again to bring it back</string>
+    <string name="disconnect_note">If you disconnect, your history moves to your Drive. Connect again to bring it back.</string>
     <string name="lost_warning">Reconnect did not work. Disconnect anyway: the sits not yet synced will be lost.</string>
     <string name="needs_network">Google Drive needs a network connection.</string>
     <string name="google_error">Google did not connect (code %1$d).</string>

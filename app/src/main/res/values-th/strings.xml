@@ -112,7 +112,7 @@
     <string name="offline">ออฟไลน์</string>
     <string name="reconnect">เชื่อมต่อใหม่</string>
     <string name="disconnect">ตัดการเชื่อมต่อ</string>
-    <string name="disconnect_note">ประวัติจะย้ายไปอยู่ใน Drive · เชื่อมต่ออีกครั้งเพื่อดึงกลับ</string>
+    <string name="disconnect_note">ถ้าตัดการเชื่อมต่อ ประวัติจะย้ายไปอยู่ใน Drive เชื่อมต่ออีกครั้งเพื่อดึงกลับ</string>
     <string name="lost_warning">เชื่อมต่อใหม่ไม่สำเร็จ ตัดการเชื่อมต่อได้ แต่รอบที่ยังไม่ซิงค์จะหายไป</string>
     <string name="needs_network">Google Drive ต้องใช้อินเทอร์เน็ต</string>
     <string name="google_error">Google เชื่อมต่อไม่สำเร็จ (รหัส %1$d)</string>

@@ -294,6 +294,8 @@ object Icons {
             cubicTo(7.5f * s, 7f * s, 15f * s, 6f * s, 16.5f * s, 10.5f * s); cubicTo(21f * s, 10.5f * s, 21.5f * s, 18f * s, 17f * s, 18f * s); close()
         }, c, style = Stroke(ICON_STROKE.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
+    val cloudOff: DrawScope.(Color) -> Unit = { c -> cloud(c); line(c, 4f to 4f, 20f to 20f) }
+    val warning: DrawScope.(Color) -> Unit = { c -> line(c, 12f to 3.5f, 21.5f to 20f, 2.5f to 20f, 12f to 3.5f); line(c, 12f to 9.5f, 12f to 14f); line(c, 12f to 17f, 12.01f to 17f) }
     val phone: DrawScope.(Color) -> Unit = { c -> line(c, 7f to 3f, 17f to 3f, 17f to 21f, 7f to 21f, 7f to 3f); line(c, 11f to 18f, 13f to 18f) }
     val gift: DrawScope.(Color) -> Unit = { c ->
         line(c, 4f to 9f, 20f to 9f, 20f to 13f, 4f to 13f, 4f to 9f); line(c, 5.5f to 13f, 5.5f to 20f, 18.5f to 20f, 18.5f to 13f)

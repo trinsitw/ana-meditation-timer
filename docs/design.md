@@ -45,7 +45,7 @@ This file records the product and design decisions for Ana. Code is written only
 | Bell · Beep · Marimba | กริ่ง · บี๊พ · มาริมบา |
 | Countdown | นับถอยหลัง |
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
-| History moves to your Drive · Connect again to bring it back | ประวัติจะย้ายไปอยู่ใน Drive · เชื่อมต่ออีกครั้งเพื่อดึงกลับ |
+| If you disconnect, your history moves to your Drive. Connect again to bring it back. | ถ้าตัดการเชื่อมต่อ ประวัติจะย้ายไปอยู่ใน Drive เชื่อมต่ออีกครั้งเพื่อดึงกลับ |
 | This phone | เครื่องนี้ |
 | Not connected · Sits are only on this phone · Keep your sits safe and in sync in your own Drive | ยังไม่เชื่อมต่อ · รอบนั่งอยู่ในเครื่องนี้เท่านั้น · เก็บสำรองและซิงค์รอบนั่งไว้ใน Drive ของคุณ |
 | Synced · 05:52 | ซิงค์แล้ว · 05:52 |
@@ -261,7 +261,7 @@ Sound files and their generator: `design/sounds/`.
 - **Core rule: the history in Ana belongs to the connected account. When the user disconnects, the history leaves the app and stays in that account's Drive.** No questions are ever asked.
   - **Connect** with history in the app (never connected before, or sat after a Disconnect): it is uploaded and merged into Drive.
   - **Connect** with an empty app: the account's history is downloaded.
-  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `History moves to your Drive · Connect again to bring it back`. If there are unsynced sits and no network (or the sign-in has expired), Disconnect is hidden until they have synced, so nothing can be lost.
+  - **Disconnect**: Ana syncs first, then clears the history from the app; the app is empty afterwards. Under the button: `If you disconnect, your history moves to your Drive. Connect again to bring it back.` If there are unsynced sits and no network (or the sign-in has expired), Disconnect is hidden until they have synced, so nothing can be lost.
   - Because a Disconnect always empties the app, one account's history can never end up in another account. A shared tablet keeps each person's history apart. A person who moves to a new account starts it empty; the old history stays in the old account's Drive.
   - `resetAt` applies only to sits that were synced with that logbook. Ana remembers the `logbookId` it last synced; sits that never belonged to it are uploaded whole.
 - A pending sit (Complete not yet decided) blocks the rest of the app, so it can never be lost through a Disconnect.
@@ -270,11 +270,13 @@ Sound files and their generator: `design/sounds/`.
   1. Identity row: a 36 dp circle (the account's initial, or a phone icon when not connected), a title (the email, or `Not connected`), and one status line in the form **state · consequence**.
   2. At most one full-width 48 dp button: gold for the action the user needs, quiet (outlined) for Disconnect.
   3. At most one grey note with an ⓘ.
+  The status marks (✓ synced, ⚠ signed out, a crossed-out cloud for offline) are drawn as icons, not typed: the font has
+  no such glyphs and the phone would show other signs or coloured emoji.
 
   | State | Title | Status line | Button | Note |
   |---|---|---|---|---|
   | Not connected | `Not connected` | `Sits are only on this phone` (grey) | gold **Connect** | `Keep your sits safe and in sync in your own Drive` |
-  | Connected | email | `✓ Synced · 05:52` (grey) | quiet **Disconnect** | `History moves to your Drive · Connect again to bring it back` |
+  | Connected | email | `✓ Synced · 05:52` (grey) | quiet **Disconnect** | `If you disconnect, your history moves to your Drive. Connect again to bring it back.` (owner, 1 Dec 2026: reads as what Disconnect would do, not as the current state) |
   | Signed out (access expired or revoked) | email | `⚠ Signed out · 2 sits not synced` (warning colour) | gold **Reconnect** | none |
   | Offline with unsynced sits | email | `☁ Offline · 2 sits not synced` (warning colour) | none | none |
 
