@@ -41,6 +41,15 @@ android {
             storePassword = "android"
             keyAlias = "test"
             keyPassword = "android"
+        }        // The upload key, for the Play bundle only (-Pplay): from environment variables, never from the repository.
+        // ANA_UPLOAD_KEYSTORE (path), ANA_UPLOAD_PASSWORD, ANA_UPLOAD_ALIAS. Google re-signs with the app signing key.
+        System.getenv("ANA_UPLOAD_KEYSTORE")?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = System.getenv("ANA_UPLOAD_PASSWORD")
+                keyAlias = System.getenv("ANA_UPLOAD_ALIAS") ?: "upload"
+                keyPassword = System.getenv("ANA_UPLOAD_PASSWORD")
+            }
         }
     }
 
@@ -49,8 +58,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Test APKs for the owner's phones; the Play bundle gets the upload key in CI (Stage 7).
-            signingConfig = signingConfigs.getByName("test")
+            // Test APKs for the owner's phones are signed with the test key; the Play bundle (-Pplay) with the upload key.
+            signingConfig = if (project.hasProperty("play") && signingConfigs.findByName("upload") != null)
+                signingConfigs.getByName("upload") else signingConfigs.getByName("test")
         }
     }
 

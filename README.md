@@ -33,6 +33,7 @@ Stages 0 to 6 of [`docs/build-plan.md`](docs/build-plan.md) are done and tested 
 | `docs/test_fixtures/` | Golden fixture (sits) and its expected values, made outside the app |
 | `docs/build-plan.md` | Stages to build the real app |
 | `docs/sync-scenarios.md` | Google Drive sync, step by step from the user's side |
+| `docs/play-console.md` | Google Play Console steps and answers (internal testing) |
 | `docs/privacy.md` | Privacy policy (English and Thai), published at https://trinsitw.github.io/ana-meditation-timer/privacy.html |
 | `docs/google-drive-setup.md` | Google Cloud and OAuth set-up for Drive sync |
 | `docs/help/` | In-app Manual and FAQ texts (English and Thai) |

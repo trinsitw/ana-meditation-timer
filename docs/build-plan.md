@@ -127,7 +127,10 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 ## Stage 7 · Release
 
-- **Status (1 Dec 2026): on hold.** The owner uses version 0.6.0 alone for a while first, to adjust the UI where daily use
+- **Status (1 Dec 2026): internal testing started.** The owner chose: Play name `Ana Meditation Timer`, the same Play
+  account as Canny Grind, an upload key made in the session (`ana-upload.jks`, sent to the owner, not in the
+  repository). The first bundle 0.6.9 (28) is signed with it; `docs/play-console.md` holds the steps and every answer.
+- Earlier, on hold: The owner uses version 0.6.0 alone for a while first, to adjust the UI where daily use
   shows it. Open questions for when Stage 7 starts: the Play Console account and whether closed testing (12 testers,
   14 days) applies again; a new upload key of Ana's own in GitHub secrets; the Play title and category; the testers.
 
