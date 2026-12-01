@@ -56,10 +56,10 @@ import java.util.Locale
 // ---- dates in the phone's language; Thai uses the Buddhist year (design 2) ----
 
 @Composable
-private fun locale(): Locale = LocalConfiguration.current.locales[0]
+fun locale(): Locale = LocalConfiguration.current.locales[0]
 
-private fun Locale.thai() = language == "th"
-private fun yearOf(y: Int, l: Locale) = if (l.thai()) y + 543 else y
+fun Locale.thai() = language == "th"
+fun yearOf(y: Int, l: Locale) = if (l.thai()) y + 543 else y
 
 /** `27 Nov 2026` / `27 พ.ย. 2569`. */
 fun dateLabel(d: LocalDate, l: Locale) = "${d.dayOfMonth} ${d.format(DateTimeFormatter.ofPattern("MMM", l))} ${yearOf(d.year, l)}"
@@ -68,11 +68,11 @@ fun dateLabel(d: LocalDate, l: Locale) = "${d.dayOfMonth} ${d.format(DateTimeFor
 fun monthLabel(m: YearMonth, l: Locale) = "${m.format(DateTimeFormatter.ofPattern("LLLL", l))} ${yearOf(m.year, l)}"
 
 /** `27 November` / `27 พฤศจิกายน`, for TalkBack. */
-private fun dayMonth(d: LocalDate, l: Locale) = "${d.dayOfMonth} ${d.format(DateTimeFormatter.ofPattern("MMMM", l))}"
+fun dayMonth(d: LocalDate, l: Locale) = "${d.dayOfMonth} ${d.format(DateTimeFormatter.ofPattern("MMMM", l))}"
 
-/** Fills and inks of the four gold shades (the same as Stats' calendar). */
-private val shadeFill = listOf(Color.Transparent, Color(0xFF5A4A2E), Color(0xFF8A7448), Color(0xFFC2A061), Color(0xFFE0B872))
-private val shadeInk = listOf(Color.Unspecified, Color(0xFFE8E6E1), Color(0xFFF2EDE2), Color(0xFF15120B), Color(0xFF15120B))
+/** Fills and inks of the four gold shades (History's sheet, Stats' calendar and Year). */
+val shadeFill = listOf(Color.Transparent, Color(0xFF5A4A2E), Color(0xFF8A7448), Color(0xFFC2A061), Color(0xFFE0B872))
+val shadeInk = listOf(Color.Unspecified, Color(0xFFE8E6E1), Color(0xFFF2EDE2), Color(0xFF15120B), Color(0xFF15120B))
 
 /**
  * History (design 3.7, boards 5d to 5g): every saved sit by date, dates newest first and the sits of a date earliest first.
@@ -217,20 +217,5 @@ private fun Arrow(label: String, enabled: Boolean, flip: Boolean, onClick: () ->
     Box(Modifier.size(48.dp).clip(CircleShape).then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
         .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Icon(Icons.back, 22.dp, if (enabled) c.text else c.line, if (flip) Modifier.graphicsLayer(scaleX = -1f) else Modifier)
-    }
-}
-
-/** Stage 2 stand-in for Stats (design 3.6): the title and the History row; the charts come in Stage 3. */
-@Composable
-fun StatsScreen(onBack: () -> Unit, openHistory: () -> Unit) {
-    val c = LocalAnaColors.current
-    Column(Modifier.fillMaxSize().background(c.ground).padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header(stringResource(R.string.stats), onBack)
-        Row(Modifier.fillMaxWidth().height(52.dp).cardBox(c.card, c.line, 18.dp).clickable(onClick = openHistory).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            T(stringResource(R.string.history), 16.sp, modifier = Modifier.weight(1f))
-            T("›", 20.sp, c.muted)
-        }
-        if (BuildConfig.TEST_TOOLS) T(stringResource(R.string.stats_soon), 13.sp, c.muted)
     }
 }

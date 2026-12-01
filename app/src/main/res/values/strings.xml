@@ -45,4 +45,25 @@
     <string name="day_minutes">%1$s, %2$d minutes</string>
     <string name="day_no_sit">%1$s, no sit</string>
     <string name="stats_soon">The charts arrive in Stage 3.</string>
+    <string name="best_streak">best streak</string>
+    <string name="per_day_28">per day · 28 days</string>
+    <string name="days">days</string>
+    <string name="h">h</string>
+    <string name="summary_days">%1$d of %2$d days · %3$s</string>
+    <string name="year_summary">%1$d of %2$d days · %3$d h</string>
+    <string name="weeks_title">Last 12 weeks</string>
+    <string name="year_title">Year</string>
+    <string name="prev_year">Previous year</string>
+    <string name="next_year">Next year</string>
+    <string name="time_title">Time sat, all of it</string>
+    <string name="when_title">When you sit</string>
+    <string name="length_title">How long you sit</string>
+    <string name="sits_unit">sits</string>
+    <string name="records_title">Records</string>
+    <string name="r_longest">Longest sit</string>
+    <string name="r_day">Best day</string>
+    <string name="r_week">Best week</string>
+    <string name="r_month">Best month</string>
+    <string name="r_streak">Longest streak</string>
+    <string name="legend">Darker gold means a longer sit</string>
 </resources>

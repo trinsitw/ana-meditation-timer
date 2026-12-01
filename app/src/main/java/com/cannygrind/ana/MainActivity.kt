@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
             val state by Engine.state.collectAsState()
             val sits by Engine.db.sits().all().collectAsState(initial = emptyList())
             var screen by rememberSaveable { mutableStateOf("timer") }
+            val all = remember(sits) { sits.map { it.toSit() } }
             val sitDays = remember(sits) { sits.map { Days.dayOf(it.startWallMs, it.zone) }.toSet() }
 
             // Countdown, Sitting and Complete may show over the lock screen and turn it on; the first two keep it on.
@@ -74,12 +75,17 @@ class MainActivity : ComponentActivity() {
                             if (screen != "timer") BackHandler { screen = "timer" }
                             when (screen) {
                                 "settings" -> SettingsScreen { screen = "timer" }
-                                "stats" -> StatsScreen(onBack = { screen = "timer" }) { screen = "history" }
+                                "stats" -> StatsScreen(all, onBack = { screen = "timer" },
+                                    openHistory = { screen = "history" }, openDay = { screen = "day:$it" })
                                 "history" -> {
                                     BackHandler { screen = "stats" }
-                                    HistoryScreen(sits.map { it.toSit() }, day = null, onBack = { screen = "stats" })
+                                    HistoryScreen(all, day = null, onBack = { screen = "stats" })
                                 }
-                                else -> TimerScreen(Days.streak(sitDays, LocalDate.now()), openStats = { screen = "stats" }) { screen = "settings" }
+                                else -> if (screen.startsWith("day:")) {
+                                    // One day on its own, from Stats' calendar (ST-02).
+                                    BackHandler { screen = "stats" }
+                                    HistoryScreen(all, day = LocalDate.parse(screen.removePrefix("day:")), onBack = { screen = "stats" })
+                                } else TimerScreen(Days.streak(sitDays, LocalDate.now()), openStats = { screen = "stats" }) { screen = "settings" }
                             }
                         }
                     }

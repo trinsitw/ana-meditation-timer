@@ -16,6 +16,7 @@ kotlin {
 
 dependencies {
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
 }
 
 // The golden fixture lives in docs/test_fixtures (made outside the app); tests read it from there.

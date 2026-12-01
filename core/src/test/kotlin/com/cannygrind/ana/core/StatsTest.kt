@@ -1,0 +1,119 @@
+package com.cannygrind.ana.core
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+
+/** Group G in full: every stat against the golden fixture (docs/test_fixtures), made outside the app. */
+class StatsTest {
+    private val dir = File(System.getProperty("ana.fixtures"))
+    private val sits = Fixture.parse(File(dir, "golden_sits.csv").readText()).map {
+        Sit(it.id, Instant.parse(it.startUtc).toEpochMilli(), it.zone, it.plannedSec, it.actualSec)
+    }
+    private val exp = JSONObject(File(dir, "golden_expected.json").readText())
+    private val today = LocalDate.of(2026, 11, 27)
+    private val st = Stats(sits)
+
+    @Test fun `G-01 G-02 sits and total`() {
+        assertEquals(133, sits.size)
+        assertEquals(171_127L, st.totalSec)
+        assertEquals(47L, Tiles.hours(st.totalSec))
+    }
+
+    @Test fun `G-06 best streak`() {
+        assertEquals(31, st.bestStreak()?.days)
+    }
+
+    @Test fun `G-07 per day over 28 days, rest days counted`() {
+        assertEquals(24, st.perDay28(today))
+    }
+
+    @Test fun `G-08 G-09 month summaries`() {
+        val nov = st.month(YearMonth.of(2026, 11), today)
+        assertEquals(25, nov.daysSat); assertEquals(27, nov.ofDays); assertEquals(660L, nov.sec / 60)
+        val oct = st.month(YearMonth.of(2026, 10), today)
+        assertEquals(28, oct.daysSat); assertEquals(31, oct.ofDays); assertEquals(924L, oct.sec / 60)
+        assertEquals("11 h 0 min", Stats.hm(nov.sec, "h", "min"))
+        assertEquals("15 h 24 min", Stats.hm(oct.sec, "h", "min"))
+    }
+
+    @Test fun `G-10 October day levels`() {
+        val want = exp.getJSONObject("oct_levels")
+        val mins = History.minutesByDay(sits)
+        for (d in 1..31) assertEquals("Oct $d", want.getInt("$d"), History.shade(mins[LocalDate.of(2026, 10, d)] ?: 0))
+    }
+
+    @Test fun `G-11 to G-15 edge sits`() {
+        val byId = sits.associateBy { it.id }
+        assertEquals(LocalDate.of(2026, 10, 20), byId["edge-midnight"]!!.day)
+        assertEquals(LocalDate.of(2026, 10, 21), byId["edge-across"]!!.day)
+        assertEquals(20 to null, History.minutes(byId["edge-seconds"]!!))
+        assertEquals(9 to 20, History.minutes(byId["edge-early"]!!))
+        assertEquals(9, Days.hourOf(byId["edge-tokyo"]!!.startWallMs, "Asia/Tokyo"))
+    }
+
+    @Test fun `G-16 last 12 weeks, oldest first`() {
+        val want = exp.getJSONArray("last_12_weeks_hours")
+        val got = st.last12Weeks(today)
+        assertEquals(12, got.size)
+        for (i in 0 until 12) {
+            val w = want.getJSONArray(i)
+            assertEquals(LocalDate.parse(w.getString(0)), got[i].first)
+            assertEquals(w.getDouble(1), got[i].second / 3600.0, 0.0001)
+        }
+    }
+
+    @Test fun `G-17 year 2026`() {
+        val y = st.year(2026, today)
+        assertEquals(98, y.daysSat); assertEquals(331, y.ofDays); assertEquals(47L, y.sec / 3600)
+        assertEquals(365, st.year(2025, today).ofDays)   // a past year counts all its days
+    }
+
+    @Test fun `G-18 when you sit`() {
+        val want = exp.getJSONArray("sits_by_hour")
+        assertEquals((0 until 24).map { want.getInt(it) }, st.byHour().toList())
+    }
+
+    @Test fun `G-19 how long you sit, by planned value`() {
+        assertEquals(listOf("10" to 23, "15" to 39, "20" to 37, "25" to 1, "30" to 16, "45" to 16, "120" to 1),
+            st.byPlanned().map { it.label to it.count })
+    }
+
+    @Test fun `G-19 more than ten values are grouped into ranges`() {
+        val many = (1..14).map { Sit("m$it", 0, "UTC", it * 5 * 60, it * 5 * 60) }
+        val g = Stats(many).byPlanned()
+        assertEquals(true, g.size <= 10)
+        assertEquals(14, g.sumOf { it.count })
+        assertEquals("5–9", g.first().label)
+    }
+
+    @Test fun `G-20 records`() {
+        val r = st.records()!!
+        assertEquals("edge-longest", r.longestSit.id); assertEquals(120, r.longestSit.actualSec / 60)
+        assertEquals(LocalDate.of(2026, 10, 22), r.bestDay.first); assertEquals(140L, r.bestDay.second / 60)
+        assertEquals(LocalDate.of(2026, 10, 19), r.bestWeek.first); assertEquals(358L, r.bestWeek.second / 60)
+        assertEquals(YearMonth.of(2026, 10), r.bestMonth.first); assertEquals(924L, r.bestMonth.second / 60)
+        assertEquals(31, r.longestStreak.days)
+    }
+
+    @Test fun `G-21 first sit and the cumulative line`() {
+        assertEquals(LocalDate.of(2026, 8, 11), st.firstDay)
+        val c = st.cumulative(today)
+        assertEquals(LocalDate.of(2026, 8, 11), c.first().first)
+        assertEquals(today, c.last().first)
+        assertEquals(171_127L, c.last().second)
+        assertEquals(c.size.toLong(), java.time.temporal.ChronoUnit.DAYS.between(LocalDate.of(2026, 8, 11), today) + 1)
+    }
+
+    @Test fun `ST-09 empty`() {
+        val e = Stats(emptyList())
+        assertEquals(0L, e.totalSec); assertEquals(0, e.perDay28(today)); assertEquals(null, e.bestStreak())
+        assertEquals(Stats.Summary(0, 27, 0), e.month(YearMonth.of(2026, 11), today))
+        assertEquals(null, e.records())
+        assertEquals(emptyList<Pair<LocalDate, Long>>(), e.cumulative(today))
+    }
+}

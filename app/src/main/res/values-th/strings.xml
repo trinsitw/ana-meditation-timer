@@ -45,4 +45,25 @@
     <string name="day_minutes">%1$s %2$d นาที</string>
     <string name="day_no_sit">%1$s ไม่มีรอบนั่ง</string>
     <string name="stats_soon">กราฟจะมาใน Stage 3</string>
+    <string name="best_streak">ติดต่อกันสูงสุด</string>
+    <string name="per_day_28">ต่อวัน · 28 วัน</string>
+    <string name="days">วัน</string>
+    <string name="h">ชม.</string>
+    <string name="summary_days">%1$d จาก %2$d วัน · %3$s</string>
+    <string name="year_summary">%1$d จาก %2$d วัน · %3$d ชม.</string>
+    <string name="weeks_title">12 สัปดาห์ล่าสุด</string>
+    <string name="year_title">รายปี</string>
+    <string name="prev_year">ปีก่อน</string>
+    <string name="next_year">ปีถัดไป</string>
+    <string name="time_title">เวลานั่งสะสมทั้งหมด</string>
+    <string name="when_title">ช่วงเวลาที่นั่ง</string>
+    <string name="length_title">นั่งนานแค่ไหน</string>
+    <string name="sits_unit">รอบ</string>
+    <string name="records_title">สูงสุด</string>
+    <string name="r_longest">รอบที่นานที่สุด</string>
+    <string name="r_day">วันที่มากที่สุด</string>
+    <string name="r_week">สัปดาห์ที่มากที่สุด</string>
+    <string name="r_month">เดือนที่มากที่สุด</string>
+    <string name="r_streak">ติดต่อกันนานที่สุด</string>
+    <string name="legend">สีทองยิ่งเข้มยิ่งนั่งนาน</string>
 </resources>

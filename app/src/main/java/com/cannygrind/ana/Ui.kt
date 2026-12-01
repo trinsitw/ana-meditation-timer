@@ -162,6 +162,17 @@ object Icons {
         line(c, 3.5f to 5f, 20.5f to 5f, 20.5f to 20.5f, 3.5f to 20.5f, 3.5f to 5f); line(c, 3.5f to 10f, 20.5f to 10f)
         line(c, 8f to 3f, 8f to 7f); line(c, 16f to 3f, 16f to 7f)
     }
+    val avg: DrawScope.(Color) -> Unit = { c -> ring(c, 12f, 12f, 7f); line(c, 5f to 19f, 19f to 5f) }
+    val cup: DrawScope.(Color) -> Unit = { c ->
+        line(c, 8f to 4f, 16f to 4f, 16f to 9f); line(c, 8f to 4f, 8f to 9f)
+        val s = size.width / 24f
+        drawArc(c, 0f, 180f, false, topLeft = Offset(8f * s, 5f * s), size = Size(8f * s, 8f * s), style = Stroke(1.8f * s, cap = StrokeCap.Round))
+        line(c, 8f to 6f, 5f to 6f); line(c, 16f to 6f, 19f to 6f); line(c, 12f to 13f, 12f to 17f); line(c, 8f to 20f, 16f to 20f)
+    }
+    val list: DrawScope.(Color) -> Unit = { c ->
+        line(c, 8f to 6f, 20f to 6f); line(c, 8f to 12f, 20f to 12f); line(c, 8f to 18f, 20f to 18f)
+        ring(c, 4f, 6f, 1f); ring(c, 4f, 12f, 1f); ring(c, 4f, 18f, 1f)
+    }
     val close: DrawScope.(Color) -> Unit = { c -> line(c, 6f to 6f, 18f to 18f); line(c, 18f to 6f, 6f to 18f) }
     val check: DrawScope.(Color) -> Unit = { c -> line(c, 4f to 12f, 9f to 17f, 20f to 6f) }
     val bell: DrawScope.(Color) -> Unit = { c ->
