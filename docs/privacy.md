@@ -1,6 +1,6 @@
 # Ana · Privacy policy
 
-Effective: 30 November 2026
+Effective: 30 November 2026  
 App: Ana · Meditation Timer (`com.cannygrind.ana`), made by Canny Grind Studio
 
 [ภาษาไทยอยู่ด้านล่าง](#ภาษาไทย)
@@ -46,7 +46,7 @@ Email cannygrind@gmail.com
 
 ## ภาษาไทย
 
-มีผลตั้งแต่: 30 พฤศจิกายน 2569
+มีผลตั้งแต่: 30 พฤศจิกายน 2569  
 แอป: Ana · Meditation Timer (`com.cannygrind.ana`) จัดทำโดย Canny Grind Studio
 
 ### สรุปสั้นๆ

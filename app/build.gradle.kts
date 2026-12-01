@@ -20,8 +20,8 @@ android {
         applicationId = "com.cannygrind.ana"
         minSdk = 29
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.6.0"
+        versionCode = 20
+        versionName = "0.6.1"
         // Test tools (Simulate Android closing Ana) exist in test builds only; the Play bundle is built with -Pplay.
         buildConfigField("boolean", "TEST_TOOLS", if (project.hasProperty("play")) "false" else "true")
     }

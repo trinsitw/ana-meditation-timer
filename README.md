@@ -31,7 +31,7 @@ Design done; a throwaway prototype is on the `prototype` branch for trying Ana o
 | `docs/test_fixtures/` | Golden fixture (sits) and its expected values, made outside the app |
 | `docs/build-plan.md` | Stages to build the real app |
 | `docs/sync-scenarios.md` | Google Drive sync, step by step from the user's side |
-| `docs/privacy.md` | Privacy policy (English and Thai) |
+| `docs/privacy.md` | Privacy policy (English and Thai), published at https://trinsitw.github.io/ana-meditation-timer/privacy.html |
 | `docs/google-drive-setup.md` | Google Cloud and OAuth set-up for Drive sync |
 | `docs/help/` | In-app Manual and FAQ texts (English and Thai) |
 | `design/sounds/` | Alert sound sets and the script that generates them |

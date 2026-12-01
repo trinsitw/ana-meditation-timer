@@ -1,0 +1,38 @@
+# Publishes the privacy policy (docs/privacy.md) as an ordinary web page on GitHub Pages:
+# https://trinsitw.github.io/ana-meditation-timer/privacy.html  (only this page is published)
+name: Privacy page
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/privacy.md, tools/make_privacy_page.py, .github/workflows/privacy-page.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}privacy.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown==3.7
+      - run: python tools/make_privacy_page.py docs/privacy.md site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -282,7 +282,7 @@ Sound files and their generator: `design/sounds/`.
   seconds. If Google Play refuses `USE_EXACT_ALARM` for Ana, the fallback is `SCHEDULE_EXACT_ALARM`, asked once in plain
   words at the first sit, never a permissions screen; without it the foreground service alone keeps time.
 - Application ID: **`com.cannygrind.ana`** (permanent once published).
-- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), linked as https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md from the store and from About. Data safety form: no data collected or shared.
+- Google Play, free. Privacy policy: `docs/privacy.md` in this repository (English and Thai), published as an ordinary web page at https://trinsitw.github.io/ana-meditation-timer/privacy.html (GitHub Pages, built from that file by `.github/workflows/privacy-page.yml`, nothing else published) and linked from the store and from About. Data safety form: no data collected or shared.
 - **No crash reporting** and no other telemetry, confirmed by the owner. A crash is known only if a user writes in.
 - **Android Auto Backup is off**, for both cloud backup and device-to-device transfer (`allowBackup=false`, plus `dataExtractionRules` excluding everything on Android 12+). The only backup is the Google Drive sync the user chooses, so a reinstall can never bring back history that was disconnected or deleted. A user who never connects Drive starts empty on a new phone (sync scenario 1).
 - **No export or import of files** (owner, 1 Dec 2026). Ana stays simple: many users are older and not at ease with files. The safe way to keep history is Drive, which a family member can connect once for them.

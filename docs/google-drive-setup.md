@@ -21,7 +21,7 @@ Google Cloud Console and Play Console; the code only needs the package name and 
 - **Keep that project for ever.** Users' `ana.json` lives in the project's app data folder; a new project could not see it.
 - Turn the **Google Drive API** on.
 - **OAuth consent screen**: app name Ana, support email cannygrind@gmail.com, the privacy policy address
-  (https://github.com/trinsitw/ana-meditation-timer/blob/main/docs/privacy.md), scope `drive.appdata` only.
+  (https://trinsitw.github.io/ana-meditation-timer/privacy.html), scope `drive.appdata` only.
   **Publish it to production** before anyone else uses the app: an app left in "Testing" asks users to sign in to Drive
   again about every 7 days and allows only listed test users. Check Google's current rules on whether `drive.appdata`
   needs verification.

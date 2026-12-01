@@ -63,7 +63,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 
 const val SOURCE_URL = "https://github.com/trinsitw/ana-meditation-timer"
-const val PRIVACY_URL = "$SOURCE_URL/blob/main/docs/privacy.md"
+const val PRIVACY_URL = "https://trinsitw.github.io/ana-meditation-timer/privacy.html"
 
 /** A full-width row of Settings: icon, words, and › when it opens a page. */
 @Composable
