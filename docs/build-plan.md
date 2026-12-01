@@ -121,9 +121,9 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 - The five tile states; tapping starts the last duration or opens the current screen.
 - Done when: Q passes on the phones.
-- **Status (1 Dec 2026): built, version 0.6.0.** Core: the five tile states (Q-01). App: the tile redraws when the sit
+- **Status (1 Dec 2026): done, version 0.6.0.** Core: the five tile states (Q-01). App: the tile redraws when the sit
   changes and every second while the clock runs; a tap starts the last used duration when nothing is going on, or opens
-  the sit's screen; Android asks to unlock first. Waiting for the owner's phones.
+  the sit's screen; Android asks to unlock first. **Done: all six tile checks passed on the owner's phone (1 Dec 2026).**
 
 ## Stage 7 · Release
 
