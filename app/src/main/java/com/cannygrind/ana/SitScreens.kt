@@ -138,7 +138,7 @@ fun SittingScreen(s: SitState.Sitting, setDim: (Boolean) -> Unit) {
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { Engine.simulateAndroidClosingAna() }.padding(12.dp))
         }
         Box(Modifier.weight(1f).offset { drift }, contentAlignment = Alignment.Center) {
-            Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 2.dp, s.plannedSec, Night.sitText) {
+            Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 4.dp, s.plannedSec, Night.sitText) {
                 val sec = ((left + 999) / 1000).coerceAtLeast(0)
                 val said = stringResource(R.string.say_left, (sec / 60).toInt(), (sec % 60).toInt(), s.plannedSec / 60)
                 T(clock(left), capped(64f, 80f), Night.dim, FontWeight.Light, Modifier.clearAndSetSemantics { contentDescription = said })
@@ -167,7 +167,7 @@ fun PausedScreen(s: SitState.Paused) {
     LaunchedEffect(Unit) { view.announceForAccessibility(said) }
     Column(Modifier.fillMaxSize().background(Night.deep).padding(top = 72.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 2.dp, s.plannedSec, Night.sitText) {
+            Dial(left / (s.plannedSec * 1000f), Night.sitRing, Night.sitTrack, 4.dp, s.plannedSec, Night.sitText) {
                 T(clock(left), capped(64f, 80f), Night.dim, FontWeight.Light, Modifier.graphicsLayer { alpha = a })
             }
         }
