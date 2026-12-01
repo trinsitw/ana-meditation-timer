@@ -170,7 +170,7 @@ private fun SitRow(s: Sit, minLabel: String, onDelete: (String) -> Unit) {
         }
         HoldButton(2000, { onDelete(s.id) }, stringResource(R.string.delete_hold), size = 44.dp, border = Color.Transparent,
             confirmHint = stringResource(R.string.again_delete)) {
-            Icon(Icons.bin, 18.dp, Night.dim)
+            Icon(Icons.bin, 18.dp, LocalAnaColors.current.muted)
         }
     }
 }

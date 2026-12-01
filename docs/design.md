@@ -134,7 +134,7 @@ Every text colour reaches at least 4.5:1 against the ground and cards it sits on
 
 **Page titles**: every screen reached with ‹ Back shares one header row: ‹, then the page name at 18 sp, and at most one icon button on the right (History's calendar). Stats `Stats` / `สถิติ`, History and the one-day view `History` / `ประวัติ`, Settings `Settings` / `ตั้งค่า`, About `About` / `เกี่ยวกับ`. The Timer, Countdown, Sitting, Paused and Complete have no title: they are the main screen and the sit itself.
 
-**Countdown, Sitting and Paused follow the phone's theme too** (owner, 1 Dec 2026; they were dark in both themes before). In light they use the light tokens, kept quiet: ground `#F5F2EA`, ring `#C9AE78` on `#ECE6D8`, time `#7D776B`, the countdown ring and ▶ in light gold `#A67C2E`. Sitting still dims the screen after 10 seconds. Font: IBM Plex Sans + IBM Plex Sans Thai.
+**Countdown, Sitting and Paused follow the phone's theme too** (owner, 1 Dec 2026; they were dark in both themes before). In light they use the light tokens, kept quiet: ground `#F5F2EA`, ring `#C9AE78` on `#ECE6D8`, time `#7D776B`, the countdown ring and ▶ in light gold `#A67C2E`. Sitting still dims the screen after 10 seconds. Sitting and Paused use Countdown's colours, as bright (owner, 1 Dec 2026: the screen itself dims 10 s into a sit, so the colours need not): the gold ring on its track, the time in the text colour, `/ 20 min` in grey, on the same ground. Font: IBM Plex Sans + IBM Plex Sans Thai.
 
 ## 3b. Large text (up to 200%)
 

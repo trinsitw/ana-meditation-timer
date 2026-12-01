@@ -71,16 +71,18 @@ data class SitPalette(
     val gold: Color, val ringTrack: Color, val sitRing: Color, val sitTrack: Color, val sitText: Color, val onGold: Color,
 )
 
+// Sitting and Paused are as bright as Countdown (owner, 1 Dec 2026): the screen itself dims 10 s into a sit, so the
+// colours need not. The sit names (deep, dim, sitRing, sitTrack, sitText) now hold Countdown's colours.
 val DarkSit = SitPalette(
-    ground = Color(0xFF0F1115), deep = Color(0xFF07080A), card = Color(0xFF1A1D23), line = Color(0xFF2A2E36), text = Color(0xFFE8E6E1),
-    muted = Color(0xFF9AA0A6), dim = Color(0xFF6E737B), gold = Color(0xFFE0B872), ringTrack = Color(0xFF22262D),
-    sitRing = Color(0xFF5C4E33), sitTrack = Color(0xFF15171B), sitText = Color(0xFF8E949C), onGold = Color(0xFF15120B),
+    ground = Color(0xFF0F1115), deep = Color(0xFF0F1115), card = Color(0xFF1A1D23), line = Color(0xFF2A2E36), text = Color(0xFFE8E6E1),
+    muted = Color(0xFF9AA0A6), dim = Color(0xFFE8E6E1), gold = Color(0xFFE0B872), ringTrack = Color(0xFF22262D),
+    sitRing = Color(0xFFE0B872), sitTrack = Color(0xFF22262D), sitText = Color(0xFF9AA0A6), onGold = Color(0xFF15120B),
 )
 
 val LightSit = SitPalette(
     ground = Color(0xFFF5F2EA), deep = Color(0xFFF5F2EA), card = Color(0xFFFFFFFF), line = Color(0xFFE2DCCD), text = Color(0xFF1F1D18),
-    muted = Color(0xFF6B665B), dim = Color(0xFF7D776B), gold = Color(0xFFA67C2E), ringTrack = Color(0xFFE7E1D3),
-    sitRing = Color(0xFFC9AE78), sitTrack = Color(0xFFECE6D8), sitText = Color(0xFF8A8478), onGold = Color(0xFFFFFFFF),
+    muted = Color(0xFF6B665B), dim = Color(0xFF1F1D18), gold = Color(0xFFA67C2E), ringTrack = Color(0xFFE7E1D3),
+    sitRing = Color(0xFFA67C2E), sitTrack = Color(0xFFE7E1D3), sitText = Color(0xFF6B665B), onGold = Color(0xFFFFFFFF),
 )
 
 val Night: SitPalette
