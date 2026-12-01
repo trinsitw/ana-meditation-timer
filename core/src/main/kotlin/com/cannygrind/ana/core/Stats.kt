@@ -78,16 +78,15 @@ class Stats(private val sits: List<Sit>) {
     /** Sits started in each hour of the day, where they happened. */
     fun byHour(): IntArray = IntArray(24).also { a -> sits.forEach { a[Days.hourOf(it.startWallMs, it.zone)]++ } }
 
-    /** Sits per planned duration, ascending; more than ten values are grouped into ranges. */
+    /**
+     * Sits per planned duration in ten fixed bars named by the default timer values (owner, 1 Dec 2026): each bar holds
+     * the planned minutes above the bar before it, up to its own value (17 → 20, 37 → 45, 200 → 120). Always all ten.
+     */
     fun byPlanned(): List<Bar> {
-        val counts = sits.groupingBy { it.plannedSec / 60 }.eachCount().toSortedMap()
-        if (counts.size <= 10) return counts.map { (m, n) -> Bar("$m", n) }
-        val edges = listOf(1, 5, 10, 15, 20, 30, 45, 60, 90, 120)
-        return edges.mapIndexedNotNull { i, lo ->
-            val hi = edges.getOrNull(i + 1)
-            val n = counts.filterKeys { it >= lo && (hi == null || it < hi) }.values.sum()
-            if (n == 0) null else Bar(if (hi == null) "$lo+" else "$lo–${hi - 1}", n)
-        }
+        val edges = TimerButtons.DEFAULTS
+        val n = IntArray(edges.size)
+        sits.forEach { s -> n[edges.indexOfFirst { s.plannedSec / 60 <= it }.takeIf { it >= 0 } ?: edges.lastIndex]++ }
+        return edges.mapIndexed { i, e -> Bar("$e", n[i]) }
     }
 
     /** Longest sit, best day, week (from Monday) and month by time sat, longest streak; the earliest when tied. */

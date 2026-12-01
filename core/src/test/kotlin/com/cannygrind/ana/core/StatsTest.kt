@@ -78,17 +78,15 @@ class StatsTest {
         assertEquals((0 until 24).map { want.getInt(it) }, st.byHour().toList())
     }
 
-    @Test fun `G-19 how long you sit, by planned value`() {
-        assertEquals(listOf("10" to 23, "15" to 39, "20" to 37, "25" to 1, "30" to 16, "45" to 16, "120" to 1),
+    @Test fun `G-19 how long you sit, ten fixed bars by planned value`() {
+        assertEquals(listOf("5" to 0, "10" to 23, "15" to 39, "20" to 37, "25" to 1, "30" to 16, "45" to 16, "60" to 0, "90" to 0, "120" to 1),
             st.byPlanned().map { it.label to it.count })
     }
 
-    @Test fun `G-19 more than ten values are grouped into ranges`() {
-        val many = (1..14).map { Sit("m$it", 0, "UTC", it * 5 * 60, it * 5 * 60) }
-        val g = Stats(many).byPlanned()
-        assertEquals(true, g.size <= 10)
-        assertEquals(14, g.sumOf { it.count })
-        assertEquals("5–9", g.first().label)
+    @Test fun `G-19 odd values fall into the bar at or above them`() {
+        val odd = listOf(1, 5, 6, 17, 28, 37, 46, 61, 91, 240).mapIndexed { i, m -> Sit("o$i", 0, "UTC", m * 60, m * 60) }
+        assertEquals(listOf(2, 1, 0, 1, 0, 1, 1, 1, 1, 2), Stats(odd).byPlanned().map { it.count })
+        assertEquals(10, Stats(emptyList()).byPlanned().size)
     }
 
     @Test fun `G-20 records`() {

@@ -158,7 +158,7 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
         // 7. How long you sit
         val lengths = remember(st) { st.byPlanned() }
         Card(stringResource(R.string.length_title), stringResource(R.string.sits_unit)) {
-            Bars(lengths.map { it.count.toDouble() }, lengths.map { "${it.count}" }, lengths.map { it.label })
+            Bars(lengths.map { it.count.toDouble() }, lengths.map { if (it.count > 0) "${it.count}" else "" }, lengths.map { it.label })
         }
 
         // 8. Records
@@ -432,9 +432,13 @@ private fun WhenDial(byHour: IntArray) {
             fun o(x: Float, y: Float) = Offset(x * k, y * k)
             drawArc(Color(0xFF3E6A8E), 180f, 180f, true, o(8f, 8f), Size(224 * k, 224 * k))
             drawArc(Color(0xFF141C34), 0f, 180f, true, o(8f, 8f), Size(224 * k, 224 * k))
+            // Each cloud is one shape (three circles joined), so its white is even where the circles meet.
             sky.first.forEach { (p, s) ->
-                val white = Color.White.copy(alpha = 0.5f)
-                drawCircle(white, 6 * s * k, o(p.x - 7 * s, p.y)); drawCircle(white, 8 * s * k, o(p.x + s, p.y - 4 * s)); drawCircle(white, 5.5f * s * k, o(p.x + 9 * s, p.y))
+                fun puff(x: Float, y: Float, r: Float) = Path().apply { addOval(androidx.compose.ui.geometry.Rect(o(x, y), r * k)) }
+                val cloud = Path.combine(androidx.compose.ui.graphics.PathOperation.Union,
+                    Path.combine(androidx.compose.ui.graphics.PathOperation.Union, puff(p.x - 7 * s, p.y, 6 * s), puff(p.x + s, p.y - 4 * s, 8 * s)),
+                    puff(p.x + 9 * s, p.y, 5.5f * s))
+                drawPath(cloud, Color.White.copy(alpha = 0.5f))
             }
             sky.second.forEachIndexed { idx, (p, rad) ->
                 val a = if (still) 0.7f else 0.25f + 0.75f * (0.5f - 0.5f * cos(2 * PI.toFloat() * (phase + (idx % 3) / 3f)))
