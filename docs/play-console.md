@@ -60,7 +60,7 @@ sit with the screen off.
 | App access | All functionality is available without special access |
 | Ads | No, the app contains no ads |
 | Content rating | Questionnaire: category *All other app types*; answer **No** to every question (no violence, sexuality, language, gambling, user interaction, sharing of location, purchases) |
-| Target audience | 18 and over (Ana is not made for children; this keeps the Families policy out) |
+| Target audience | 13–15, 16–17 and 18 and over (owner's choice, 1 Dec 2026: teens who meditate are welcome). Nothing under 13, which keeps the Families policy out. Appeals to children: No |
 | News app | No |
 | Government app | No |
 | Financial features | None |
