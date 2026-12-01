@@ -8,6 +8,11 @@ This file records the product and design decisions for Ana. Code is written only
 - It only tells the user when time is up. Sounds from the outside world are not Ana's business.
 - Free, with no ads, no in-app purchases, no account and no analytics.
 - Built for the 95% case: one person, one Google account, a phone and maybe a tablet.
+- **Design philosophy (owner, 1 Dec 2026): simple in front, careful behind.** What the user sees stays as plain as
+  possible: few words, one action at a time, no questions, nothing to set up twice. The hard cases are the app's job,
+  decided in this document and covered by tests, never handed to the user. Google Drive is the model: one card, one
+  line, at most one button; behind it, merging devices, deletes that never come back, Delete all from offline, accounts
+  kept apart, expired access, and nothing ever lost in silence.
 
 **Never in scope:** group mode, background sounds, breathing guides, post-sit self-rating, interval bells, automatic Do Not Disturb, Health Connect.
 
