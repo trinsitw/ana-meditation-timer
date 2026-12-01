@@ -61,8 +61,8 @@ object History {
 object Tiles {
     fun hours(totalSec: Long) = totalSec / 3600
 
-    /** `+0.3` for a 20-minute sit; nothing when the sit adds less than 0.05 h (no `+0.0`). */
-    fun hoursDelta(sec: Int): String = "+%.1f".format(java.util.Locale.ROOT, sec / 3600.0).takeIf { it != "+0.0" } ?: ""
+    /** What this sit adds to total hours, in whole minutes: `20` shows as `(+20 min)`. */
+    fun minutesAdded(sec: Int) = Days.minutes(sec)
 
     /** The streak before and after a sit on [sitDay] joins the saved days. */
     fun streaks(saved: Set<LocalDate>, sitDay: LocalDate, today: LocalDate) =

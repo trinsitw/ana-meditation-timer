@@ -156,7 +156,7 @@ fun PausedScreen(s: SitState.Paused) {
 fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, totalSecBefore: Long) {
     val c = LocalAnaColors.current
     val early = s.sit.actualSec < s.sit.plannedSec
-    val delta = com.cannygrind.ana.core.Tiles.hoursDelta(s.sit.actualSec)
+    val delta = "(+${com.cannygrind.ana.core.Tiles.minutesAdded(s.sit.actualSec)} ${stringResource(R.string.min)})"
     Column(Modifier.fillMaxSize().background(c.ground).padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -171,7 +171,7 @@ fun CompleteScreen(s: SitState.Complete, streakBefore: Int, streakAfter: Int, to
             }
             if (s.dndSilenced) T("⊖  " + stringResource(R.string.dnd_silenced), 14.sp, Orange)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tile(Modifier.weight(1f), Icons.flame, c.gold, "$streakAfter", if (streakAfter > streakBefore) "+${streakAfter - streakBefore}" else "",
+                Tile(Modifier.weight(1f), Icons.flame, c.gold, "$streakAfter", if (streakAfter > streakBefore) "(+${streakAfter - streakBefore})" else "",
                     stringResource(R.string.day_streak))
                 Tile(Modifier.weight(1f), Icons.alarm, c.muted, "${com.cannygrind.ana.core.Tiles.hours(totalSecBefore + s.sit.actualSec)}", delta, stringResource(R.string.total_hours))
             }

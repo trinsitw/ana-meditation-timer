@@ -99,11 +99,10 @@ class Stage2Test {
 
     // ---- E tiles ----
 
-    @Test fun `E-08 E-09 total hours and its change`() {
-        assertEquals("+0.3", Tiles.hoursDelta(20 * 60))
-        assertEquals("", Tiles.hoursDelta(2 * 60))      // no +0.0
-        assertEquals("", Tiles.hoursDelta(2 * 60 + 59))
-        assertEquals("+0.1", Tiles.hoursDelta(3 * 60))
+    @Test fun `E-08 E-09 total hours and the minutes this sit adds`() {
+        assertEquals(20, Tiles.minutesAdded(20 * 60))
+        assertEquals(1, Tiles.minutesAdded(60))
+        assertEquals(9, Tiles.minutesAdded(9 * 60 + 59))
         val sits = Fixture.parse(File(System.getProperty("ana.fixtures"), "golden_sits.csv").readText())
         val total = sits.sumOf { it.actualSec.toLong() }
         assertEquals(47L, Tiles.hours(total + 20 * 60))

@@ -114,9 +114,9 @@ correct looks like, so the app is checked against the owner's rules, not against
 | E-05 | Discard held 2 s | Not stored anywhere; Timer |
 | E-06 | Back on Complete | Does nothing |
 | E-07 | Open Ana while pending | Complete, from the icon and from the tile |
-| E-08 | Tiles (golden fixture, 20-min sit today) | Day streak `24 +1`; total hours `47 +0.3` |
-| E-09 | 2-min sit | Total hours shows `47` with no `+0.0` |
-| E-10 | First sit of a new streak day | Streak delta `+1`; second sit the same day: no delta |
+| E-08 | Tiles (golden fixture, 20-min sit today) | Day streak `24 (+1)`; total hours `47 (+20 min)` |
+| E-09 | 1-min sit; 9 of 20 min | Total hours `47 (+1 min)`; `(+9 min)`, the minutes sat |
+| E-10 | First sit of a new streak day | Streak `(+1)`; second sit the same day: nothing in brackets |
 | E-11 | Saved two days later | Counts on the day the countdown started; streak recomputed |
 | E-12 | Pending sit | Not in stats, not synced |
 
