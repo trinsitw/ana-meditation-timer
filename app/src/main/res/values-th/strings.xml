@@ -85,7 +85,6 @@
     <string name="only_this_phone">รอบนั่งอยู่ในเครื่องนี้เท่านั้น</string>
     <string name="connect">เชื่อมต่อ</string>
     <string name="connect_note">เก็บสำรองและซิงค์รอบนั่งไว้ใน Drive ของคุณ</string>
-    <string name="drive_later">Google Drive จะมาใน Stage 5 (เฉพาะรุ่นทดสอบ)</string>
     <string name="version">เวอร์ชัน</string>
     <string name="made_by">จัดทำโดย</string>
     <string name="fact_free">ฟรี ไม่มีโฆษณา ไม่มีการซื้อในแอป</string>
@@ -107,4 +106,16 @@
     <string name="say_len_one">บ่อยที่สุด %1$d ถึง %2$d นาที %3$d รอบ</string>
     <string name="say_len_two">บ่อยที่สุด %1$d ถึง %2$d นาที %3$d รอบ รองลงมา %4$d ถึง %5$d นาที %6$d รอบ</string>
     <string name="say_time">%1$d ชั่วโมง ตั้งแต่ %2$s</string>
+    <string name="synced_at">ซิงค์แล้ว · %1$s</string>
+    <string name="signed_out">ต้องลงชื่อเข้าใช้ใหม่</string>
+    <string name="n_not_synced">%1$d รอบยังไม่ซิงค์</string>
+    <string name="offline">ออฟไลน์</string>
+    <string name="reconnect">เชื่อมต่อใหม่</string>
+    <string name="disconnect">ตัดการเชื่อมต่อ</string>
+    <string name="disconnect_note">ประวัติจะย้ายไปอยู่ใน Drive · เชื่อมต่ออีกครั้งเพื่อดึงกลับ</string>
+    <string name="lost_warning">เชื่อมต่อใหม่ไม่สำเร็จ ตัดการเชื่อมต่อได้ แต่รอบที่ยังไม่ซิงค์จะหายไป</string>
+    <string name="needs_network">Google Drive ต้องใช้อินเทอร์เน็ต</string>
+    <string name="google_error">Google เชื่อมต่อไม่สำเร็จ (รหัส %1$d)</string>
+    <string name="syncing">กำลังซิงค์…</string>
+    <string name="delete_where_drive">Google Drive</string>
 </resources>

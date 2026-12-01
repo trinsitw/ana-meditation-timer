@@ -101,6 +101,12 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 - `core`: merge by id, `deleted` markers, `logbookId` / `resetAt`, the connected-account rule, all with a fake Drive.
 - `app`: AuthorizationClient, Drive REST, automatic sync moments, the four Drive card states, 401 retry, error codes.
 - Done when: Y passes; Drive end to end passes with the test build **and** a Play internal-testing build.
+- **Status (1 Dec 2026): built, version 0.5.0; waiting for the owner's Cloud project and the test build's OAuth client.**
+  Core: the sync rules with a fake Drive, all of group Y's logic (union, markers, Delete all with resetAt from offline,
+  a sit that never belonged uploaded whole, disconnect, settings where the last change wins, the four card states).
+  App: Google Identity's AuthorizationClient with `drive.appdata` only, Drive REST for the one `ana.json`, the 401 retry,
+  sync after a sit, on app open, when the network returns and on pull-to-refresh, the Drive card's four states, Delete
+  all shows the account when connected. Settings sync: the last change wins (owner).
 
 ## Stage 6 · Quick Settings tile (group Q)
 

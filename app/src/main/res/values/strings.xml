@@ -85,7 +85,6 @@
     <string name="only_this_phone">Sits are only on this phone</string>
     <string name="connect">Connect</string>
     <string name="connect_note">Keep your sits safe and in sync in your own Drive</string>
-    <string name="drive_later">Google Drive comes in Stage 5 (test builds only).</string>
     <string name="version">Version</string>
     <string name="made_by">Made by</string>
     <string name="fact_free">Free. No ads, no purchases.</string>
@@ -107,4 +106,16 @@
     <string name="say_len_one">Most often %1$d to %2$d minutes, %3$d sits</string>
     <string name="say_len_two">Most often %1$d to %2$d minutes, %3$d sits; then %4$d to %5$d minutes, %6$d sits</string>
     <string name="say_time">%1$d hours since %2$s</string>
+    <string name="synced_at">Synced · %1$s</string>
+    <string name="signed_out">Signed out</string>
+    <string name="n_not_synced">%1$d sits not synced</string>
+    <string name="offline">Offline</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="disconnect_note">History moves to your Drive · Connect again to bring it back</string>
+    <string name="lost_warning">Reconnect did not work. Disconnect anyway: the sits not yet synced will be lost.</string>
+    <string name="needs_network">Google Drive needs a network connection.</string>
+    <string name="google_error">Google did not connect (code %1$d).</string>
+    <string name="syncing">Syncing…</string>
+    <string name="delete_where_drive">Google Drive</string>
 </resources>

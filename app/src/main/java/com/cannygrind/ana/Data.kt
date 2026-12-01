@@ -72,6 +72,17 @@ abstract class SitDao {
     @Query("SELECT * FROM sits")
     abstract suspend fun allOnce(): List<SitEntity>
 
+    @Query("SELECT * FROM deleted")
+    abstract suspend fun markers(): List<DeletedEntity>
+
+    /** After a sync: this phone holds exactly what was merged. */
+    @Transaction
+    open suspend fun replaceAll(sits: List<SitEntity>, markers: Map<String, Long>) {
+        deleteAllSits(); deleteAllMarkers()
+        sits.forEach { insertRow(it) }
+        markers.forEach { (id, at) -> mark(DeletedEntity(id, at)) }
+    }
+
     @Query("SELECT id FROM deleted")
     abstract suspend fun deletedIds(): List<String>
 }

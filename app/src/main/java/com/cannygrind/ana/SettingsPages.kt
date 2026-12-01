@@ -49,6 +49,18 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cannygrind.ana.core.Markdown
+import com.cannygrind.ana.core.DriveCard as DriveCardState
+import com.cannygrind.ana.drive.AuthStep
+import com.cannygrind.ana.drive.DriveSync
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 
 const val SOURCE_URL = "https://github.com/trinsitw/ana-meditation-timer"
 const val PRIVACY_URL = "$SOURCE_URL/blob/main/docs/privacy.md"
@@ -68,31 +80,84 @@ fun SettingsRow(icon: DrawScope.(Color) -> Unit, label: String, color: Color = L
 
 fun Modifier.graphicsFlipX() = this.graphicsLayer(scaleX = -1f)
 
-/** Google Drive card (design 6, board 6b): in Stage 4 only the Not connected state; Connect arrives in Stage 5. */
+/**
+ * Google Drive card (design 6, boards 6 and 6b to 6d): one layout for every state. Identity row (initial or phone),
+ * one status line `state · consequence`, at most one full-width button, at most one grey note.
+ */
 @Composable
 fun DriveCard() {
     val c = LocalAnaColors.current
+    val ui by DriveSync.ui.collectAsState()
+    val scope = rememberCoroutineScope()
+    var reconnecting by remember { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        scope.launch { handle(DriveSync.drive.complete(r.data), reconnecting) { } }
+    }
+    fun start(reconnect: Boolean) {
+        reconnecting = reconnect
+        scope.launch {
+            handle(DriveSync.drive.authorize(ui.email, choose = !reconnect), reconnect) { launcher.launch(IntentSenderRequest.Builder(it).build()) }
+        }
+    }
+    val time = remember(ui.lastSyncAt) { java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(java.util.Date(ui.lastSyncAt)) }
+    val unsynced = if (ui.unsynced > 0) " · " + stringResource(R.string.n_not_synced, ui.unsynced) else ""
+    val (status, statusColor) = when (ui.card) {
+        DriveCardState.NotConnected -> stringResource(R.string.only_this_phone) to c.muted
+        DriveCardState.Connected -> (if (ui.busy) stringResource(R.string.syncing) else "✓ " + stringResource(R.string.synced_at, time)) to c.muted
+        DriveCardState.Offline -> "☁ " + stringResource(R.string.offline) + unsynced to Color(0xFFD9B58A)
+        DriveCardState.SignedOut, DriveCardState.SignedOutLost -> "⚠ " + stringResource(R.string.signed_out) + unsynced to Orange
+    }
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.cloud, 20.dp, c.muted); Spacer(Modifier.width(10.dp)); T(stringResource(R.string.sync)) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(c.ground).border(1.5.dp, c.line, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.phone, 18.dp, c.muted)
+            Box(Modifier.size(36.dp).clip(CircleShape).background(if (ui.email != null) c.selectedFill else c.ground).border(1.5.dp, c.line, CircleShape),
+                contentAlignment = Alignment.Center) {
+                if (ui.email != null) T(ui.email!!.take(1).uppercase(), 16.sp, c.gold, FontWeight.Medium) else Icon(Icons.phone, 18.dp, c.muted)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                T(stringResource(R.string.not_connected), 15.sp)
-                T(stringResource(R.string.only_this_phone), 13.sp, c.muted)
+                // Long emails wrap; they are never cut (design 6).
+                T(ui.email ?: stringResource(R.string.not_connected), 15.sp)
+                T(status, 13.sp, statusColor)
             }
         }
-        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(c.gold.copy(alpha = if (BuildConfig.TEST_TOOLS) 0.45f else 1f))
-            .padding(10.dp), contentAlignment = Alignment.Center) {
-            T(stringResource(R.string.connect), 16.sp, Color(0xFF15120B), FontWeight.Medium)
+        @Composable fun Button(label: String, gold: Boolean, onClick: () -> Unit) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+                .then(if (gold) Modifier.background(c.gold) else Modifier.border(1.5.dp, c.line, RoundedCornerShape(14.dp)))
+                .clickable(enabled = !ui.busy, onClick = onClick).padding(10.dp), contentAlignment = Alignment.Center) {
+                T(label, 16.sp, if (gold) Color(0xFF15120B) else c.text, FontWeight.Medium)
+            }
         }
-        Row {
+        when (ui.card) {
+            DriveCardState.NotConnected -> Button(stringResource(R.string.connect), true) { start(false) }
+            DriveCardState.Connected -> Button(stringResource(R.string.disconnect), false) { DriveSync.disconnect() }
+            DriveCardState.SignedOut -> Button(stringResource(R.string.reconnect), true) { start(true) }
+            DriveCardState.SignedOutLost -> { Button(stringResource(R.string.reconnect), true) { start(true) }; Button(stringResource(R.string.disconnect), false) { DriveSync.disconnect() } }
+            DriveCardState.Offline -> {}
+        }
+        val note = when (ui.card) {
+            DriveCardState.NotConnected -> stringResource(R.string.connect_note)
+            DriveCardState.Connected -> stringResource(R.string.disconnect_note)
+            DriveCardState.SignedOutLost -> stringResource(R.string.lost_warning)
+            else -> null
+        }
+        if (note != null) Row {
             Icon(Icons.info, 14.dp, c.muted, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp))
-            T(stringResource(R.string.connect_note), 13.sp, c.muted)
+            T(note, 13.sp, if (ui.card == DriveCardState.SignedOutLost) Orange else c.muted)
         }
-        if (BuildConfig.TEST_TOOLS) T(stringResource(R.string.drive_later), 12.sp, Orange)
+        ui.error?.let { code ->
+            T(if (code == -1) stringResource(R.string.needs_network) else stringResource(R.string.google_error, code), 13.sp, Orange)
+        }
+    }
+}
+
+/** One answer from Google: granted, needs the user (a screen), cancelled (silent, Y-13) or failed (code shown). */
+private suspend fun handle(step: AuthStep, reconnecting: Boolean, launch: (android.content.IntentSender) -> Unit) {
+    when (step) {
+        is AuthStep.Granted -> DriveSync.granted(step.email)
+        is AuthStep.NeedsUser -> launch(step.intent)
+        AuthStep.Cancelled -> {}
+        is AuthStep.Failed -> DriveSync.failed(step, reconnecting)
     }
 }
 
@@ -222,6 +287,12 @@ fun DeleteAllSheet(sits: Int, hours: Long, streak: Int, onDismiss: () -> Unit, o
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.phone, 20.dp, c.muted); Spacer(Modifier.width(10.dp)); T(stringResource(R.string.this_phone), 15.sp)
+            }
+            DriveSync.ui.collectAsState().value.email?.let { email ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.cloud, 20.dp, c.muted); Spacer(Modifier.width(10.dp))
+                    Column { T(stringResource(R.string.delete_where_drive), 15.sp); T(email, 13.sp, c.muted) }
+                }
             }
             Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).border(1.5.dp, Red, RoundedCornerShape(18.dp))
                 .drawBehind { if (progress.value > 0f) drawRect(Red.copy(alpha = 0.35f), size = size.copy(width = size.width * progress.value)) }

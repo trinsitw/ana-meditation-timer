@@ -6,6 +6,8 @@ import android.provider.Settings
 import com.cannygrind.ana.core.PendingSit
 import com.cannygrind.ana.core.SitState
 import com.cannygrind.ana.core.TimerButtons
+import com.cannygrind.ana.core.Settings as SyncSettings
+import com.cannygrind.ana.core.Stamped
 import org.json.JSONObject
 
 /**
@@ -22,21 +24,59 @@ class Store(context: Context) {
 
     var countdownSec: Int
         get() = p.getInt("countdown", 10)
-        set(v) { p.edit().putInt("countdown", v).apply() }
+        set(v) { p.edit().putInt("countdown", v).putLong("countdownAt", System.currentTimeMillis()).apply() }
 
     var lastMinutes: Int
         get() = p.getInt("last", 20)
-        set(v) { p.edit().putInt("last", v).apply() }
+        set(v) { p.edit().putInt("last", v).putLong("lastAt", System.currentTimeMillis()).apply() }
 
     /** The ten timer buttons, ascending (design 3.2). */
     var buttons: List<Int>
         get() = TimerButtons.decode(p.getString("buttons", null))
-        set(v) { p.edit().putString("buttons", TimerButtons.encode(v.sorted())).apply() }
+        set(v) { p.edit().putString("buttons", TimerButtons.encode(v.sorted())).putLong("buttonsAt", System.currentTimeMillis()).apply() }
 
-    /** The moment of the last Delete all history, for sync (design 6); 0 = never. */
-    var resetAt: Long
-        get() = p.getLong("resetAt", 0)
-        set(v) { p.edit().putLong("resetAt", v).apply() }
+    // ---- Google Drive sync (design 6) ----
+
+    /** The synced settings with the moment each was last changed: the last change wins across devices. */
+    var syncSettings: SyncSettings
+        get() = SyncSettings(Stamped(countdownSec, p.getLong("countdownAt", 0)), Stamped(lastMinutes, p.getLong("lastAt", 0)),
+            Stamped(buttons, p.getLong("buttonsAt", 0)))
+        set(v) {
+            p.edit().putInt("countdown", v.countdown.value).putLong("countdownAt", v.countdown.at)
+                .putInt("last", v.last.value).putLong("lastAt", v.last.at)
+                .putString("buttons", TimerButtons.encode(v.buttons.value)).putLong("buttonsAt", v.buttons.at).apply()
+        }
+
+    var account: String?
+        get() = p.getString("account", null)
+        set(v) { p.edit().putString("account", v).apply() }
+    var signedOut: Boolean
+        get() = p.getBoolean("signedOut", false)
+        set(v) { p.edit().putBoolean("signedOut", v).apply() }
+    var reconnectFailed: Boolean
+        get() = p.getBoolean("reconnectFailed", false)
+        set(v) { p.edit().putBoolean("reconnectFailed", v).apply() }
+    var lastSyncAt: Long
+        get() = p.getLong("lastSyncAt", 0)
+        set(v) { p.edit().putLong("lastSyncAt", v).apply() }
+    var fileId: String?
+        get() = p.getString("fileId", null)
+        set(v) { p.edit().putString("fileId", v).apply() }
+    var logbookId: String?
+        get() = p.getString("logbookId", null)
+        set(v) { p.edit().putString("logbookId", v).apply() }
+    /** The reset (Delete all) this phone has applied. */
+    var appliedResetAt: Long
+        get() = p.getLong("appliedResetAt", 0)
+        set(v) { p.edit().putLong("appliedResetAt", v).apply() }
+    /** A Delete all done here and not yet in Drive; 0 = none. */
+    var pendingResetAt: Long
+        get() = p.getLong("pendingResetAt", 0)
+        set(v) { p.edit().putLong("pendingResetAt", v).apply() }
+    /** Ids of the sits known to be in Drive. */
+    var syncedIds: Set<String>
+        get() = p.getStringSet("syncedIds", emptySet())!!.toSet()
+        set(v) { p.edit().putStringSet("syncedIds", v).apply() }
 
     /** The phone's boot count: tells a phone restart apart from Android closing Ana. */
     fun bootCount(): Int = try { Settings.Global.getInt(resolver, Settings.Global.BOOT_COUNT) } catch (_: Exception) { -1 }

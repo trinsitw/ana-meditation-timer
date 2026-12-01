@@ -87,11 +87,11 @@ class MainActivity : ComponentActivity() {
                                 }
                                 "about" -> { BackHandler { screen = "settings" }; AboutScreen({ screen = "settings" }) { screen = "licenses" } }
                                 "licenses" -> { BackHandler { screen = "about" }; LicensesScreen { screen = "about" } }
-                                "stats" -> StatsScreen(all, onBack = { screen = "timer" },
-                                    openHistory = { screen = "history" }, openDay = { screen = "day:$it" })
+                                "stats" -> Refreshable { StatsScreen(all, onBack = { screen = "timer" },
+                                    openHistory = { screen = "history" }, openDay = { screen = "day:$it" }) }
                                 "history" -> {
                                     BackHandler { screen = "stats" }
-                                    HistoryScreen(all, day = null, onBack = { screen = "stats" })
+                                    Refreshable { HistoryScreen(all, day = null, onBack = { screen = "stats" }) }
                                 }
                                 else -> if (screen.startsWith("day:")) {
                                     // One day on its own, from Stats' calendar (ST-02).
@@ -113,9 +113,23 @@ class MainActivity : ComponentActivity() {
         window.attributes = lp
     }
 
+    override fun onStart() {
+        super.onStart()
+        com.cannygrind.ana.drive.DriveSync.syncSoon()   // on app open (design 6)
+    }
+
     override fun onStop() {
         super.onStop()
         // Home, another app or a call pauses (or cancels a new sit's countdown); the screen turning off does not (4b).
         if (!isChangingConfigurations && getSystemService(PowerManager::class.java).isInteractive) Engine.onLeftApp()
     }
+}
+
+/** Pull to refresh on Stats and History while connected to Drive (design 6). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@androidx.compose.runtime.Composable
+private fun Refreshable(content: @androidx.compose.runtime.Composable () -> Unit) {
+    val ui by com.cannygrind.ana.drive.DriveSync.ui.collectAsState()
+    if (ui.email == null) content()
+    else androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = ui.busy, onRefresh = { com.cannygrind.ana.drive.DriveSync.syncSoon() }) { content() }
 }

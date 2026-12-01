@@ -54,6 +54,7 @@ object Engine {
         app = context.applicationContext
         store = Store(app)
         db = AnaDb.get(app)
+        com.cannygrind.ana.drive.DriveSync.init(app)
         sounds.load(app)
         val (saved, sameBoot, savedElapsed) = store.loadState()
         set(machine().restore(saved, sameBoot, savedElapsed))
@@ -77,12 +78,13 @@ object Engine {
 
     /** Delete all history (SE-03): every sit, here; settings are kept. */
     fun deleteAll(onDone: () -> Unit = {}) {
-        store.resetAt = System.currentTimeMillis()
-        io.launch { db.sits().deleteAll(); onDone() }
+        // Connected: the reset reaches Drive at the next sync, even from offline (design 6). Not connected: this phone only.
+        if (store.account != null) store.pendingResetAt = System.currentTimeMillis()
+        io.launch { db.sits().deleteAll(); onDone(); com.cannygrind.ana.drive.DriveSync.syncSoon() }
     }
 
     /** Hold the bin 2 s in History (H-03): gone everywhere, with a marker for sync. */
-    fun deleteSit(id: String) { io.launch { db.sits().delete(id, System.currentTimeMillis()) } }
+    fun deleteSit(id: String) { io.launch { db.sits().delete(id, System.currentTimeMillis()); com.cannygrind.ana.drive.DriveSync.syncSoon() } }
 
     /** Home, another app or a call (not the screen turning off). */
     fun onLeftApp() {
@@ -98,7 +100,7 @@ object Engine {
     fun save(onSaved: () -> Unit = {}) {
         val s = _state.value as? SitState.Complete ?: return
         set(SitState.Idle)
-        io.launch { db.sits().insert(s.sit.toEntity()); onSaved() }
+        io.launch { db.sits().insert(s.sit.toEntity()); onSaved(); com.cannygrind.ana.drive.DriveSync.syncSoon() }
     }
 
     fun discard() { if (_state.value is SitState.Complete) set(SitState.Idle) }
