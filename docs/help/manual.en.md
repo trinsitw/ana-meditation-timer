@@ -37,7 +37,7 @@ Ana rings through the alarm channel, like your phone's clock, so it rings in sil
 A Do Not Disturb schedule (such as Bedtime) that silences alarms and starts during a sit cannot be seen in advance. If that happens, the result screen tells you the end bell was silenced.
 
 ## Stats and History
-Stats shows your day streak, total hours, a month calendar, the last 12 weeks, the year and more. A day counts for your streak from the moment its countdown started. Tap a day in the calendar to see its sits.
+Stats shows your day streak, total hours, a month calendar, your time by day, week or month back to your first sit, the year and more. A day counts for your streak from the moment its countdown started. Tap a day in the calendar to see its sits.
 
 History lists every sit. To delete one, press and hold its bin for 2 seconds. The calendar button at the top takes you to any date.
 

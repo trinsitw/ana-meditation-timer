@@ -30,7 +30,7 @@ A BELL YOU CAN TRUST
 • Three sounds: Bell, Beep and Marimba.
 
 GENTLE STATS
-• Day streak, total hours, a month calendar, the last 12 weeks and the whole year.
+• Day streak, total hours, a month calendar, your time by day, week or month, and the whole year.
 • When you sit, how long you sit, and your records.
 • No goals and no reminders: nothing to live up to.
 
@@ -71,7 +71,7 @@ Ana คือตัวจับเวลานั่งสมาธิ แค่
 • เสียงสามแบบ: ระฆัง บี๊พ และมาริมบา
 
 สถิติแบบไม่กดดัน
-• วันติดต่อกัน ชั่วโมงรวม ปฏิทินรายเดือน 12 สัปดาห์ล่าสุด และทั้งปี
+• วันติดต่อกัน ชั่วโมงรวม ปฏิทินรายเดือน เวลานั่งรายวัน รายสัปดาห์ รายเดือน และทั้งปี
 • ช่วงเวลาที่นั่ง นั่งนานแค่ไหน และสถิติสูงสุด
 • ไม่มีเป้าหมาย ไม่มีการเตือน ไม่มีอะไรให้ต้องไล่ตาม
 

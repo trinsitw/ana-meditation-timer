@@ -82,11 +82,32 @@ oct_days = [date(2026, 10, i) for i in range(1, 32)]
 _mins = sorted(sec // 60 for sec in day_sec.values() if sec > 0)
 usual = (_mins[len(_mins) // 2] + _mins[(len(_mins) - 1) // 2]) / 2
 level = lambda m: 0 if m <= 0 else 1 if m * 2 < usual else 2 if m < usual else 3 if m * 2 < usual * 3 else 4
-monday = TODAY - timedelta(days=TODAY.weekday())
-weeks = []
-for k in range(11, -1, -1):
-    s = monday - timedelta(weeks=k)
-    weeks.append([s.isoformat(), round(sum(day_sec.get(s + timedelta(days=i), 0) for i in range(7)) / 3600, 4)])
+# Time sat by day, week or month (owner, 2 Dec 2026): every period from the first sit's to today's, oldest first, empty
+# periods included; weeks start on Monday. The axis is fixed for the whole history of one span: a round step with at
+# most five of them reaching the tallest bar (days in minutes, weeks and months in hours).
+def period_key(dd, span):
+    return dd if span == "day" else dd - timedelta(days=dd.weekday()) if span == "week" else dd.replace(day=1)
+
+def next_key(k, span):
+    if span == "day": return k + timedelta(days=1)
+    if span == "week": return k + timedelta(weeks=1)
+    return (k.replace(day=28) + timedelta(days=4)).replace(day=1)
+
+STEPS = {"day": [5, 10, 15, 30, 60, 120], "week": [1, 2, 5, 10, 20, 50, 100, 200], "month": [1, 2, 5, 10, 20, 50, 100, 200]}
+periods = {}
+for span in ("day", "week", "month"):
+    acc = defaultdict(int)
+    for dd, s in day_sec.items(): acc[period_key(dd, span)] += s
+    k, end, out = period_key(first, span), period_key(TODAY, span), []
+    while k <= end:
+        out.append([k.isoformat(), acc.get(k, 0)]); k = next_key(k, span)
+    unit = 60 if span == "day" else 3600
+    top_value = max(sec for _, sec in out) / unit
+    step = next((x for x in STEPS[span] if x * 5 >= top_value), STEPS[span][-1])
+    top = max(step, -(-top_value // step) * step)
+    periods[span] = {"first": out[0][0], "count": len(out), "last3_sec": [sec for _, sec in out[-3:]],
+                     "sum_sec": sum(sec for _, sec in out), "empty": sum(1 for _, sec in out if sec == 0),
+                     "axis_top": int(top), "axis_step": step}
 hours = [0] * 24
 for r in rows: hours[local(r).hour] += 1
 # How long you sit (owner, 1 Dec 2026): minutes actually sat, rounded down, in eleven fixed bars
@@ -123,7 +144,7 @@ exp = {
     "usual_day_minutes": usual,
     "oct_levels": {dd.day: level(day_sec.get(dd, 0) // 60) for dd in oct_days},
     "edge_days": {"edge-midnight": "2026-10-20", "edge-across": "2026-10-21", "edge-tokyo_hour": 9},
-    "last_12_weeks_hours": weeks,
+    "periods": periods,
     "year_2026": {"days_sat": sum(1 for dd in year_days if dd in days), "of_days": len(year_days), "hours": sum(day_sec.get(dd, 0) for dd in year_days) // 3600},
     "sits_by_hour": hours,
     "sits_by_planned_minutes": dict(sorted(planned_counts.items())),
@@ -135,4 +156,4 @@ exp = {
                 "longest_streak_days": best_streak()},
 }
 with open(os.path.join(HERE, "golden_expected.json"), "w") as f: json.dump(exp, f, indent=1, ensure_ascii=False)
-print(json.dumps({k: v for k, v in exp.items() if k not in ("oct_levels", "last_12_weeks_hours", "sits_by_hour")}, indent=1))
+print(json.dumps({k: v for k, v in exp.items() if k not in ("oct_levels", "sits_by_hour")}, indent=1))

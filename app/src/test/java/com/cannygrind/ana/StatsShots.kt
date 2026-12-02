@@ -31,9 +31,10 @@ class StatsShots {
     private val sits = Fixture.parse(File("../docs/test_fixtures/golden_sits.csv").readText())
         .map { Sit(it.id, Instant.parse(it.startUtc).toEpochMilli(), it.zone, it.plannedSec, it.actualSec) }
 
-    private fun shot(name: String, list: List<Sit>) {
+    private fun shot(name: String, list: List<Sit>, span: String = "Week") {
         assumeTrue(dir != null)
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        Store(ctx).statsSpan = span
         android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         compose.setContent { AnaTheme(forceDark = true) { StatsScreen(list, {}, {}, {}, LocalDate.of(2026, 11, 27)) } }
         val img = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -42,6 +43,8 @@ class StatsShots {
 
     @Test @Config(sdk = [35], qualifiers = "en-w390dp-h2300dp-xhdpi") fun en() = shot("stats-en", sits)
     @Test @Config(sdk = [35], qualifiers = "th-w390dp-h2300dp-xhdpi") fun th() = shot("stats-th", sits)
+    @Test @Config(sdk = [35], qualifiers = "en-w390dp-h2300dp-xhdpi") fun day() = shot("stats-day", sits, "Day")
+    @Test @Config(sdk = [35], qualifiers = "th-w390dp-h2300dp-xhdpi") fun month() = shot("stats-month-th", sits, "Month")
     @Test @Config(sdk = [35], qualifiers = "en-w390dp-h844dp-xhdpi") fun empty() = shot("stats-empty", emptyList())
 }
 

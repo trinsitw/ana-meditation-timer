@@ -51,7 +51,17 @@
     <string name="h">h</string>
     <string name="summary_days">%1$d of %2$d days · %3$s</string>
     <string name="year_summary">%1$d of %2$d days · %3$d h</string>
-    <string name="weeks_title">Last 12 weeks</string>
+    <string name="timesat_title">Time sat</string>
+    <string name="span_day">Day</string>
+    <string name="span_week">Week</string>
+    <string name="span_month">Month</string>
+    <string name="say_span_day">day</string>
+    <string name="say_span_week">week</string>
+    <string name="say_span_month">month</string>
+    <string name="say_timesat_h">Time sat by %1$s, %2$s: %3$d hours in all. %4$s</string>
+    <string name="say_timesat_min">Time sat by %1$s, %2$s: %3$d minutes in all. %4$s</string>
+    <string name="earlier">Earlier</string>
+    <string name="later">Later</string>
     <string name="year_title">Year</string>
     <string name="prev_year">Previous year</string>
     <string name="next_year">Next year</string>
@@ -100,7 +110,6 @@
     <string name="say_complete">%1$d minutes. Save or Discard</string>
     <string name="say_streak">%1$d day streak, plus %2$d</string>
     <string name="say_hours">%1$d total hours, plus %2$d minutes</string>
-    <string name="say_weeks">Last 12 weeks: from %1$d to %2$d hours a week, this week %3$d hours</string>
     <string name="say_when_one">When you sit: most often %1$s</string>
     <string name="say_when_two">When you sit: most often %1$s, then %2$s</string>
     <string name="say_len_one">Most often %1$d to %2$d minutes, %3$d sits</string>

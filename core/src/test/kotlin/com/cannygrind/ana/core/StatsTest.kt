@@ -64,15 +64,37 @@ class StatsTest {
         assertEquals(9, Days.hourOf(byId["edge-tokyo"]!!.startWallMs, "Asia/Tokyo"))
     }
 
-    @Test fun `G-16 last 12 weeks, oldest first`() {
-        val want = exp.getJSONArray("last_12_weeks_hours")
-        val got = st.last12Weeks(today)
-        assertEquals(12, got.size)
-        for (i in 0 until 12) {
-            val w = want.getJSONArray(i)
-            assertEquals(LocalDate.parse(w.getString(0)), got[i].first)
-            assertEquals(w.getDouble(1), got[i].second / 3600.0, 0.0001)
+    @Test fun `G-16 time sat by day, week and month, from the first sit to today`() {
+        val want = exp.getJSONObject("periods")
+        for (span in Stats.Span.entries) {
+            val w = want.getJSONObject(span.name.lowercase())
+            val got = st.periods(span, today)
+            assertEquals(span.name, LocalDate.parse(w.getString("first")), got.first().start)
+            assertEquals(span.name, w.getInt("count"), got.size)
+            assertEquals(span.name, w.getInt("empty"), got.count { it.sec == 0L })
+            assertEquals(span.name, w.getLong("sum_sec"), got.sumOf { it.sec })
+            val last3 = w.getJSONArray("last3_sec")
+            assertEquals(span.name, (0 until 3).map { last3.getLong(it) }, got.takeLast(3).map { it.sec })
+            assertEquals(span.name, Stats.Axis(w.getInt("axis_top"), w.getInt("axis_step")), Stats.axis(span, got))
         }
+        assertEquals(today, st.periods(Stats.Span.Day, today).last().start)                       // today on the right
+        assertEquals(LocalDate.of(2026, 11, 23), st.periods(Stats.Span.Week, today).last().start)  // this week's Monday
+        assertEquals(LocalDate.of(2026, 11, 1), st.periods(Stats.Span.Month, today).last().start)
+    }
+
+    @Test fun `G-16a the axis - tiny and empty histories still get a step, values in the span unit`() {
+        val tiny = Stats(listOf(Sit("t", 0L, "UTC", 120, 120)))          // 2 minutes on 1 Jan 1970
+        val d = LocalDate.of(1970, 1, 3)
+        assertEquals(Stats.Axis(5, 5), Stats.axis(Stats.Span.Day, tiny.periods(Stats.Span.Day, d)))
+        assertEquals(Stats.Axis(1, 1), Stats.axis(Stats.Span.Week, tiny.periods(Stats.Span.Week, d)))
+        assertEquals(listOf(120L, 0L, 0L), tiny.periods(Stats.Span.Day, d).map { it.sec })
+        assertEquals(emptyList<Stats.Period>(), Stats(emptyList()).periods(Stats.Span.Day, d))
+        assertEquals(Stats.Axis(5, 5), Stats.axis(Stats.Span.Day, emptyList()))
+        assertEquals(20.0, Stats.Span.Day.value(1200), 0.0)                // minutes
+        assertEquals(2.5, Stats.Span.Week.value(9000), 0.0)                // hours
+        // A long day: 4 hours needs the 60-minute step (five steps of 30 reach only 150).
+        val long = Stats(listOf(Sit("l", 0L, "UTC", 14400, 14400)))
+        assertEquals(Stats.Axis(240, 60), Stats.axis(Stats.Span.Day, long.periods(Stats.Span.Day, LocalDate.of(1970, 1, 1))))
     }
 
     @Test fun `G-17 year 2026`() {

@@ -3,7 +3,7 @@
 First:  ./gradlew :app:testDebugUnitTest --tests '*StoreShots*' -Dana.shots=SHOTS_DIR
 Then:   python3 tools/make_store_screens.py SHOTS_DIR
 The Sitting picture's test-only button is covered (Play builds never show it); two Stats pictures are cut from the
-tall page: Last 12 weeks to Time sat, and When you sit to How long you sit.
+tall page: Time sat by week to Time sat, all of it, and When you sit to How long you sit.
 """
 import sys
 from pathlib import Path
@@ -35,10 +35,12 @@ for lang in ["en", "th"]:
     ImageDraw.Draw(sit).rectangle((int(sit.size[0] * 0.35), 0, sit.size[0], 300), fill=sit.getpixel((20, 20)))
     save(sit, "03-sitting")
     tall = src("06-stats-tall"); w = tall.size[0]; c = cards(tall)
-    # c: two tile rows, calendar, History, Last 12 weeks, Year, Time sat, When you sit, How long you sit, Records
+    # c: two tile rows, calendar, History, Time sat (by week), Year, Time sat, When you sit, How long you sit, Records
     for (a, b), name in [((4, 6), "06-charts"), ((7, 8), "07-when")]:
-        part = tall.crop((0, c[a][0] - 26, w, c[b][1] + 26)); pad = (2193 - part.size[1]) // 2
-        canvas = Image.new("RGB", (w, 2193), part.getpixel((10, part.size[1] - 1)))
-        ImageDraw.Draw(canvas).rectangle((0, 0, w, pad), fill=part.getpixel((10, 0)))
-        canvas.paste(part, (0, pad)); save(canvas, name)
+        part = tall.crop((0, c[a][0] - 26, w, c[b][1] + 26))
+        # A 9:16 canvas at least as tall as the part: a taller part widens it, the sides in the ground colour.
+        ch = max(2193, part.size[1]); cw = max(w, round(ch * 9 / 16)); pad = (ch - part.size[1]) // 2
+        canvas = Image.new("RGB", (cw, ch), part.getpixel((10, part.size[1] - 1)))
+        ImageDraw.Draw(canvas).rectangle((0, 0, cw, pad), fill=part.getpixel((10, 0)))
+        canvas.paste(part, ((cw - w) // 2, pad)); save(canvas, name)
 print("wrote", sorted(str(p) for p in OUT.glob("*/*.png")))

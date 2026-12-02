@@ -30,6 +30,11 @@ class Store(context: Context) {
         get() = p.getInt("last", 20)
         set(v) { p.edit().putInt("last", v).putLong("lastAt", System.currentTimeMillis()).apply() }
 
+    /** Stats › Time sat: the last choice of Day, Week or Month, on this phone only (design 3.6.3). */
+    var statsSpan: String
+        get() = p.getString("statsSpan", "Week")!!
+        set(v) { p.edit().putString("statsSpan", v).apply() }
+
     /** The ten timer buttons, ascending (design 3.2). */
     var buttons: List<Int>
         get() = TimerButtons.decode(p.getString("buttons", null))

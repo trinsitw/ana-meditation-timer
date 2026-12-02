@@ -66,13 +66,39 @@ class Stats(private val sits: List<Sit>) {
         return Summary(range.count { it in byDay }, range.count(), range.sumOf { byDay[it] ?: 0L })
     }
 
-    /** Seconds per week (Monday first) for the 12 weeks up to this one, oldest first. */
-    fun last12Weeks(today: LocalDate): List<Pair<LocalDate, Long>> {
-        val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        return (11 downTo 0).map { k ->
-            val s = monday.minusWeeks(k.toLong())
-            s to (0L..6L).sumOf { byDay[s.plusDays(it)] ?: 0L }
+    /** Time sat by day, week or month (design 3.6.3); weeks start on Monday. */
+    enum class Span(private val unitSec: Int, val steps: List<Int>) {
+        Day(60, listOf(5, 10, 15, 30, 60, 120)),                      // minutes
+        Week(3600, listOf(1, 2, 5, 10, 20, 50, 100, 200)),            // hours
+        Month(3600, listOf(1, 2, 5, 10, 20, 50, 100, 200));
+
+        /** Seconds in this span's unit: minutes for days, hours for weeks and months. */
+        fun value(sec: Long): Double = sec.toDouble() / unitSec
+
+        fun start(d: LocalDate): LocalDate = when (this) {
+            Day -> d
+            Week -> d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            Month -> d.withDayOfMonth(1)
         }
+
+        fun next(d: LocalDate): LocalDate = when (this) { Day -> d.plusDays(1); Week -> d.plusWeeks(1); Month -> d.plusMonths(1) }
+    }
+
+    data class Period(val start: LocalDate, val sec: Long)
+
+    /** The vertical axis, in the span's unit: from 0 to [top] in steps of [step]. */
+    data class Axis(val top: Int, val step: Int)
+
+    /** Every period from the first sit's to today's, oldest first, those without sits included; empty with no sits. */
+    fun periods(span: Span, today: LocalDate): List<Period> {
+        val first = firstDay ?: return emptyList()
+        val sums = HashMap<LocalDate, Long>()
+        byDay.forEach { (d, sec) -> if (d <= today) sums.merge(span.start(d), sec, Long::plus) }
+        val out = mutableListOf<Period>()
+        var k = span.start(first)
+        val end = span.start(today)
+        while (k <= end) { out += Period(k, sums[k] ?: 0L); k = span.next(k) }
+        return out
     }
 
     /** Sits started in each hour of the day, where they happened. */
@@ -110,6 +136,17 @@ class Stats(private val sits: List<Sit>) {
 
         /** `11 h 0 min`, rounded down to the minute. */
         fun hm(sec: Long, h: String, min: String) = "${sec / 3600} $h ${sec % 3600 / 60} $min"
+
+        /**
+         * One axis for the whole history of a span (owner, 2 Dec 2026), so it never changes while scrolling: the
+         * smallest round step whose five steps reach the tallest bar, and the top the next step at or above it.
+         */
+        fun axis(span: Span, periods: List<Period>): Axis {
+            val max = span.value(periods.maxOfOrNull { it.sec } ?: 0L)
+            val step = span.steps.firstOrNull { it * 5 >= max } ?: span.steps.last()
+            val top = maxOf(step, (kotlin.math.ceil(max / step) * step).toInt())
+            return Axis(top, step)
+        }
     }
 }
 

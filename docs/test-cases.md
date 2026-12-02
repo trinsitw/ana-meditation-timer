@@ -46,7 +46,9 @@ correct looks like, so the app is checked against the owner's rules, not against
 | G-13 | `edge-seconds` (20 min 59 s) | shown as **20** min |
 | G-14 | `edge-early` (9 min 40 s of 20) | shown as **9 / 20** |
 | G-15 | `edge-tokyo` (09:00 in Tokyo) | counted at hour **9** on the dial (local time where it happened) |
-| G-16 | Last 12 weeks | the 12 values in `last_12_weeks_hours`, oldest first, the current week last |
+| G-16 | Time sat by day, week or month | for each span, `periods` in the json: every period from the first sit's to today's (days from 11 Aug: 109, 11 of them empty; weeks from Monday 10 Aug: 16; months from Aug: 4), the last three values, the total equal to all time sat, and the fixed axis (days 0–150 min by 30; weeks 0–6 h by 2; months 0–20 h by 5) |
+| G-16a | Time sat, axis | the axis never changes while scrolling (one axis per span, from the whole history); a short history of tiny sits still gets a step (5 min / 1 h); no sits: no chart |
+| G-16b | Time sat, chart | opens at today on the right; Week first, then the last choice; tap a bar: the line above names it and its time, tap again: back to the latest; TalkBack: one item naming the span, the dates on screen and their total, with earlier / later actions |
 | G-17 | Year 2026 | `98 of 331 days · 47 h` |
 | G-18 | When you sit | the 24 counts in `sits_by_hour` |
 | G-19 | How long you sit | eleven fixed bars by minutes sat: `minutes_sat_bars` in the json (5: 0, 10: 24, 15: 41, 20: 34, 25: 2, 30: 15, 45: 16, 60: 0, 90: 0, 120: 1, 240: 0); a 20-min timer ended at 5 min counts in 5 |
@@ -157,7 +159,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 
 | Id | Case | Expected |
 |---|---|---|
-| ST-01 | Order | Tiles, month calendar, History row, Last 12 weeks, Year, Time sat, When you sit, How long you sit, Records |
+| ST-01 | Order | Tiles, month calendar, History row, Time sat (day · week · month), Year, Time sat, When you sit, How long you sit, Records |
 | ST-02 | Tap a day with a sit | One-day view: title History, the date header, that day's rows with bins, no calendar button |
 | ST-03 | Tap a day without a sit | Nothing |
 | ST-04 | › on the current month; ‹ on the first month | Faded, do nothing |

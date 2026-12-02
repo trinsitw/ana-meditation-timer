@@ -51,7 +51,17 @@
     <string name="h">ชม.</string>
     <string name="summary_days">%1$d จาก %2$d วัน · %3$s</string>
     <string name="year_summary">%1$d จาก %2$d วัน · %3$d ชม.</string>
-    <string name="weeks_title">12 สัปดาห์ล่าสุด</string>
+    <string name="timesat_title">เวลานั่ง</string>
+    <string name="span_day">วัน</string>
+    <string name="span_week">สัปดาห์</string>
+    <string name="span_month">เดือน</string>
+    <string name="say_span_day">รายวัน</string>
+    <string name="say_span_week">รายสัปดาห์</string>
+    <string name="say_span_month">รายเดือน</string>
+    <string name="say_timesat_h">เวลานั่ง%1$s %2$s รวม %3$d ชั่วโมง %4$s</string>
+    <string name="say_timesat_min">เวลานั่ง%1$s %2$s รวม %3$d นาที %4$s</string>
+    <string name="earlier">ก่อนหน้า</string>
+    <string name="later">ถัดไป</string>
     <string name="year_title">รายปี</string>
     <string name="prev_year">ปีก่อน</string>
     <string name="next_year">ปีถัดไป</string>
@@ -100,7 +110,6 @@
     <string name="say_complete">%1$d นาที บันทึก หรือ ไม่บันทึก</string>
     <string name="say_streak">%1$d วันติดต่อกัน บวก %2$d</string>
     <string name="say_hours">%1$d ชั่วโมงรวม บวก %2$d นาที</string>
-    <string name="say_weeks">12 สัปดาห์ล่าสุด: %1$d ถึง %2$d ชั่วโมงต่อสัปดาห์ สัปดาห์นี้ %3$d ชั่วโมง</string>
     <string name="say_when_one">ช่วงเวลาที่นั่ง: บ่อยที่สุด %1$s</string>
     <string name="say_when_two">ช่วงเวลาที่นั่ง: บ่อยที่สุด %1$s รองลงมา %2$s</string>
     <string name="say_len_one">บ่อยที่สุด %1$d ถึง %2$d นาที %3$d รอบ</string>

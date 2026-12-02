@@ -1,6 +1,13 @@
 package com.cannygrind.ana
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -44,7 +51,7 @@ class Stage3Test {
         compose.onAllNodesWithText("31")[0].assertIsDisplayed()          // best streak
         compose.onNodeWithText("November 2026").assertIsDisplayed()
         compose.onNodeWithText("25 of 27 days · 11 h 0 min").assertIsDisplayed()
-        listOf("History", "Last 12 weeks", "Year · 2026", "98 of 331 days · 47 h", "Time sat, all of it", "When you sit", "How long you sit", "Records")
+        listOf("History", "Time sat", "Year · 2026", "98 of 331 days · 47 h", "Time sat, all of it", "When you sit", "How long you sit", "Records")
             .forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         compose.onNodeWithText("2 h 20 min").performScrollTo().assertIsDisplayed()   // best day 22 Oct, 140 min
         compose.onNodeWithText("19 – 25 Oct 2026").performScrollTo().assertIsDisplayed()
@@ -68,6 +75,31 @@ class Stage3Test {
         compose.waitForIdle()
         compose.onNodeWithText("October 2026").assertIsDisplayed()
         compose.onNodeWithText("28 of 31 days · 15 h 24 min").assertIsDisplayed()
+    }
+
+    @Test fun `G-16b time sat - Week first, the latest named, a tapped bar named, the choice remembered`() {
+        show()
+        compose.onNodeWithText("23 – 29 Nov 2026 · 2 h 30 min").performScrollTo().assertIsDisplayed()   // latest week
+        // TalkBack: one item, what the screen shows, the named period, and earlier / later a screen at a time.
+        val chart = compose.onNodeWithTag("time-bars")
+        val said = chart.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
+        assertTrue(said, said.startsWith("Time sat by week, 7 Sep to 29 Nov 2026: 36 hours in all. 23 – 29 Nov 2026: 2 h 30 min"))
+        val actions = chart.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("Earlier", "Later"), actions)
+
+        compose.onNodeWithText("Day").performClick()
+        compose.onNodeWithText("27 Nov 2026 · 0 min").assertIsDisplayed()                   // today, nothing yet
+        chart.performScrollTo()
+        val w = chart.fetchSemanticsNode().size.width.toFloat()
+        chart.performTouchInput { click(Offset(w - w / 14 * 1.5f, height / 2f)) }            // the bar before today
+        compose.onNodeWithText("26 Nov 2026 · 45 min").assertIsDisplayed()
+        chart.performTouchInput { click(Offset(w - w / 14 * 1.5f, height / 2f)) }            // again: back to the latest
+        compose.onNodeWithText("27 Nov 2026 · 0 min").assertIsDisplayed()
+
+        compose.onNodeWithText("Month").performClick()
+        compose.onNodeWithText("Nov 2026 · 11 h 0 min").assertIsDisplayed()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals("Month", Store(ctx).statsSpan)                                         // remembered on this phone
     }
 
     @Test fun `ST-09 empty`() {

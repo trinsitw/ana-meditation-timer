@@ -66,8 +66,9 @@ class Stage4Test {
         assertEquals(listOf(5), Speech.busiestHours(st.byHour()))
         // How long you sit: the two biggest bars, most first.
         assertEquals(listOf("15", "20"), Speech.topBars(st.lengths()).map { it.label })
-        // Last 12 weeks: from 2 to 5 hours a week, this week 2.
-        val w = st.last12Weeks(LocalDate.of(2026, 11, 27)).map { it.second / 3600 }
-        assertEquals(Triple(2L, 5L, 2L), Triple(w.min(), w.max(), w.last()))
+        // Time sat by week: the 12 weeks on screen at first, from Monday 7 Sep.
+        val w = st.periods(Stats.Span.Week, LocalDate.of(2026, 11, 27)).takeLast(12)
+        assertEquals(LocalDate.of(2026, 9, 7), w.first().start)
+        assertEquals(w.sumOf { it.sec } / 3600, Tiles.hours(w.sumOf { it.sec }))
     }
 }

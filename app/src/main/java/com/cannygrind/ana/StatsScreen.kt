@@ -29,6 +29,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -141,14 +152,8 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
             return@Column
         }
 
-        // 3. Last 12 weeks
-        val weeks = remember(st, today) { st.last12Weeks(today) }
-        val wh = weeks.map { (it.second / 3600).toInt() }
-        val weeksSaid = stringResource(R.string.say_weeks, wh.min(), wh.max(), wh.last())
-        Card(stringResource(R.string.weeks_title), h, weeksSaid) {
-            Bars(weeks.map { (it.second / 3600.0) }, weeks.map { if (it.second == 0L) "" else "%.1f".format(Locale.ROOT, it.second / 3600.0).removeSuffix(".0") },
-                weeks.mapIndexed { i, (d, _) -> if (i == 0 || weeks[i - 1].first.month != d.month) shortMonth(YearMonth.from(d), l) else "${d.dayOfMonth}" })
-        }
+        // 3. Time sat by day, week or month
+        TimeSatBars(st, today, h, min)
 
         // 4. Year
         YearCard(sits, st, today)
@@ -322,6 +327,145 @@ private fun Bars(values: List<Double>, tops: List<String>, labels: List<String>)
             labels.forEachIndexed { i, l ->
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     if (i % step == 0) T(l, 10.sp, c.muted, modifier = Modifier.wrapContentWidth(unbounded = true))
+                }
+            }
+        }
+    }
+}
+
+/** `45 min` under an hour, `2 h 30 min` from an hour. */
+private fun dur(sec: Long, h: String, min: String) = if (sec < 3600) "${sec / 60} $min" else Stats.hm(sec, h, min)
+
+/** `7 Sep to 29 Nov 2026`: the year once when both dates share it. */
+private fun rangeSaid(a: LocalDate, b: LocalDate, l: Locale, to: String): String =
+    if (a.year == b.year) "${a.dayOfMonth} ${shortMonth(YearMonth.from(a), l)} $to ${dateLabel(b, l)}" else "${dateLabel(a, l)} $to ${dateLabel(b, l)}"
+
+/**
+ * Time sat by day, week or month (design 3.6.3, owner 2 Dec 2026, after Canny Grind's chart): Day · Week · Month,
+ * remembered on this phone; one bar per period from the first sit's to today's, opening at today on the right and
+ * scrolling left to the first; one axis for the whole history of the span, so bars never stretch while scrolling; a
+ * line above names the latest period, or the tapped one. TalkBack reads it as one item with Earlier / Later.
+ */
+@Composable
+private fun TimeSatBars(st: Stats, today: LocalDate, h: String, min: String) {
+    val c = LocalAnaColors.current
+    val l = locale()
+    val ctx = LocalContext.current
+    val prefs = remember { Store(ctx) }
+    var by by remember { mutableStateOf(runCatching { Stats.Span.valueOf(prefs.statsSpan) }.getOrDefault(Stats.Span.Week)) }
+    val periods = remember(st, today, by) { st.periods(by, today) }
+    if (periods.isEmpty()) return
+    val axis = remember(periods) { Stats.axis(by, periods) }
+    val reversed = remember(periods) { periods.asReversed() }
+    val perScreen = if (by == Stats.Span.Day) 14 else 12
+    val state = remember(by, reversed.first().start) { LazyListState() }
+    var picked by remember(by) { mutableStateOf<LocalDate?>(null) }
+    val named = reversed.firstOrNull { it.start == picked } ?: reversed.first()
+
+    fun label(p: Stats.Period): String = when (by) {
+        Stats.Span.Day -> dateLabel(p.start, l)
+        Stats.Span.Week -> span(p.start, p.start.plusDays(6), l)
+        Stats.Span.Month -> shortMonthYear(YearMonth.from(p.start), l)
+    }
+    fun last(p: Stats.Period): LocalDate = when (by) {
+        Stats.Span.Day -> p.start
+        Stats.Span.Week -> p.start.plusDays(6)
+        Stats.Span.Month -> p.start.plusMonths(1).minusDays(1)
+    }
+    fun under(i: Int): String {          // i in oldest-first order
+        val p = periods[i]; val prev = periods.getOrNull(i - 1)
+        return when (by) {
+            Stats.Span.Day -> if (p.start.dayOfMonth == 1) shortMonth(YearMonth.from(p.start), l) else "${p.start.dayOfMonth}"
+            Stats.Span.Week -> if (prev == null || prev.start.month != p.start.month) shortMonth(YearMonth.from(p.start), l) else "${p.start.dayOfMonth}"
+            Stats.Span.Month -> if (p.start.monthValue == 1) "${yearOf(p.start.year, l)}" else shortMonth(YearMonth.from(p.start), l)
+        }
+    }
+    val namedLine = "${label(named)} · ${dur(named.sec, h, min)}"
+
+    // What TalkBack reads: the periods on screen, their total, then the named period.
+    val visible by remember(state, reversed) {
+        derivedStateOf {
+            val items = state.layoutInfo.visibleItemsInfo
+            if (items.isEmpty()) 0 to minOf(perScreen, reversed.size) - 1 else items.minOf { it.index } to items.maxOf { it.index }
+        }
+    }
+    val (newest, oldest) = visible
+    val shown = reversed.subList(newest.coerceIn(0, reversed.lastIndex), oldest.coerceIn(0, reversed.lastIndex) + 1)
+    val spanWord = stringResource(when (by) { Stats.Span.Day -> R.string.say_span_day; Stats.Span.Week -> R.string.say_span_week; Stats.Span.Month -> R.string.say_span_month })
+    val toWord = if (l.thai()) "ถึง" else "to"
+    val total = shown.sumOf { it.sec }
+    val range = rangeSaid(shown.last().start, last(shown.first()), l, toWord)
+    val namedSaid = "${label(named)}: ${dur(named.sec, h, min)}"
+    val said = if (by == Stats.Span.Day) stringResource(R.string.say_timesat_min, spanWord, range, (total / 60).toInt(), namedSaid)
+        else stringResource(R.string.say_timesat_h, spanWord, range, (total / 3600).toInt(), namedSaid)
+    val scope = rememberCoroutineScope()
+    val earlier = stringResource(R.string.earlier)
+    val later = stringResource(R.string.later)
+
+    Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            T(stringResource(R.string.timesat_title), 15.sp, modifier = Modifier.weight(1f))
+            T(if (by == Stats.Span.Day) min else h, 12.sp, c.muted)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(Stats.Span.Day to R.string.span_day, Stats.Span.Week to R.string.span_week, Stats.Span.Month to R.string.span_month).forEach { (sp, res) ->
+                val on = by == sp
+                Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp)).background(if (on) c.selectedFill else c.ground)
+                    .border(1.5.dp, if (on) c.gold else c.line, RoundedCornerShape(12.dp))
+                    .selectable(selected = on, role = Role.Tab) { by = sp; prefs.statsSpan = sp.name }
+                    .padding(horizontal = 6.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                    T(stringResource(res), 14.sp, if (on) c.goldText else c.text, center = true)
+                }
+            }
+        }
+        T(namedLine, 13.sp, c.muted)
+        val chartH = 132.dp
+        val inset = 8.dp
+        Row(Modifier.fillMaxWidth()) {
+            // The axis numbers, each centred on its grid line; the column is as wide as the widest number.
+            val ticks = (0..axis.top / axis.step).map { it * axis.step }
+            // The column runs below the chart by half a label, so "0" can sit centred on the bottom line too.
+            Layout(content = { ticks.forEach { T("$it", 10.sp, c.muted) } }, modifier = Modifier.padding(end = 6.dp)) { ms, cs ->
+                val ps = ms.map { it.measure(androidx.compose.ui.unit.Constraints()) }
+                val w = ps.maxOf { it.width }
+                val chart = chartH.roundToPx(); val top = inset.roundToPx(); val hh = chart - top
+                layout(w, chart + ps.first().height / 2) {
+                    ps.forEachIndexed { k, p ->
+                        val y = chart - hh * ticks[k] / axis.top
+                        p.place(w - p.width, maxOf(0, y - p.height / 2))
+                    }
+                }
+            }
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val slot = maxWidth / perScreen
+                val step = labelStep(periods.indices.maxOf { under(it).length }.coerceAtLeast(2), 10f, slot)
+                LazyRow(state = state, reverseLayout = true, modifier = Modifier.fillMaxWidth().testTag("time-bars").clearAndSetSemantics {
+                    contentDescription = said
+                    customActions = listOf(
+                        CustomAccessibilityAction(earlier) { scope.launch { state.animateScrollToItem(minOf(reversed.lastIndex, newest + perScreen)) }; true },
+                        CustomAccessibilityAction(later) { scope.launch { state.animateScrollToItem(maxOf(0, newest - perScreen)) }; true },
+                    )
+                }) {
+                    items(reversed.size, key = { reversed[it].start.toEpochDay() }) { i ->
+                        val p = reversed[i]
+                        val sel = picked == p.start
+                        Column(Modifier.width(slot).pointerInput(p.start) { detectTapGestures { picked = if (picked == p.start) null else p.start } },
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Canvas(Modifier.width(slot).height(chartH)) {
+                                val top = inset.toPx(); val hh = size.height - top
+                                if (sel) drawRect(c.text.copy(alpha = 0.07f), Offset(0f, 0f), size)
+                                ticks.forEach { t -> val y = size.height - hh * t / axis.top; drawLine(c.line, Offset(0f, y), Offset(size.width, y), 1f) }
+                                val bw = size.width * 0.62f; val x = (size.width - bw) / 2
+                                val bh = (by.value(p.sec) / axis.top * hh).toFloat().coerceAtLeast(2.dp.toPx())
+                                val r = minOf(5.dp.toPx(), bw / 3, bh / 2)
+                                drawRoundRect(BarGold, Offset(x, size.height - bh), Size(bw, bh), CornerRadius(r))
+                            }
+                            // Every bar keeps a label line, empty or not, so the row is as tall at any text size.
+                            T(if (i % step == 0) under(periods.size - 1 - i) else " ", 10.sp, if (sel) c.text else c.muted,
+                                modifier = Modifier.padding(top = 4.dp).wrapContentWidth(unbounded = true))
+                        }
+                    }
                 }
             }
         }
