@@ -127,7 +127,10 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 ## Stage 7 · Release
 
-- **Status (1 Dec 2026): closed testing live.** Store listing (EN/TH), every App content form, the testers' Google Group
+- **Status (2 Dec 2026): 0.8.1 (32) on the closed track**, the store listing updated (กริ่ง, Time sat by day, week or
+  month, new screenshots 05–07), testers being recruited through the Google Group. Website live at
+  cannygrind.com/ana/. Next: the 14 days with the testers, then apply for production.
+- **1 Dec 2026: closed testing live.** Store listing (EN/TH), every App content form, the testers' Google Group
   `ana-testers@googlegroups.com` and the consent screen *In production* are done (`docs/play-console.md` section 9).
   0.6.9 (28) passed review on the closed track and installs from Play on both phones; a second Google account
   connects Drive. Samsung first showed "Can't download" for a while (Play still rolling the release out); it installed
