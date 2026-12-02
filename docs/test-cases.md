@@ -179,6 +179,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | H-03 | Bin held 2 s | Deleted everywhere (a `deleted` marker for sync); short tap only flashes |
 | H-04 | Go to a date | Calendar sheet, only days with sits tappable; History scrolls there; header glows once |
 | H-05 | Empty | `No sits yet` |
+| H-06 | Date headers | The full day name first: `Wednesday 2 Dec 2026` / `พุธ 2 ธ.ค. 2569`, in History and the one-day view |
 
 ## 11. Settings, help, delete all (group SE) [Spec]
 

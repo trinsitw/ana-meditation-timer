@@ -62,6 +62,17 @@ fun locale(): Locale = LocalConfiguration.current.locales[0]
 fun Locale.thai() = language == "th"
 fun yearOf(y: Int, l: Locale) = if (l.thai()) y + 543 else y
 
+private val THAI_DAYS = listOf("จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์")
+
+/**
+ * History's date headers (owner, 3 Dec 2026): the full day name first, `Wednesday 2 Dec 2026` / `พุธ 2 ธ.ค. 2569`
+ * (Thai without the word วัน). Only in History and the one-day view, where there is room; elsewhere [dateLabel].
+ */
+fun historyDate(d: LocalDate, l: Locale): String {
+    val day = if (l.thai()) THAI_DAYS[d.dayOfWeek.value - 1] else d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)
+    return "$day ${dateLabel(d, l)}"
+}
+
 /** `27 Nov 2026` / `27 พ.ย. 2569`. */
 fun dateLabel(d: LocalDate, l: Locale) = "${d.dayOfMonth} ${d.format(DateTimeFormatter.ofPattern("MMM", l))} ${yearOf(d.year, l)}"
 
@@ -132,7 +143,7 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
                     Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp).clip(RoundedCornerShape(10.dp))
                         .drawBehind { if (k > 0f) drawRect(c.selectedFill.copy(alpha = k)) }
                         .padding(horizontal = 4.dp, vertical = 4.dp).semantics { heading() }) {
-                        T(dateLabel(g.date, l), 13.sp, lerp(c.muted, c.goldText, k))
+                        T(historyDate(g.date, l), 13.sp, lerp(c.muted, c.goldText, k))
                     }
                 }
                 g.sits.forEach { s ->

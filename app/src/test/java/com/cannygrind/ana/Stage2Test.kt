@@ -75,7 +75,7 @@ class Stage2Test {
     @Test fun `H-01 H-02 History shows dates newest first and early sits as 14 slash 20`() {
         val sits = listOf(sit("a", 25, 5, 30, 20), sit("b", 26, 21, 10, 20, 14), sit("c", 26, 5, 45, 30), sit("d", 27, 5, 30, 20))
         compose.setContent { AnaTheme { HistoryScreen(sits, day = null, onBack = {}) } }
-        compose.onNodeWithText("27 Nov 2026").assertIsDisplayed()
+        compose.onNodeWithText("Friday 27 Nov 2026").assertIsDisplayed()     // the day of the week first (owner, 3 Dec 2026)
         compose.onNodeWithContentDescription("05:45, 30 min").assertIsDisplayed()
         compose.onNodeWithContentDescription("21:10, 14 / 20 min").assertIsDisplayed()
         compose.onNodeWithContentDescription("Go to a date").assertIsDisplayed()
@@ -91,6 +91,13 @@ class Stage2Test {
         compose.onAllNodesWithText("November 2026").assertCountEquals(0)
     }
 
+    @Test fun `H-06 History headers - the full day name first, Thai without the word for day`() {
+        val d = java.time.LocalDate.of(2026, 12, 2)
+        assertEquals("Wednesday 2 Dec 2026", historyDate(d, java.util.Locale.ENGLISH))
+        assertEquals("พุธ 2 ธ.ค. 2569", historyDate(d, java.util.Locale.forLanguageTag("th")))
+        assertEquals("พฤหัสบดี 3 ธ.ค. 2569", historyDate(d.plusDays(1), java.util.Locale.forLanguageTag("th")))
+    }
+
     @Test fun `H-05 empty History`() {
         compose.setContent { AnaTheme { HistoryScreen(emptyList(), day = null, onBack = {}) } }
         compose.onNodeWithText("No sits yet").assertIsDisplayed()
@@ -99,8 +106,8 @@ class Stage2Test {
     @Test fun `one-day view lists only that day, with no calendar button`() {
         val sits = listOf(sit("a", 25, 5, 30, 20), sit("c", 26, 5, 45, 30))
         compose.setContent { AnaTheme { HistoryScreen(sits, day = java.time.LocalDate.of(2026, 11, 26), onBack = {}) } }
-        compose.onNodeWithText("26 Nov 2026").assertIsDisplayed()
-        compose.onAllNodesWithText("25 Nov 2026").assertCountEquals(0)
+        compose.onNodeWithText("Thursday 26 Nov 2026").assertIsDisplayed()
+        compose.onAllNodesWithText("Wednesday 25 Nov 2026").assertCountEquals(0)
         compose.onAllNodesWithText("Go to a date").assertCountEquals(0)
     }
 }
