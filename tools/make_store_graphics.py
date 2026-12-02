@@ -36,7 +36,7 @@ p {{ font-weight: 400; font-size: 23px; color: #9AA0A6; margin: 0; line-height: 
 </style></head><body><div class="f">
 <svg width="300" height="300" viewBox="0 0 300 300">{logo(300)}</svg>
 <div><h1>A quiet<br>meditation timer</h1><p>Tap a number. Sit. A bell rings when time is up.</p>
-<p style="margin-top: 6px">ตัวจับเวลานั่งสมาธิที่เรียบง่าย</p></div>
+<p style="margin-top: 6px">แอปจับเวลานั่งสมาธิที่เรียบง่าย</p></div>
 </div></body></html>'''
 
 with tempfile.TemporaryDirectory() as d:

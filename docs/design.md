@@ -46,6 +46,7 @@ This file records the product and design decisions for Ana. Code is written only
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
 | Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
 | Alert | เสียงเตือน |
+| meditation timer (describing Ana: store, website, graphics; owner, 3 Dec 2026, not ตัวจับเวลา) | แอปจับเวลานั่งสมาธิ |
 | Bell · Beep · Marimba (and "the bell" anywhere: app, store, website; owner, 2 Dec 2026, never ระฆัง) | กริ่ง · บี๊พ · มาริมบา |
 | Countdown | นับถอยหลัง |
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
