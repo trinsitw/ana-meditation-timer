@@ -35,7 +35,7 @@ abstract class StoreShotsBase(private val lang: String) {
     private val today = LocalDate.of(2026, 11, 27)
     private val now get() = android.os.SystemClock.elapsedRealtime()
 
-    private fun shot(name: String, content: @Composable () -> Unit) {
+    private fun shot(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
         assumeTrue(dir != null)
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
@@ -43,7 +43,7 @@ abstract class StoreShotsBase(private val lang: String) {
         // A normal alarm volume, so no "Alarm volume is 0" banner (the test phone starts at 0).
         ctx.getSystemService(android.media.AudioManager::class.java).setStreamVolume(android.media.AudioManager.STREAM_ALARM, 5, 0)
         compose.mainClock.autoAdvance = false
-        compose.setContent { AnaTheme(forceDark = true) { content() } }
+        compose.setContent { AnaTheme(forceDark = dark) { content() } }
         compose.mainClock.advanceTimeBy(1500)
         val img = compose.onRoot().captureToImage().asAndroidBitmap()
         File(dir, lang).mkdirs(); File(File(dir, lang), "$name.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -56,6 +56,9 @@ abstract class StoreShotsBase(private val lang: String) {
     @Test fun stats() = shot("05-stats") { StatsScreen(sits, {}, {}, {}, today) }
     @Test @Config(qualifiers = "+h2600dp") fun statsAll() = shot("06-stats-tall") { StatsScreen(sits, {}, {}, {}, today) }
     @Test fun history() = shot("07-history") { HistoryScreen(sits, null, {}) {} }
+    // For the website (cannygrind.com/ana): the light theme, and text at 200 %.
+    @Test fun timerLight() = shot("web-light", dark = false) { TimerScreen(23, {}, {}) }
+    @Test @Config(fontScale = 2.0f) fun historyBig() = shot("web-big") { HistoryScreen(sits, null, {}) {} }
 }
 
 @Config(sdk = [35], qualifiers = "en-w411dp-h731dp-xxhdpi")
