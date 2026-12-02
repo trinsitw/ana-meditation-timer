@@ -21,7 +21,7 @@ SIMPLE
 • One tap to start: 5, 10, 15, 20, 25, 30, 45, 60, 90 or 120 minutes. Press and hold a number to change it.
 • A short countdown with a soft tick lets you settle before the sit begins.
 • During the sit the screen dims; tap it to see the time.
-• Large buttons and large text, up to 200 %. Works with TalkBack.
+• Large buttons and large text, up to 200%. Works with TalkBack.
 
 A BELL YOU CAN TRUST
 • Ana rings through your phone's alarm sound, so it rings in silent mode.
