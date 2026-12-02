@@ -55,7 +55,8 @@ class Stage3Test {
             .forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         compose.onNodeWithText("2 h 20 min").performScrollTo().assertIsDisplayed()   // best day 22 Oct, 140 min
         compose.onNodeWithText("19 – 25 Oct 2026").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("31 days").performScrollTo().assertIsDisplayed()
+        // The longest streak is the "best streak" tile at the top only, not a Records row too (owner, 2 Dec 2026).
+        compose.onAllNodesWithText("Longest streak").assertCountEquals(0)
     }
 
     @Test fun `ST-02 ST-03 a day with a sit opens it, a day without does nothing`() {

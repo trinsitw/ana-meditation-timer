@@ -176,7 +176,6 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
                 Record(stringResource(R.string.r_day), dateLabel(r.bestDay.first, l), Stats.hm(r.bestDay.second, h, min))
                 Record(stringResource(R.string.r_week), span(r.bestWeek.first, r.bestWeek.first.plusDays(6), l), Stats.hm(r.bestWeek.second, h, min))
                 Record(stringResource(R.string.r_month), shortMonthYear(r.bestMonth.first, l), Stats.hm(r.bestMonth.second, h, min))
-                Record(stringResource(R.string.r_streak), span(r.longestStreak.first, r.longestStreak.last, l), "${r.longestStreak.days} $daysW")
             }
         }
     }
