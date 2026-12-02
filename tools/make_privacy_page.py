@@ -54,7 +54,7 @@ out.mkdir(parents=True, exist_ok=True)
 # The home page (Google's OAuth consent screen and the Play listing link to it): what Ana is, and where to find more.
 home = """<h1>Ana · Meditation Timer</h1>
 <p>A quiet meditation timer. Tap a number, sit, and a bell rings when time is up.</p>
-<p lang="th">ตัวจับเวลานั่งสมาธิที่เรียบง่าย แตะตัวเลข นั่ง แล้วระฆังจะบอกเมื่อครบเวลา</p>
+<p lang="th">ตัวจับเวลานั่งสมาธิที่เรียบง่าย แตะตัวเลข นั่ง แล้วกริ่งจะบอกเมื่อครบเวลา</p>
 <ul>
 <li>Free. No ads, no purchases, no account, no tracking.</li>
 <li>Your sits stay on your phone. Optional: keep them in your own Google Drive.</li>

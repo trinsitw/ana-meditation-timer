@@ -46,7 +46,7 @@ This file records the product and design decisions for Ana. Code is written only
 | How long you sit · sits · Time sat, all of it | นั่งนานแค่ไหน · รอบ · เวลานั่งสะสมทั้งหมด |
 | Records · Longest sit · Best day · Best week · Best month · Longest streak | สูงสุด · รอบที่นานที่สุด · วันที่มากที่สุด · สัปดาห์ที่มากที่สุด · เดือนที่มากที่สุด · ติดต่อกันนานที่สุด |
 | Alert | เสียงเตือน |
-| Bell · Beep · Marimba | กริ่ง · บี๊พ · มาริมบา |
+| Bell · Beep · Marimba (and "the bell" anywhere: app, store, website; owner, 2 Dec 2026, never ระฆัง) | กริ่ง · บี๊พ · มาริมบา |
 | Countdown | นับถอยหลัง |
 | Connect · Disconnect | เชื่อมต่อ · ตัดการเชื่อมต่อ |
 | If you disconnect, your history moves to your Drive. Connect again to bring it back. | ถ้าตัดการเชื่อมต่อ ประวัติจะย้ายไปอยู่ใน Drive เชื่อมต่ออีกครั้งเพื่อดึงกลับ |
@@ -54,10 +54,10 @@ This file records the product and design decisions for Ana. Code is written only
 | Not connected · Sits are only on this phone · Keep your sits safe and in sync in your own Drive | ยังไม่เชื่อมต่อ · รอบนั่งอยู่ในเครื่องนี้เท่านั้น · เก็บสำรองและซิงค์รอบนั่งไว้ใน Drive ของคุณ |
 | Synced · 05:52 | ซิงค์แล้ว · 05:52 |
 | Signed out · 2 sits not synced · Reconnect | ต้องลงชื่อเข้าใช้ใหม่ · 2 รอบยังไม่ซิงค์ · เชื่อมต่อใหม่ |
-| Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงระฆัง · เพิ่มเสียง |
+| Alarm volume is 0 · You will not hear the bell. · Volume up | เสียงนาฬิกาปลุกเป็น 0 · คุณจะไม่ได้ยินเสียงกริ่ง · เพิ่มเสียง |
 | Do Not Disturb silenced the end bell | โหมดห้ามรบกวนปิดเสียงจบไว้ |
 | Offline · 2 sits not synced | ออฟไลน์ · 2 รอบยังไม่ซิงค์ |
-| Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงระฆัง · เปิดการตั้งค่า |
+| Do Not Disturb blocks alarms · You will not hear the bell. · Open settings | โหมดห้ามรบกวนปิดเสียงปลุกอยู่ · คุณจะไม่ได้ยินเสียงกริ่ง · เปิดการตั้งค่า |
 | Alarm volume | เสียงนาฬิกาปลุก |
 | About · Version · Made by · Source code · Privacy policy · Open-source licenses | เกี่ยวกับ · เวอร์ชัน · จัดทำโดย · ซอร์สโค้ด · นโยบายความเป็นส่วนตัว · สัญญาอนุญาตโอเพนซอร์ส |
 | Delete all history · Hold to delete · Cancel | ลบประวัติทั้งหมด · กดค้างเพื่อลบ · ยกเลิก |

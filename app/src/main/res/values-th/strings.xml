@@ -16,7 +16,7 @@
     <string name="total_hours">ชั่วโมงรวม</string>
     <string name="dnd_silenced">โหมดห้ามรบกวนปิดเสียงจบไว้</string>
     <string name="volume_zero_title">เสียงนาฬิกาปลุกเป็น 0</string>
-    <string name="not_hear_bell">คุณจะไม่ได้ยินเสียงระฆัง</string>
+    <string name="not_hear_bell">คุณจะไม่ได้ยินเสียงกริ่ง</string>
     <string name="volume_up">เพิ่มเสียง</string>
     <string name="dnd_title">โหมดห้ามรบกวนปิดเสียงปลุกอยู่</string>
     <string name="open_settings">เปิดการตั้งค่า</string>
