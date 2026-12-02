@@ -52,7 +52,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | G-17 | Year 2026 | `98 of 331 days · 47 h` |
 | G-18 | When you sit | the 24 counts in `sits_by_hour` |
 | G-19 | How long you sit | eleven fixed bars by minutes sat: `minutes_sat_bars` in the json (5: 0, 10: 24, 15: 41, 20: 34, 25: 2, 30: 15, 45: 16, 60: 0, 90: 0, 120: 1, 240: 0); a 20-min timer ended at 5 min counts in 5 |
-| G-20 | Records | longest sit 120 min (`edge-longest`, 22 Oct); best day 22 Oct, 140 min; best week from Mon 19 Oct, 358 min; best month October, 924 min; no longest-streak row (the best streak tile shows 31 days) |
+| G-20 | Records | longest sit 120 min (`edge-longest`, 22 Oct); best day 22 Oct, 140 min; best week from Mon 19 Oct, 358 min; best month October, 924 min; longest streak 31 days |
 | G-21 | First sit | 11 Aug 2026: ‹ on the month calendar and Year stops there |
 
 ## 3. Timer screen and buttons (group T) [Spec]
@@ -159,7 +159,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 
 | Id | Case | Expected |
 |---|---|---|
-| ST-01 | Order | Tiles, month calendar, History row, Time sat (day · week · month), Year, Time sat all of it, When you sit, How long you sit, Records |
+| ST-01 | Order | Tiles, month calendar, History row, Time sat (day · week · month), Year, Time sat, When you sit, How long you sit, Records |
 | ST-02 | Tap a day with a sit | One-day view: title History, the date header, that day's rows with bins, no calendar button |
 | ST-03 | Tap a day without a sit | Nothing |
 | ST-04 | › on the current month; ‹ on the first month | Faded, do nothing |

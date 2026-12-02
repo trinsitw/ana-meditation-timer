@@ -74,6 +74,7 @@
     <string name="r_day">วันที่มากที่สุด</string>
     <string name="r_week">สัปดาห์ที่มากที่สุด</string>
     <string name="r_month">เดือนที่มากที่สุด</string>
+    <string name="r_streak">ติดต่อกันนานที่สุด</string>
     <string name="legend">สีทองยิ่งสว่าง ยิ่งนั่งนานกว่าปกติของคุณ</string>
     <string name="length_note">นาทีที่นั่งจริง: แต่ละแท่งนับรอบที่อยู่ระหว่างตัวเลขสองข้าง</string>
     <string name="cancelled">ยกเลิก</string>
