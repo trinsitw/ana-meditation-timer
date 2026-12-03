@@ -1,5 +1,6 @@
 package com.cannygrind.ana
 
+import com.cannygrind.ana.core.Stats
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -102,6 +103,7 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
     var glowing by remember { mutableStateOf<LocalDate?>(null) }
     val glow = remember { Animatable(0f) }
     val minLabel = stringResource(R.string.min)
+    val hLabel = stringResource(R.string.h)
 
     // Index of each date's header in the list: header, then its rows.
     val headerIndex = remember(groups) {
@@ -140,10 +142,18 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
             groups.forEach { g ->
                 item(key = "d" + g.date) {
                     val k = if (g.date == glowing) glow.value else 0f
+                    // The day's time sat at the right, in gold (owner, 3 Dec 2026): minutes actually sat, as in Stats.
+                    val sec = g.sits.sumOf { it.actualSec.toLong() }
+                    val total = if (sec < 3600) "${sec / 60} $minLabel" else Stats.hm(sec, hLabel, minLabel)
+                    val said = stringResource(R.string.day_total_said, historyDate(g.date, l), total)
                     Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp).clip(RoundedCornerShape(10.dp))
                         .drawBehind { if (k > 0f) drawRect(c.selectedFill.copy(alpha = k)) }
-                        .padding(horizontal = 4.dp, vertical = 4.dp).semantics { heading() }) {
-                        T(historyDate(g.date, l), 13.sp, lerp(c.muted, c.goldText, k))
+                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                        .semantics(mergeDescendants = true) { heading(); contentDescription = said }) {
+                        RowOrColumn(gap = 12.dp, equal = false) {
+                            T(historyDate(g.date, l), 13.sp, lerp(c.muted, c.goldText, k))
+                            T(total, 14.sp, c.goldText, FontWeight.Medium)
+                        }
                     }
                 }
                 g.sits.forEach { s ->

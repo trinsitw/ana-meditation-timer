@@ -96,6 +96,7 @@
     <string name="connect">Connect</string>
     <string name="connect_note">Keep your sits safe and in sync in your own Drive</string>
     <string name="version">Version</string>
+    <string name="day_total_said">%1$s, %2$s in all</string>
     <string name="made_by">Made by</string>
     <string name="fact_free">Free. No ads, no purchases.</string>
     <string name="fact_private">No account. No tracking.</string>

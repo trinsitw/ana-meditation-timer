@@ -98,6 +98,22 @@ class Stage2Test {
         assertEquals("พฤหัสบดี 3 ธ.ค. 2569", historyDate(d.plusDays(1), java.util.Locale.forLanguageTag("th")))
     }
 
+    @Test fun `H-07 each date header ends with the time sat that day, minutes sat as in Stats`() {
+        // 26 Nov: 30 min and a sit ended at 14 of 20 = 44 min; 27 Nov: 50 + 25 = 1 h 15 min.
+        val sits = listOf(sit("b", 26, 21, 10, 20, 14), sit("c", 26, 5, 45, 30), sit("d", 27, 5, 30, 50), sit("e", 27, 18, 0, 25))
+        compose.setContent { AnaTheme { HistoryScreen(sits, day = null, onBack = {}) } }
+        compose.onNodeWithText("1 h 15 min").assertIsDisplayed()
+        compose.onNodeWithText("44 min").assertIsDisplayed()
+        // TalkBack reads the header as one heading with the total.
+        compose.onNodeWithContentDescription("Thursday 26 Nov 2026, 44 min in all").assertIsDisplayed()
+    }
+
+    @Test fun `H-07 the one-day view has its total too`() {
+        val sits = listOf(sit("b", 26, 21, 10, 20, 14), sit("c", 26, 5, 45, 30))
+        compose.setContent { AnaTheme { HistoryScreen(sits, day = java.time.LocalDate.of(2026, 11, 26), onBack = {}) } }
+        compose.onNodeWithText("44 min").assertIsDisplayed()
+    }
+
     @Test fun `H-05 empty History`() {
         compose.setContent { AnaTheme { HistoryScreen(emptyList(), day = null, onBack = {}) } }
         compose.onNodeWithText("No sits yet").assertIsDisplayed()
