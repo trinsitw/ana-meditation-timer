@@ -38,7 +38,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | G-05 | Day streak tomorrow (28 Nov) with no sit on 27 Nov | **0** |
 | G-06 | Best streak | **31** |
 | G-07 | Per day, 28 days (31 Oct to 27 Nov, rest days counted) | **24** min |
-| G-08 | November summary | `25 of 27 days · 11 h 0 min` / `25 จาก 27 วัน · 11 ชม. 0 นาที` |
+| G-08 | November summary | `25 of 27 days · 11 h` / `25 จาก 27 วัน · 11 ชม.` (never a zero part; an empty month `0 min`) |
 | G-09 | October summary (past month) | `28 of 31 days · 15 h 24 min` |
 | G-10 | October day levels | as `oct_levels` in the json, relative to the usual day (`usual_day_minutes`, 25): 0 none, 1 under half of it, 2 under it, 3 under 1.5 times it, 4 more; a steady 10-minute sitter's usual day is 3 |
 | G-11 | `edge-midnight` (countdown 23:59:55 on 20 Oct) | belongs to **20 Oct** |

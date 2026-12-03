@@ -134,8 +134,6 @@ class Stats(private val sits: List<Sit>) {
     companion object {
         val LENGTH_EDGES = TimerButtons.DEFAULTS + TimerButtons.MAX
 
-        /** `11 h 0 min`, rounded down to the minute. */
-        fun hm(sec: Long, h: String, min: String) = "${sec / 3600} $h ${sec % 3600 / 60} $min"
 
         /** `45 min`, `1 h`, `1 h 15 min`: rounded down to the minute, never a zero part (owner, 4 Dec 2026). */
         fun duration(sec: Long, h: String, min: String): String {

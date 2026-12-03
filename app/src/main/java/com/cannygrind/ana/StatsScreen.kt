@@ -173,9 +173,9 @@ fun StatsScreen(sits: List<Sit>, onBack: () -> Unit, openHistory: () -> Unit, op
             Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)) {
                 T(stringResource(R.string.records_title), 15.sp, modifier = Modifier.padding(bottom = 6.dp))
                 Record(stringResource(R.string.r_longest), dateLabel(r.longestSit.day, l), "${r.longestSit.actualSec / 60} $min")
-                Record(stringResource(R.string.r_day), dateLabel(r.bestDay.first, l), Stats.hm(r.bestDay.second, h, min))
-                Record(stringResource(R.string.r_week), span(r.bestWeek.first, r.bestWeek.first.plusDays(6), l), Stats.hm(r.bestWeek.second, h, min))
-                Record(stringResource(R.string.r_month), shortMonthYear(r.bestMonth.first, l), Stats.hm(r.bestMonth.second, h, min))
+                Record(stringResource(R.string.r_day), dateLabel(r.bestDay.first, l), Stats.duration(r.bestDay.second, h, min))
+                Record(stringResource(R.string.r_week), span(r.bestWeek.first, r.bestWeek.first.plusDays(6), l), Stats.duration(r.bestWeek.second, h, min))
+                Record(stringResource(R.string.r_month), shortMonthYear(r.bestMonth.first, l), Stats.duration(r.bestMonth.second, h, min))
                 Record(stringResource(R.string.r_streak), span(r.longestStreak.first, r.longestStreak.last, l), "${r.longestStreak.days} $daysW")
             }
         }
@@ -271,7 +271,7 @@ private fun MonthCard(sits: List<Sit>, st: Stats, today: LocalDate, openDay: (Lo
     val dayCircle = (32f * LocalDensity.current.fontScale).coerceIn(32f, 42f).dp
     Column(Modifier.fillMaxWidth().cardBox(c.card, c.line, 18.dp).padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Browse(monthLabel(m, l), stringResource(R.string.summary_days, sum.daysSat, sum.ofDays, Stats.hm(sum.sec, stringResource(R.string.h), stringResource(R.string.min))),
+        Browse(monthLabel(m, l), stringResource(R.string.summary_days, sum.daysSat, sum.ofDays, Stats.duration(sum.sec, stringResource(R.string.h), stringResource(R.string.min))),
             m > first, m < now, stringResource(R.string.prev_month), stringResource(R.string.next_month),
             { month = m.minusMonths(1).toString() }, { month = m.plusMonths(1).toString() })
         val weekdays = (1..7).map { java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.NARROW, l) }

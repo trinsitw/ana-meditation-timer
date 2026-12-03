@@ -37,8 +37,8 @@ class StatsTest {
         assertEquals(25, nov.daysSat); assertEquals(27, nov.ofDays); assertEquals(660L, nov.sec / 60)
         val oct = st.month(YearMonth.of(2026, 10), today)
         assertEquals(28, oct.daysSat); assertEquals(31, oct.ofDays); assertEquals(924L, oct.sec / 60)
-        assertEquals("11 h 0 min", Stats.hm(nov.sec, "h", "min"))
-        assertEquals("15 h 24 min", Stats.hm(oct.sec, "h", "min"))
+        assertEquals("11 h", Stats.duration(nov.sec, "h", "min"))            // never a zero part
+        assertEquals("15 h 24 min", Stats.duration(oct.sec, "h", "min"))
     }
 
     @Test fun `G-10 October day levels, relative to the usual day`() {

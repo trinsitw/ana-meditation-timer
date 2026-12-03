@@ -50,10 +50,11 @@ class Stage3Test {
         compose.onAllNodesWithText("24")[0].assertIsDisplayed()          // per day, 28 days
         compose.onAllNodesWithText("31")[0].assertIsDisplayed()          // best streak
         compose.onNodeWithText("November 2026").assertIsDisplayed()
-        compose.onNodeWithText("25 of 27 days · 11 h 0 min").assertIsDisplayed()
+        compose.onNodeWithText("25 of 27 days · 11 h").assertIsDisplayed()
         listOf("History", "Time sat", "Year · 2026", "98 of 331 days · 47 h", "Time sat, all of it", "When you sit", "How long you sit", "Records")
             .forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         compose.onNodeWithText("2 h 20 min").performScrollTo().assertIsDisplayed()   // best day 22 Oct, 140 min
+        compose.onAllNodesWithText(" 0 min", substring = true).assertCountEquals(0)  // never a zero part anywhere
         compose.onNodeWithText("19 – 25 Oct 2026").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("31 days").performScrollTo().assertIsDisplayed()
     }
@@ -104,7 +105,7 @@ class Stage3Test {
 
     @Test fun `ST-09 empty`() {
         show(emptyList())
-        compose.onNodeWithText("0 of 27 days · 0 h 0 min").assertIsDisplayed()
+        compose.onNodeWithText("0 of 27 days · 0 min").assertIsDisplayed()
         compose.onNodeWithText("Your first sit will show here.").assertIsDisplayed()
         compose.onAllNodesWithText("Records").assertCountEquals(0)
     }
@@ -112,7 +113,7 @@ class Stage3Test {
     @Test @Config(qualifiers = "th-w390dp-h844dp") fun `ST-10 Thai`() {
         show()
         compose.onNodeWithText("พฤศจิกายน 2569").assertIsDisplayed()
-        compose.onNodeWithText("25 จาก 27 วัน · 11 ชม. 0 นาที").assertIsDisplayed()
+        compose.onNodeWithText("25 จาก 27 วัน · 11 ชม.").assertIsDisplayed()
         compose.onNodeWithText("รายปี · 2569").performScrollTo().assertIsDisplayed()
     }
 }
