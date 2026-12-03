@@ -127,7 +127,9 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 ## Stage 7 · Release
 
-- **Status (3 Dec 2026): 0.8.3 (34) on the closed track; the store listing updated** (แอปจับเวลานั่งสมาธิ, new feature
+- **Status (4 Dec 2026): 0.8.6 (37) on the closed track; store screenshots 05 and 08 replaced** (History day totals,
+  durations without a zero part). Website live with the same pictures and the Google Play badge fix.
+- **3 Dec 2026: 0.8.3 (34) on the closed track; the store listing updated** (แอปจับเวลานั่งสมาธิ, new feature
   graphic, screenshots 05–08, website cannygrind.com/ana/). Waiting for the 14 days with the testers.
 - **3 Dec 2026: 0.8.3 (34) checked by the owner on the phone** (History headers with the day name). The website shows the
   new screens (nine pictures, versioned addresses).
