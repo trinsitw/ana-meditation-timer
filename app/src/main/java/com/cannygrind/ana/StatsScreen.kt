@@ -334,7 +334,7 @@ private fun Bars(values: List<Double>, tops: List<String>, labels: List<String>)
 }
 
 /** `45 min` under an hour, `2 h 30 min` from an hour. */
-private fun dur(sec: Long, h: String, min: String) = if (sec < 3600) "${sec / 60} $min" else Stats.hm(sec, h, min)
+private fun dur(sec: Long, h: String, min: String) = Stats.duration(sec, h, min)
 
 /** `7 Sep to 29 Nov 2026`: the year once when both dates share it. */
 private fun rangeSaid(a: LocalDate, b: LocalDate, l: Locale, to: String): String =

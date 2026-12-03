@@ -144,7 +144,7 @@ fun HistoryScreen(sits: List<Sit>, day: LocalDate?, onBack: () -> Unit, onDelete
                     val k = if (g.date == glowing) glow.value else 0f
                     // The day's time sat at the right, in gold (owner, 3 Dec 2026): minutes actually sat, as in Stats.
                     val sec = g.sits.sumOf { it.actualSec.toLong() }
-                    val total = if (sec < 3600) "${sec / 60} $minLabel" else Stats.hm(sec, hLabel, minLabel)
+                    val total = Stats.duration(sec, hLabel, minLabel)
                     val said = stringResource(R.string.day_total_said, historyDate(g.date, l), total)
                     Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp).clip(RoundedCornerShape(10.dp))
                         .drawBehind { if (k > 0f) drawRect(c.selectedFill.copy(alpha = k)) }

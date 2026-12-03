@@ -104,6 +104,7 @@ class Stage2Test {
         compose.setContent { AnaTheme { HistoryScreen(sits, day = null, onBack = {}) } }
         compose.onNodeWithText("1 h 15 min").assertIsDisplayed()
         compose.onNodeWithText("44 min").assertIsDisplayed()
+        compose.onAllNodesWithText("0 min", substring = true).assertCountEquals(0)
         // TalkBack reads the header as one heading with the total.
         compose.onNodeWithContentDescription("Thursday 26 Nov 2026, 44 min in all").assertIsDisplayed()
     }
@@ -112,6 +113,12 @@ class Stage2Test {
         val sits = listOf(sit("b", 26, 21, 10, 20, 14), sit("c", 26, 5, 45, 30))
         compose.setContent { AnaTheme { HistoryScreen(sits, day = java.time.LocalDate.of(2026, 11, 26), onBack = {}) } }
         compose.onNodeWithText("44 min").assertIsDisplayed()
+    }
+
+    @Test fun `H-07 a whole hour reads 1 h, not 1 h 0 min`() {
+        val sits = listOf(sit("c", 26, 5, 45, 30), sit("d", 26, 18, 0, 30))
+        compose.setContent { AnaTheme { HistoryScreen(sits, day = null, onBack = {}) } }
+        compose.onNodeWithText("1 h").assertIsDisplayed()
     }
 
     @Test fun `H-05 empty History`() {

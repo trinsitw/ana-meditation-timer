@@ -179,7 +179,7 @@ correct looks like, so the app is checked against the owner's rules, not against
 | H-03 | Bin held 2 s | Deleted everywhere (a `deleted` marker for sync); short tap only flashes |
 | H-04 | Go to a date | Calendar sheet, only days with sits tappable; History scrolls there; header glows once |
 | H-05 | Empty | `No sits yet` |
-| H-07 | Day total | Each header ends with that day's time sat in gold (`44 min`, `1 h 15 min`; minutes actually sat), in History and the one-day view; TalkBack: `Thursday 26 Nov 2026, 44 min in all` |
+| H-07 | Day total | Each header ends with that day's time sat in gold (`44 min`, `1 h`, `1 h 15 min`, never a zero part; minutes actually sat), in History and the one-day view; TalkBack: `Thursday 26 Nov 2026, 44 min in all` |
 | H-06 | Date headers | The full day name first: `Wednesday 2 Dec 2026` / `พุธ 2 ธ.ค. 2569`, in History and the one-day view |
 
 ## 11. Settings, help, delete all (group SE) [Spec]

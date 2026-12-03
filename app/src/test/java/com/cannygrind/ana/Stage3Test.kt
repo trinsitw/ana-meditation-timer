@@ -97,7 +97,7 @@ class Stage3Test {
         compose.onNodeWithText("27 Nov 2026 · 0 min").assertIsDisplayed()
 
         compose.onNodeWithText("Month").performClick()
-        compose.onNodeWithText("Nov 2026 · 11 h 0 min").assertIsDisplayed()
+        compose.onNodeWithText("Nov 2026 · 11 h").assertIsDisplayed()
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         assertEquals("Month", Store(ctx).statsSpan)                                         // remembered on this phone
     }

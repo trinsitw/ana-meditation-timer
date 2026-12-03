@@ -97,6 +97,14 @@ class StatsTest {
         assertEquals(Stats.Axis(240, 60), Stats.axis(Stats.Span.Day, long.periods(Stats.Span.Day, LocalDate.of(1970, 1, 1))))
     }
 
+    @Test fun `G-21 short durations - no zero part (owner, 4 Dec 2026)`() {
+        assertEquals("45 min", Stats.duration(45 * 60L + 59, "h", "min"))
+        assertEquals("1 h", Stats.duration(3600L + 59, "h", "min"))
+        assertEquals("1 h 15 min", Stats.duration(4500L, "h", "min"))
+        assertEquals("11 h", Stats.duration(39_600L, "h", "min"))
+        assertEquals("0 min", Stats.duration(0L, "h", "min"))
+    }
+
     @Test fun `G-17 year 2026`() {
         val y = st.year(2026, today)
         assertEquals(98, y.daysSat); assertEquals(331, y.ofDays); assertEquals(47L, y.sec / 3600)

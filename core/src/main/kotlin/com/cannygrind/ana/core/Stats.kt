@@ -137,6 +137,12 @@ class Stats(private val sits: List<Sit>) {
         /** `11 h 0 min`, rounded down to the minute. */
         fun hm(sec: Long, h: String, min: String) = "${sec / 3600} $h ${sec % 3600 / 60} $min"
 
+        /** `45 min`, `1 h`, `1 h 15 min`: rounded down to the minute, never a zero part (owner, 4 Dec 2026). */
+        fun duration(sec: Long, h: String, min: String): String {
+            val hours = sec / 3600; val mins = sec % 3600 / 60
+            return when { hours == 0L -> "$mins $min"; mins == 0L -> "$hours $h"; else -> "$hours $h $mins $min" }
+        }
+
         /**
          * One axis for the whole history of a span (owner, 2 Dec 2026), so it never changes while scrolling: the
          * smallest round step whose five steps reach the tallest bar, and the top the next step at or above it.
