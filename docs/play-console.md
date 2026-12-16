@@ -128,3 +128,23 @@ ANA_UPLOAD_KEYSTORE=/path/ana-upload.jks ANA_UPLOAD_PASSWORD=... ANA_UPLOAD_ALIA
   link, authorized domain `trinsitw.github.io`, no logo (a logo would need brand verification); Audience
   **In production**, so any Google account can connect Drive (`drive.appdata` is not a sensitive scope).
 - Release 0.6.9 (28) added from the library to the closed track; the warning about native debug symbols is harmless.
+
+## 10. Applied for production (16 Dec 2026)
+
+After the closed test (0.6.9 → 0.8.6), the owner sent **Apply for access to production**. The answers (each at most 300
+characters), for reference when Play asks again or for the next app:
+
+- **Recruiting:** family and friends first, then Facebook groups for people interested in meditation, linking to
+  cannygrind.com/ana; testers joined through the Google Group and the opt-in link; no paid testing provider. Ease:
+  difficult.
+- **Engagement:** used as real users would (daily sits, stats, history); no problems reported; one tester praised a
+  two-hour sit ending with the bell on time; one asked for an AI chatbot about meditation experiences, declined to keep
+  Ana neutral and open to all beliefs.
+- **Feedback:** collected in direct chats on Facebook Messenger and LINE.
+- **Audience:** people who already meditate, including older adults; free, no ads or payments, nothing sent to us.
+- **Value:** one tap starts a sit; the bell on time in long sits with the screen off; stats and history with optional
+  Drive backup; no payment card needed on the phone, lowering the risk of card misuse.
+- **Changes during the test:** 0.7.1 Manual on Save and Discard; 0.8.0 Time sat by day, week or month; 0.8.1 กริ่ง;
+  0.8.3 weekday in History; 0.8.4 each day's total; 0.8.5–0.8.6 no zero part in durations. No bug fixes needed.
+- **Readiness:** no bugs from testers; 154 automated tests on every release; each change checked by hand on the
+  owner's Samsung and Nothing Phone, including two-hour sits with the screen off and Drive sync.
