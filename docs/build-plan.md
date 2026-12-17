@@ -127,7 +127,9 @@ The prototype on the `prototype` branch is thrown away. The real app is built ag
 
 ## Stage 7 · Release
 
-- **Status (16 Dec 2026): applied for production access** after the closed test; answers in `docs/play-console.md`
+- **Status (17 Dec 2026): Ana is live on Google Play** (production, 0.8.6 (37)). Stage 7 done: the owner approved the
+  production release. https://play.google.com/store/apps/details?id=com.cannygrind.ana
+- **16 Dec 2026: applied for production access** after the closed test; answers in `docs/play-console.md`
   section 10. Waiting for Google's decision (by email).
 - **4 Dec 2026: 0.8.6 (37) on the closed track; store screenshots 05 and 08 replaced** (History day totals,
   durations without a zero part). Website live with the same pictures and the Google Play badge fix.
